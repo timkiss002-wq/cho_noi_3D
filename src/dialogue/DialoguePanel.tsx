@@ -115,10 +115,11 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     }
     // Xin học kỹ năng thì bỏ câu đố ôn tập đang chờ
     let quiz = quizNow;
-    if (quiz && npc.id === 'zhaolaoshi' && (skillPending || alternatives.some((a) => /学|教|技能/.test(a)))) { quiz = null; setQuiz(null); }
+    const teacher = npc.id === 'zhaolaoshi' || npc.role === 'librarian';
+    if (quiz && teacher && (skillPending || alternatives.some((a) => /学|教|技能/.test(a)))) { quiz = null; setQuiz(null); }
     const where = quiz || parrot ? null : g.askWhere(r.heard);
     const mis = where || quiz || parrot ? null : g.missionTalk(npc.id, r.heard, intent);
-    const teach = where || mis || quiz || parrot || npc.id !== 'zhaolaoshi' ? null : g.teachSkill(r.heard || alternatives[0] || '', skillPending);
+    const teach = where || mis || quiz || parrot || !teacher ? null : g.teachSkill(r.heard || alternatives[0] || '', skillPending, npc.role === 'librarian');
     if (teach) setSkillPending(teach.pending);
     const story = where || mis || teach || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
     if (quiz) {
@@ -288,13 +289,13 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
             ))}
           </div>
         )}
-        {npc.id === 'zhaolaoshi' && (
+        {(npc.id === 'zhaolaoshi' || npc.role === 'librarian') && (
           <div className="menu">
             {SKILL_DEFS.map((it) => (
               <button key={it.id} className="menu-item" onClick={() => speak(it.zh)} title="Nghe mẫu">
                 <span className="mz" lang="zh-CN">{it.zh}</span>
                 <span className="mp">{it.pinyin} · phím {it.key}</span>
-                <span className="mv">{it.desc} · {learned.includes(it.id) ? 'đã học' : `${it.price} xu · nói 我要学${it.zh}`}</span>
+                <span className="mv">{it.desc} · {learned.includes(it.id) ? 'đã học' : npc.role === 'librarian' ? `miễn phí nếu đã đọc sách trên giá · nói 我要学${it.zh}` : `${it.price} xu · nói 我要学${it.zh}`}</span>
               </button>
             ))}
           </div>

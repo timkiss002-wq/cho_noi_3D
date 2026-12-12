@@ -47,6 +47,7 @@ export const KEY_ITEMS: Record<string, { hanzi: string; pinyin: string; vi: stri
   yao: { hanzi: '药', pinyin: 'yào', vi: 'thuốc' },
   laohu_yachi: { hanzi: '老虎的牙齿', pinyin: 'lǎohǔ de yáchǐ', vi: 'răng hổ' },
   yaoshui: { hanzi: '药水', pinyin: 'yàoshuǐ', vi: 'thuốc hồi máu' },
+  langwang_maopi: { hanzi: '狼王的毛皮', pinyin: 'lángwáng de máopí', vi: 'da sói chúa' },
 };
 /** Từ vựng ôn được: món ăn, cây hái, biển hiệu/tên (có nghĩa). */
 export const VOCAB: VocabEntry[] = (() => {
@@ -173,7 +174,7 @@ export interface GameState extends Progress {
   kills: Record<string, number>;
   recordKill(monsterId: string): void;
   /** 赵老师 dạy kỹ năng; trả câu đáp và kỹ năng đang chờ nói lại (null = câu không liên quan) */
-  teachSkill(text: string, pending: string | null): { reply: Reply; pending: string | null } | null;
+  teachSkill(text: string, pending: string | null, library?: boolean): { reply: Reply; pending: string | null } | null;
   /** Mua 药水 ở 商人; null nếu câu không nói tới thuốc */
   merchantTalk(text: string): Reply | null;
   /** Uống một bình 药水: hồi máu */
@@ -348,9 +349,10 @@ export const useGame = create<GameState>((set, get) => ({
     set(progress);
     get().boardEvent({ kind: 'kill', monster: monsterId });
   },
-  teachSkill(text, pending) {
+  teachSkill(text, pending, library = false) {
     const s = get();
-    const out = teachStep(text, s.stall.coins, s.skills, pending, SKILL_DEFS);
+    // 藏书阁: học miễn phí kỹ năng đã đọc trên giá sách
+    const out = teachStep(text, s.stall.coins, s.skills, pending, SKILL_DEFS, library ? (d) => (d.zh in s.wordbook ? 0 : -1) : undefined);
     if (!out) return null;
     const progress = { ...progressOf(s), stall: { ...s.stall, coins: s.stall.coins + out.coins }, skills: out.learned };
     saveJson(SAVE_KEY, progress);

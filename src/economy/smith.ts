@@ -12,7 +12,7 @@ export interface GearState { owned: string[]; equip: Partial<Record<GearDef['slo
 export const emptyGear: GearState = { owned: [], equip: {} };
 
 /** Đồ thu mua: id → giá */
-export const BUYBACK: Record<string, { zh: string; price: number }> = { laohu_yachi: { zh: '老虎的牙齿', price: 25 } };
+export const BUYBACK: Record<string, { zh: string; price: number }> = { laohu_yachi: { zh: '老虎的牙齿', price: 25 }, langwang_maopi: { zh: '狼王的毛皮', price: 60 } };
 
 export function gearBonus(g: GearState, defs: GearDef[]): { atk: number; def: number } {
   let atk = 0; let def = 0;
@@ -50,7 +50,8 @@ export function smithTalk(text: string, coins: number, g: GearState, defs: GearD
   // Bán đồ săn được
   if (text.includes('卖')) {
     for (const [id, b] of Object.entries(BUYBACK)) {
-      if (!text.includes(b.zh) && !text.includes('牙齿') && !saysAny(text, ['牙齿'])) continue;
+      const key = b.zh.split('的')[1] ?? b.zh;
+      if (!text.includes(b.zh) && !text.includes(key) && !saysAny(text, [key])) continue;
       if (!(hold[id] > 0)) return keep({ zh: `你没有${b.zh}。`, vi: `Bạn không có ${b.zh}.`, mood: 'confused' });
       return { reply: { zh: `好，${b.zh}，${numZh(b.price)}块钱。`, vi: `Được, ${b.zh} giá ${b.price} xu.`, mood: 'happy' }, coins: b.price, gear: g, sold: id };
     }

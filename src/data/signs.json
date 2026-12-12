@@ -649,5 +649,204 @@
         "nước"
       ]
     ]
+  },
+  {
+    "zh": "狼王",
+    "pinyin": "lángwáng",
+    "vi": "sói chúa",
+    "words": [
+      [
+        "狼",
+        "láng",
+        "sói"
+      ],
+      [
+        "王",
+        "wáng",
+        "vua"
+      ]
+    ]
+  },
+  {
+    "zh": "发光森林",
+    "pinyin": "fāguāng sēnlín",
+    "vi": "rừng phát sáng",
+    "words": [
+      [
+        "发光",
+        "fāguāng",
+        "phát sáng"
+      ],
+      [
+        "森林",
+        "sēnlín",
+        "rừng"
+      ]
+    ]
+  },
+  {
+    "zh": "森林深处",
+    "pinyin": "sēnlín shēnchù",
+    "vi": "rừng sâu",
+    "words": [
+      [
+        "森林",
+        "sēnlín",
+        "rừng"
+      ],
+      [
+        "深处",
+        "shēnchù",
+        "chỗ sâu"
+      ]
+    ]
+  },
+  {
+    "zh": "藏书阁",
+    "pinyin": "cángshūgé",
+    "vi": "tàng thư các (thư viện)",
+    "words": [
+      [
+        "藏",
+        "cáng",
+        "cất giữ"
+      ],
+      [
+        "书",
+        "shū",
+        "sách"
+      ],
+      [
+        "阁",
+        "gé",
+        "gác"
+      ]
+    ]
+  },
+  {
+    "zh": "山谷",
+    "pinyin": "shāngǔ",
+    "vi": "thung lũng",
+    "words": [
+      [
+        "山",
+        "shān",
+        "núi"
+      ],
+      [
+        "谷",
+        "gǔ",
+        "hang, thung"
+      ]
+    ]
+  },
+  {
+    "zh": "天空之城",
+    "pinyin": "tiānkōng zhī chéng",
+    "vi": "thành trên mây",
+    "words": [
+      [
+        "天空",
+        "tiānkōng",
+        "bầu trời"
+      ],
+      [
+        "之",
+        "zhī",
+        "của"
+      ],
+      [
+        "城",
+        "chéng",
+        "thành"
+      ]
+    ]
+  },
+  {
+    "zh": "新手村",
+    "pinyin": "xīnshǒucūn",
+    "vi": "làng tân thủ",
+    "words": [
+      [
+        "新手",
+        "xīnshǒu",
+        "người mới"
+      ],
+      [
+        "村",
+        "cūn",
+        "làng"
+      ]
+    ]
+  },
+  {
+    "zh": "小心狼",
+    "pinyin": "xiǎoxīn láng",
+    "vi": "cẩn thận có sói",
+    "words": [
+      [
+        "小心",
+        "xiǎoxīn",
+        "cẩn thận"
+      ],
+      [
+        "狼",
+        "láng",
+        "sói"
+      ]
+    ]
+  },
+  {
+    "zh": "书生",
+    "pinyin": "shūshēng",
+    "vi": "thư sinh",
+    "words": [
+      [
+        "书",
+        "shū",
+        "sách"
+      ],
+      [
+        "生",
+        "shēng",
+        "người học"
+      ]
+    ]
+  },
+  {
+    "zh": "火球",
+    "pinyin": "huǒqiú",
+    "vi": "kỹ năng: quả cầu lửa",
+    "words": []
+  },
+  {
+    "zh": "治疗",
+    "pinyin": "zhìliáo",
+    "vi": "kỹ năng: chữa trị",
+    "words": []
+  },
+  {
+    "zh": "快跑",
+    "pinyin": "kuàipǎo",
+    "vi": "kỹ năng: chạy nhanh",
+    "words": []
+  },
+  {
+    "zh": "保护",
+    "pinyin": "bǎohù",
+    "vi": "kỹ năng: bảo vệ",
+    "words": []
+  },
+  {
+    "zh": "冰冻",
+    "pinyin": "bīngdòng",
+    "vi": "kỹ năng: đóng băng",
+    "words": []
+  },
+  {
+    "zh": "雷电",
+    "pinyin": "léidiàn",
+    "vi": "kỹ năng: sấm sét",
+    "words": []
   }
 ]

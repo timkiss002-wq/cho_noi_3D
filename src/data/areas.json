@@ -1,7 +1,8 @@
 [
-  {"id": "market", "name": "Chợ ăn sáng", "zh": "早市", "island": "A", "requiredLevel": 1},
-  {"id": "forest", "name": "Rừng phía nam", "zh": "森林", "island": "E", "requiredLevel": 1, "bridge": "AE"},
-  {"id": "commerce", "name": "Phố thương mại", "zh": "商业街", "island": "B", "requiredLevel": 2, "bridge": "AB"},
-  {"id": "residential", "name": "Khu dân cư", "zh": "住宅区", "island": "C", "requiredLevel": 3, "bridge": "AC"},
-  {"id": "farm", "name": "Nông trại", "zh": "农场", "island": "D", "requiredLevel": 4, "bridge": "AD"}
+  {"id": "market", "name": "Làng tân thủ", "zh": "新手村", "island": "A", "requiredLevel": 1},
+  {"id": "forest", "name": "Rừng phát sáng", "zh": "发光森林", "island": "E", "requiredLevel": 1, "bridge": "AE"},
+  {"id": "deepforest", "name": "Rừng sâu", "zh": "森林深处", "island": "F", "requiredLevel": 2, "bridge": "EF"},
+  {"id": "library", "name": "Tàng thư các", "zh": "藏书阁", "island": "B", "requiredLevel": 2, "bridge": "AB"},
+  {"id": "valley", "name": "Thung lũng", "zh": "山谷", "island": "C", "requiredLevel": 3, "bridge": "AC"},
+  {"id": "skycity", "name": "Thành trên mây", "zh": "天空之城", "island": "D", "requiredLevel": 4, "bridge": "AD"}
 ]

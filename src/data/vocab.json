@@ -607,5 +607,18 @@
    "zh": "商人在卖药水。",
    "vi": "Người buôn đang bán thuốc."
   }
+ },
+ {
+  "zh": "狼王",
+  "pinyin": "lángwáng",
+  "vi": "sói chúa",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "只",
+  "example": {
+   "zh": "山谷里有一只狼王。",
+   "vi": "Trong thung lũng có một con sói chúa."
+  }
  }
 ]

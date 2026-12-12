@@ -132,6 +132,12 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 - Đồng hồ giữa màn hình: 1 phút chơi = 1 giờ trong game. 商人 rao 药水 dọc phố ban ngày, tối về 客栈. 猎人 ở rừng ban ngày, tối về làng. 守卫 tuần tra đầu rừng.
 - Mua thuốc: 我要两瓶药水. Uống: phím X hoặc giữ T nói 喝药水.
 
+## Thế giới mở rộng (Phase 7)
+
+- 发光森林 (qua cầu phía nam, cấp 1) có 老虎 và 兔子; đi tiếp qua cầu nữa là 森林深处 (cấp 2) với bầy 狼.
+- 山谷 (cấp 3) có boss 狼王. 天空之城 (cấp 4) để dành cho đấu trường.
+- 藏书阁 (cấp 2): chỉ vào kệ sách, hỏi 这个汉字是什么意思, rồi nói với 书生 我要学冰冻 để học miễn phí.
+
 ## Chuẩn từ vựng
 
 HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.
@@ -139,6 +145,6 @@ HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/voca
 ## Giới hạn hiện tại
 
 - Va chạm là va chạm cơ bản (hộp/tròn trên mặt phẳng, cầu dốc tuyến tính), chưa dùng engine vật lý.
-- Các đảo 商业街 / 住宅区 / 农场 mở theo cấp nhưng chưa có NPC và nhiệm vụ (giai đoạn 5).
+- 天空之城 chưa có nội dung (dành cho đấu trường Phase 9).
 - So pinyin bỏ qua thanh điệu: game kiểm tra "nói để người ta hiểu", chưa chấm phát âm.
 - Chưa có Supabase; `supabase/migrations/0001_init.sql` chỉ là bản nháp. Tiến độ lưu ở localStorage.

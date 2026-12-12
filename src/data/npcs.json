@@ -565,5 +565,37 @@
         "vi": "Tôi đang làm việc, đừng làm phiền."
       }
     }
+  },
+  {
+    "id": "shusheng",
+    "name": "书生",
+    "nameVi": "Thư sinh giữ sách",
+    "role": "librarian",
+    "model": "teacher",
+    "position": [
+      -21.6,
+      3,
+      -8.6
+    ],
+    "facing": 1.4,
+    "talkRadius": 2.3,
+    "greeting": {
+      "zh": "欢迎来藏书阁！书架上有很多技能书。",
+      "vi": "Chào mừng tới Tàng thư các! Trên giá có nhiều sách kỹ năng."
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！你读书了吗？",
+        "vi": "Chào! Bạn đã đọc sách chưa?"
+      },
+      "thanks": {
+        "zh": "不客气。",
+        "vi": "Không có gì."
+      },
+      "unknown": {
+        "zh": "读完书，再来找我。",
+        "vi": "Đọc sách xong rồi quay lại tìm tôi."
+      }
+    }
   }
 ]

@@ -11,6 +11,8 @@ export const ISLANDS: (Island & { depth: number; grass: string })[] = [
   { id: 'D', x: 0, y: 6, z: -31, r: 7, depth: 12, grass: '#5c8550' },
   // Rừng phía nam (bên kia sông), nơi có 老虎: mở từ đầu.
   { id: 'E', x: -2, y: -0.6, z: 27, r: 8.5, depth: 13, grass: '#3f6b46' },
+  // Rừng sâu 森林深处 (sói), sau rừng phát sáng
+  { id: 'F', x: -4, y: 0.4, z: 46, r: 7.5, depth: 12, grass: '#2f5a3c' },
 ];
 
 /** Cầu đá nối đảo A với các đảo khác (đầu a ở đảo A). */
@@ -19,6 +21,7 @@ export const BRIDGES: Bridge[] = [
   { id: 'AC', ax: 10.9, ay: 0, az: -5, bx: 17.8, by: -2, bz: -8.8, w: 2.2 },
   { id: 'AD', ax: 0, ay: 0, az: -12, bx: 0, by: 6, bz: -24.6, w: 2.2 },
   { id: 'AE', ax: -1, ay: 0, az: 12.3, bx: -1.6, by: -0.6, bz: 19.4, w: 2.2 },
+  { id: 'EF', ax: -2.6, ay: -0.6, az: 34.6, bx: -3.6, by: 0.4, bz: 39.4, w: 2.2 },
 ];
 
 export const STREET = { minX: -11.5, maxX: 8.5, minZ: 0.6, maxZ: 3.4 };
@@ -49,10 +52,18 @@ export const SMALL_TREES: [number, number, number][] = [
   [-25, -2, 1], [-29, -9.5, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-4, -31, 1.1], [3.5, -28.4, 1],
   // Rừng đảo E
   [-8.5, 27.5, 1.3], [-6.5, 31.5, 1.2], [-1.5, 33.5, 1.4], [3.5, 31, 1.2], [5, 26.5, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
+  // Rừng sâu đảo F
+  [-9, 44, 1.5], [-8, 49.5, 1.4], [-3.5, 51.5, 1.6], [1.5, 48.5, 1.3], [0.8, 42.5, 1.2], [-7.5, 40.5, 1.1],
 ];
 
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
+
+/** Giá sách kỹ năng quanh tháp 藏书阁 (đảo B): đọc tên sách để học miễn phí ở 书生 */
+export const BOOKSHELVES: { x: number; z: number; rot: number; skill: string }[] = [100, 130, 160, 200, 230, 260].map((deg, i) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: -25 + Math.cos(a) * 4.6, z: -7 + Math.sin(a) * 4.6, rot: Math.atan2(Math.cos(a), Math.sin(a)), skill: ['huoqiu', 'zhiliao', 'kuaipao', 'baohu', 'bingdong', 'leidian'][i] };
+});
 
 /** Đe và lò của 铁匠 */
 export const ANVIL = { x: -10.4, z: -2.2 };
@@ -104,6 +115,7 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
     circles.push({ x, z, r: 0.35 * s, minY: isl?.y ?? 0, maxY: (isl?.y ?? 0) + 5 });
   }
   for (const [x, z] of TABLES) circles.push({ x, z, r: 1.05, minY: 0, maxY: 0.8 });
+  for (const b of BOOKSHELVES) circles.push({ id: `shelf-${b.skill}`, x: b.x, z: b.z, r: 0.45, minY: 3, maxY: 5.5 });
   circles.push({ id: 'anvil', x: ANVIL.x - 0.4, z: ANVIL.z + 0.15, r: 0.9, minY: 0, maxY: 1.2 });
   circles.push({ id: 'forest-sign', x: FOREST_SIGN.x, z: FOREST_SIGN.z, r: 0.2, minY: -1, maxY: 2.4 });
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });

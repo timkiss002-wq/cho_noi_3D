@@ -61,7 +61,7 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Học ở 赵老师: 我要学火球 → trả xu → cô đọc mẫu → người chơi nói lại đúng tên thì mới học được
 - [x] Dùng bằng phím 1–6, bấm ô trên thanh kỹ năng, hoặc giữ T nói tên kỹ năng (火球！); khi dùng, tên kỹ năng hiện và được đọc to
 - [x] Hiệu ứng thật: cầu lửa có va chạm, quái đóng băng chuyển xanh và đứng yên, tia sét, khiên trong suốt, vòng hồi máu, vòng chạy nhanh
-- [ ] "Sách kỹ năng" rơi từ quái / tìm trong 藏书阁 (Phase 7)
+- [x] Sách kỹ năng: đọc kệ sách trong 藏书阁 rồi học miễn phí ở 书生 (Phase 7)
 
 ## Phase 6: thêm NPC, lịch sinh hoạt (xong bản đầu)
 
@@ -72,9 +72,17 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Hỏi đường tới NPC đang đi (商人在哪儿？) chỉ vị trí hiện tại
 - Đã có từ trước: 村长, 铁匠, 老师 (赵老师), 药师 (陈医生 trong chuỗi truyện)
 
-## Phase 7–11 (chưa làm)
+## Phase 7: mở rộng thế giới (xong bản đầu)
 
-- Phase 7: 新手村, 发光森林, 森林深处 (thả 狼), 山谷, 天空之城, 竞技场, 藏书阁
+- [x] Tên vùng: 新手村 (làng), 发光森林 (đảo E, cấp 1), 森林深处 (đảo F mới, cầu EF, cấp 2, 3 con 狼 đuổi theo), 藏书阁 (đảo B, cấp 2), 山谷 (đảo C, cấp 3), 天空之城 (đảo D, cấp 4)
+- [x] Boss 狼王 ở 山谷 (320 máu, pha 2 dưới 50% máu), rơi 狼王的毛皮 bán cho 铁匠 60 xu
+- [x] Quái chỉ đi trong đảo của mình (không lao qua cầu)
+- [x] 藏书阁: 6 kệ sách quanh tháp, mỗi kệ ghi tên một kỹ năng; chỉ vào kệ hỏi 这个汉字是什么意思 để thêm từ vào sổ; NPC 书生 dạy miễn phí kỹ năng đã đọc, từ chối kỹ năng chưa đọc
+- [x] Biển báo mới cho các vùng, 狼王, 书生
+- [ ] 竞技场: để Phase 9, đặt trên 天空之城
+
+## Phase 8–11 (chưa làm)
+
 - Phase 8: nội dung HSK 3–6
 - Phase 9: đấu trường (đánh NPC, đấu từ vựng)
 - Phase 10: nhiều người chơi thật: **cần máy chủ và chi phí, sẽ hỏi trước khi làm**

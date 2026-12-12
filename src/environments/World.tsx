@@ -1,5 +1,6 @@
 import { Forest } from './Forest';
 import { Smithy } from './Smithy';
+import { Library } from './Library';
 import { useEffect } from 'react';
 import { FloatingIslands } from './FloatingIslands';
 import { ChineseBuildings } from './ChineseBuildings';
@@ -35,6 +36,7 @@ export function World() {
       <GiantTrees low={low} />
       <Forest />
       <Smithy />
+      <Library />
       <Grass count={low ? 700 : 2600} />
       <GlowingPlants count={low ? 60 : 160} />
       <FloatingLanterns count={low ? 14 : 36} />

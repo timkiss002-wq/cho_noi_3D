@@ -4,6 +4,7 @@ import { keys, isTyping } from '../controls/keyboard';
 import { player, resetPlayer } from '../characters/playerState';
 import { cam } from '../camera/cameraState';
 import { physics } from '../physics/current';
+import { ISLANDS } from '../environments/layout';
 import { groundHeight, pushOut } from '../physics/world';
 import { selectLevel, useGame } from '../store/gameStore';
 import { stepMonster, damageMonster } from './ai';
@@ -72,6 +73,9 @@ export function useCombatInput() {
 
 function monsterMove(x: number, z: number, nx: number, nz: number) {
   const w = physics.world;
+  // Quái ở lại đảo của mình (không lên cầu sang đảo khác)
+  const isl = ISLANDS.find((i) => Math.hypot(x - i.x, z - i.z) < i.r);
+  if (isl && Math.hypot(nx - isl.x, nz - isl.z) > isl.r - 0.6) return null;
   const y = groundHeight(nx, nz, w);
   if (y === null) return null;
   // Quái không lên cầu hay sang đảo khác: chỉ đi trên đảo đang đứng

@@ -32,4 +32,10 @@ describe('kỹ năng', () => {
     expect(teachTalk('我要学雷电', 10, [], null, S)!.coins).toBe(0);
     expect(teachTalk('我要学火球', 99, ['huoqiu'], null, S)!.reply.zh).toContain('已经会');
   });
+  it('藏书阁: đã đọc sách trên giá thì học miễn phí, chưa đọc thì được bảo đi đọc', () => {
+    const read = new Set(['冰冻']);
+    const price = (s: SkillDef) => (read.has(s.zh) ? 0 : -1);
+    expect(teachTalk('我要学冰冻', 0, [], null, S, price)).toMatchObject({ coins: -0, pending: 'bingdong' });
+    expect(teachTalk('我要学雷电', 99, [], null, S, price)!.reply.zh).toContain('书架');
+  });
 });

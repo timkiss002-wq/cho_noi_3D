@@ -14,6 +14,7 @@ const LOOKS: Record<string, Look> = {
   tiger: { body: '#e3832b', belly: '#f6ead6', stripe: '#1c1410', ears: 'round', len: 1.5, tall: 0.62, tail: 0.9 },
   rabbit: { body: '#f2efe8', belly: '#ffffff', ears: 'long', len: 0.5, tall: 0.32, tail: 0.1 },
   wolf: { body: '#7d8088', belly: '#c9c6bf', ears: 'pointy', len: 1.2, tall: 0.55, tail: 0.7 },
+  langwang: { body: '#3c3f4a', belly: '#9aa0ad', stripe: '#b8c2d8', ears: 'pointy', len: 1.5, tall: 0.7, tail: 0.9 },
 };
 
 /** Thú bốn chân dựng bằng khối đơn giản (không dùng mô hình có bản quyền). */

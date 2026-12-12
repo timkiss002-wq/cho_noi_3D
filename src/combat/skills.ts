@@ -32,7 +32,7 @@ export interface TeachOut { reply: Reply; coins: number; learned: string[]; pend
  * 赵老师 dạy kỹ năng: 我要学火球 → trả tiền, cô đọc mẫu, người chơi nói lại tên kỹ năng thì học xong.
  * `pending` là kỹ năng đang chờ người chơi nói lại.
  */
-export function teachTalk(text: string, coins: number, learned: string[], pending: string | null, skills: SkillDef[]): TeachOut | null {
+export function teachTalk(text: string, coins: number, learned: string[], pending: string | null, skills: SkillDef[], priceOf: (s: SkillDef) => number = (s) => s.price): TeachOut | null {
   const keep = (reply: Reply): TeachOut => ({ reply, coins: 0, learned, pending });
   if (pending) {
     const s = skills.find((x) => x.id === pending)!;
@@ -49,9 +49,11 @@ export function teachTalk(text: string, coins: number, learned: string[], pendin
   }
   if (!wantsLearn && !/要|买/.test(text)) return null;
   if (learned.includes(s.id)) return keep({ zh: `你已经会“${s.zh}”了。`, vi: `Em đã biết ${s.zh} rồi.`, mood: 'neutral' });
-  if (coins < s.price) return keep({ zh: `学“${s.zh}”要${numZh(s.price)}块钱。`, vi: `Học ${s.zh} cần ${s.price} xu, em có ${coins}.`, mood: 'confused' });
+  const price = priceOf(s);
+  if (price < 0) return keep({ zh: `你先去书架上读“${s.zh}”这本书。`, vi: `Hãy tới giá sách đọc cuốn ${s.zh} trước (đứng gần, nhìn vào tên sách).`, mood: 'asking' });
+  if (coins < price) return keep({ zh: `学“${s.zh}”要${numZh(price)}块钱。`, vi: `Học ${s.zh} cần ${price} xu, em có ${coins}.`, mood: 'confused' });
   return {
-    reply: { zh: `好。跟我说：${s.zh}。`, vi: `Được (-${s.price} xu). Nói theo cô: ${s.zh} (${s.pinyin}) = ${s.vi}.`, mood: 'asking' },
-    coins: -s.price, learned, pending: s.id,
+    reply: { zh: `好。跟我说：${s.zh}。`, vi: `Được${price ? ` (-${price} xu)` : ' (miễn phí)'}. Nói theo: ${s.zh} (${s.pinyin}) = ${s.vi}.`, mood: 'asking' },
+    coins: -price, learned, pending: s.id,
   };
 }
