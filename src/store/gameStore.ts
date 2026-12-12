@@ -51,8 +51,12 @@ export interface Settings {
   quality: Quality;
   sensitivity: number;
   invertY: boolean;
-  /** Luôn hiện pinyin dưới chữ Hán trên biển hiệu và bảng tên */
-  showPinyin: boolean;
+  /** Luôn hiện pinyin, nghĩa dưới chữ Hán (mặc định tắt: chỉ hiện khi giữ Tab) */
+  alwaysReveal: boolean;
+  /** Bảng nhiệm vụ đang mở */
+  hudQuestOpen: boolean;
+  /** Dòng hướng dẫn phím đang mở */
+  hudHelpOpen: boolean;
 }
 
 const SETTINGS_KEY = 'cho-noi.settings';
@@ -140,6 +144,8 @@ export interface GameState extends Progress {
   meetWord(zh: string): void;
   /** Dạy vẹt một từ; trả về từ đã dạy (mới hay cũ) */
   teachParrot(zh: string): 'new' | 'known';
+  /** Đang giữ Tab: hiện pinyin, nghĩa, thẻ đọc */
+  reveal: boolean;
   /** Mini-game đang mở */
   minigame: 'shop' | 'riddle' | null;
   openMinigame(g: 'shop' | 'riddle'): void;
@@ -151,7 +157,7 @@ export interface GameState extends Progress {
 
 export const useGame = create<GameState>((set, get) => ({
   ...loadJson<Progress>(SAVE_KEY, freshProgress),
-  settings: loadJson<Settings>(SETTINGS_KEY, { quality: 'high', sensitivity: 1, invertY: false, showPinyin: true }),
+  settings: loadJson<Settings>(SETTINGS_KEY, { quality: 'high', sensitivity: 1, invertY: false, alwaysReveal: false, hudQuestOpen: true, hudHelpOpen: false }),
   started: false,
   paused: false,
   cinematic: false,
@@ -166,6 +172,7 @@ export const useGame = create<GameState>((set, get) => ({
   nearSpot: null,
   taken: {},
   guide: null,
+  reveal: false,
   minigame: null,
   ensureBoard() {
     const s = get();
@@ -405,6 +412,9 @@ export const useGame = create<GameState>((set, get) => ({
 }));
 
 export { HUNGER_MAX };
+/** Có hiện pinyin, nghĩa hay không (giữ Tab hoặc bật trong cài đặt) */
+export const selectReveal = (s: GameState) => s.reveal || s.settings.alwaysReveal;
+
 export const selectLevel = (s: GameState) => levelFromXp(s.xp);
 
 export function lockedBridges(level: number): string[] {

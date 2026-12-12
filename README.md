@@ -42,7 +42,7 @@ npm run preview    # chạy thử bản build
 
 - Dữ liệu biển hiệu và tên ở `src/data/signs.json` (chữ, pinyin, nghĩa Việt, tách từng từ). Chữ chưa có trong dữ liệu vẫn có pinyin tự sinh.
 - Nhìn vào biển hoặc tên nhân vật trong vòng 6 m là hiện thẻ đọc; chữ đó tự vào **Sổ từ** (Esc để xem, nghe lại).
-- Esc → "Luôn hiện pinyin dưới chữ Hán" (mặc định bật cho người mới).
+- Mặc định biển hiệu và tên chỉ hiện chữ Hán. Giữ **Tab** để xem pinyin, nghĩa và thẻ đọc; Esc → "Luôn hiện pinyin và nghĩa" để bật cố định. Bảng nhiệm vụ (J) và dòng phím (H) có nút ☰ thu gọn.
 - Ý định mới `ask_meaning` (这个汉字是什么意思 / 这个怎么读 / 包子是什么意思…) dùng được với trợ lý (giữ T) và khi đang nói chuyện với NPC (hỏi về biển vừa nhìn hoặc món được nhắc).
 
 ## Kiếm xu và thanh đói

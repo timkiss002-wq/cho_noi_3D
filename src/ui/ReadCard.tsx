@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { lookupSign } from '../reading/signs';
 import { speak } from '../speech/tts';
-import { useGame } from '../store/gameStore';
+import { selectReveal, useGame } from '../store/gameStore';
 
 /**
  * Thẻ đọc: hiện khi nhìn vào biển hiệu/bảng tên ở gần.
@@ -10,6 +10,7 @@ import { useGame } from '../store/gameStore';
 export function ReadCard({ zh }: { zh: string }) {
   const entry = lookupSign(zh);
   const seen = useGame((s) => s.wordbook[zh]?.seen ?? 1);
+  const reveal = useGame(selectReveal);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -19,6 +20,7 @@ export function ReadCard({ zh }: { zh: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [zh]);
 
+  if (!reveal) return null;
   return (
     <div className="readcard">
       <div className="rc-zh" lang="zh-CN">{entry.zh}</div>

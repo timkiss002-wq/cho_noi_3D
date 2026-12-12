@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, SRGBColorSpace, type Object3D } from 'three';
-import { useGame } from '../store/gameStore';
+import { selectReveal, useGame } from '../store/gameStore';
 import { hasChinese, lookupSign } from '../reading/signs';
 import { registerReadable } from '../reading/registry';
 
@@ -58,9 +58,10 @@ export function makeTextTexture(lines: { text: string; size: number; color: stri
 export function NameTag({ title, subtitle, position, height = 0.42, highlight = false }: {
   title: string; subtitle?: string; position: [number, number, number]; height?: number; highlight?: boolean;
 }) {
-  const showPinyin = useGame((s) => s.settings.showPinyin);
+  const reveal = useGame(selectReveal);
   const ref = useReadable(title);
-  const py = showPinyin && hasChinese(title) ? lookupSign(title).pinyin : '';
+  const py = reveal && hasChinese(title) ? lookupSign(title).pinyin : '';
+  if (!reveal) subtitle = undefined;
   const { texture, aspect } = useMemo(() => makeTextTexture(
     [
       { text: title, size: 56, color: '#ffe9a8' },
@@ -69,6 +70,7 @@ export function NameTag({ title, subtitle, position, height = 0.42, highlight = 
     ],
     { bg: 'rgba(20,16,30,0.62)' },
   ), [title, subtitle, py]);
+  useEffect(() => () => texture.dispose(), [texture]);
   const h = height * (py ? 1.3 : 1);
   return (
     <sprite ref={ref} position={position} scale={[h * aspect, h, 1]} renderOrder={10}>
@@ -81,9 +83,10 @@ export function NameTag({ title, subtitle, position, height = 0.42, highlight = 
 export function SignBoard({ text, sub, width, position, rotation, bg = '#9e1f1a', color = '#ffd979' }: {
   text: string; sub?: string; width: number; position: [number, number, number]; rotation?: [number, number, number]; bg?: string; color?: string;
 }) {
-  const showPinyin = useGame((s) => s.settings.showPinyin);
+  const reveal = useGame(selectReveal);
   const ref = useReadable(text);
-  const py = showPinyin && hasChinese(text) ? lookupSign(text).pinyin : '';
+  const py = reveal && hasChinese(text) ? lookupSign(text).pinyin : '';
+  if (!reveal) sub = undefined;
   const { texture, aspect } = useMemo(() => makeTextTexture(
     [
       { text, size: 72, color },
@@ -92,6 +95,7 @@ export function SignBoard({ text, sub, width, position, rotation, bg = '#9e1f1a'
     ],
     { bg, border: '#d9a441', pad: 22 },
   ), [text, sub, bg, color, py]);
+  useEffect(() => () => texture.dispose(), [texture]);
   return (
     <mesh ref={ref} position={position} rotation={rotation}>
       <planeGeometry args={[width, width / aspect]} />

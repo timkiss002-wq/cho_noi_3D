@@ -220,3 +220,11 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .lt-timer div { height: 100%; background: #ffe08a; transition: width 1s linear; }
 .hud-quest { max-height: 64vh; overflow-y: auto; }
 .hud-quest ul.board li { font-size: 13px; }
+.hud-burger { pointer-events: auto; cursor: pointer; background: rgba(18,14,32,.75); color: #ffd98a; border: 1px solid rgba(255,207,90,.5); border-radius: 6px; padding: 2px 8px; font-size: 14px; text-shadow: none; }
+.hud-quest > .hud-burger { position: absolute; top: 6px; right: 6px; }
+.hud-quest { position: absolute; }
+.hud-burger.closed.quest { position: absolute; left: 16px; top: 16px; padding: 6px 12px; }
+.hud-burger.closed.help { position: absolute; left: 16px; bottom: 14px; padding: 5px 10px; font-size: 13px; }
+.controls-help > .hud-burger { pointer-events: auto; }
+.hud kbd { text-shadow: none; }
+.hud-quest { pointer-events: auto; }

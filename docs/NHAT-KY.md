@@ -16,3 +16,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-12 | Nhóm 1 | 4 NPC mới (孙爷爷, 陈医生, 张阿姨, 李师傅), chuỗi truyện hồi 1 (`src/data/story.json`), hỏi đường …在哪儿？ có cột sáng dẫn đường (`src/data/places.json`) |
 | 2026-12-12 | Nhóm 2 | Mini-game 你当老板 (nghe khách gọi món, nói tổng tiền) và 猜灯谜 (ghép chữ 日+月=明, `src/data/riddles.json`); NPC 赵老师; câu chuyện thêm Q7, Q13 |
 | 2026-12-12 | Nhóm 3 | Ôn tập ngầm: bảng tin 公告栏 (3 việc/ngày), vẹt 鹦鹉 (dạy từ, nhại, đố), NPC hỏi lại từ cũ theo hộp Leitner (`src/review/`) |
+| 2026-12-12 | Giao diện gọn | Bảng nhiệm vụ và dòng phím có nút ☰ thu gọn (J, H); biển hiệu, tên chỉ hiện chữ Hán, giữ Tab để xem pinyin, nghĩa, thẻ đọc |

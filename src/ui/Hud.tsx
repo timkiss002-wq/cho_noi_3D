@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
-import { AREAS, GATHERS, JOBS, KEY_ITEMS, QUESTS, STORY, selectLevel, useGame } from '../store/gameStore';
+import { AREAS, GATHERS, JOBS, KEY_ITEMS, QUESTS, STORY, selectLevel, selectReveal, useGame } from '../store/gameStore';
 import { currentStep } from '../story/story';
 import { NPCS as ALL_NPCS } from '../npc/NpcLayer';
 import { HUNGER_LOW } from '../game/hunger';
@@ -17,6 +17,19 @@ export function Hud() {
   const toast = useGame((s) => s.toast);
   const cinematic = useGame((s) => s.cinematic);
   const dialogue = useGame((s) => s.dialogueNpc || s.minigame);
+  const reveal = useGame(selectReveal);
+  const questOpen = useGame((s) => s.settings.hudQuestOpen);
+  const helpOpen = useGame((s) => s.settings.hudHelpOpen);
+  const toggle = (k: 'hudQuestOpen' | 'hudHelpOpen') => { const g = useGame.getState(); g.setSettings({ [k]: !g.settings[k] }); };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.target instanceof HTMLInputElement) return;
+      if (e.code === 'KeyJ') toggle('hudQuestOpen');
+      if (e.code === 'KeyH') toggle('hudHelpOpen');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const quest = QUESTS[questIndex];
   const hunger = useGame((s) => Math.round(s.hunger));
   const jobId = useGame((s) => s.jobs.active);
@@ -46,7 +59,9 @@ export function Hud() {
 
   return (
     <div className="hud">
-      <div className="hud-quest">
+      {questOpen ? (
+        <div className="hud-quest">
+          <button className="hud-burger" onClick={() => toggle('hudQuestOpen')} title="Thu gọn (J)">☰</button>
         <div className="hq-label">Nhiệm vụ</div>
         {quest ? (
           <>
@@ -98,7 +113,10 @@ export function Hud() {
         ) : (
           <ul><li>Gặp <b lang="zh-CN">王奶奶</b> sau quầy ăn sáng, nhấn <kbd>E</kbd>, nói <b lang="zh-CN">你好</b> rồi <b lang="zh-CN">好的</b> để nhận việc</li></ul>
         )}
-      </div>
+              </div>
+      ) : (
+        <button className="hud-burger closed quest" onClick={() => toggle('hudQuestOpen')} title="Mở bảng nhiệm vụ (J)">☰ Nhiệm vụ <kbd>J</kbd></button>
+      )}
 
       <div className="hud-stats">
         <div className="coins">🪙 {coins}</div>
@@ -117,10 +135,10 @@ export function Hud() {
       {!dialogue && <div className="crosshair" />}
 
       {!dialogue && npc && (
-        <div className="prompt"><kbd>E</kbd> Nói chuyện · <b lang="zh-CN">{npc.name}</b> ({npc.nameVi})</div>
+        <div className="prompt"><kbd>E</kbd> <b lang="zh-CN">{npc.name}</b>{reveal && <> · {npc.nameVi}</>}</div>
       )}
       {!dialogue && !npc && spotG && (
-        <div className="prompt pick">🌿 Giữ <kbd>T</kbd>, nói: <b lang="zh-CN">{spotG.hanzi}</b> <span className="py">{spotG.pinyin}</span> ({spotG.vi})</div>
+        <div className="prompt pick">🌿 <kbd>T</kbd> <b lang="zh-CN">{spotG.hanzi}</b>{reveal && <> <span className="py">{spotG.pinyin}</span> ({spotG.vi})</>}</div>
       )}
       {!dialogue && !npc && !spotG && gateArea && (
         <div className="prompt locked">🔒 {gateArea.name} ({gateArea.zh}) chưa mở · cần cấp {gateArea.requiredLevel} (hiện tại cấp {level})</div>
@@ -128,17 +146,24 @@ export function Hud() {
       {toast && <div className="toast" key={toast.id}>{toast.text}</div>}
 
       {!dialogue && (
-        <div className="controls-help">
-          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi</span>
-          <span><kbd>Shift</kbd> chạy</span>
-          <span><kbd>Space</kbd> nhảy</span>
-          <span>🖱 xoay camera · lăn: gần/xa</span>
-          <span><kbd>E</kbd> tương tác</span>
-          <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển · hỏi đường (药店在哪儿？)</span>
-          <span>Nhìn vào biển: <kbd>R</kbd> nghe</span>
-          <span><kbd>C</kbd> camera điện ảnh</span>
-          <span><kbd>Esc</kbd> menu</span>
-        </div>
+        helpOpen ? (
+          <div className="controls-help">
+            <button className="hud-burger" onClick={() => toggle('hudHelpOpen')} title="Thu gọn (H)">☰</button>
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi</span>
+            <span><kbd>Shift</kbd> chạy</span>
+            <span><kbd>Space</kbd> nhảy</span>
+            <span>🖱 xoay camera · lăn: gần/xa</span>
+            <span><kbd>E</kbd> tương tác</span>
+            <span>Giữ <kbd>Tab</kbd> xem pinyin, nghĩa, thẻ đọc</span>
+            <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển · hỏi đường (药店在哪儿？)</span>
+            <span><kbd>R</kbd> nghe biển đang nhìn</span>
+            <span><kbd>C</kbd> camera điện ảnh</span>
+            <span><kbd>J</kbd> bảng nhiệm vụ · <kbd>H</kbd> dòng này</span>
+            <span><kbd>Esc</kbd> menu</span>
+          </div>
+        ) : (
+          <button className="hud-burger closed help" onClick={() => toggle('hudHelpOpen')} title="Mở hướng dẫn phím (H)">☰ Phím <kbd>H</kbd> · giữ <kbd>Tab</kbd> xem nghĩa</button>
+        )
       )}
     </div>
   );

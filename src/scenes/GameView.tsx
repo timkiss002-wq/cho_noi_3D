@@ -58,6 +58,18 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
 
   useEffect(() => {
     installKeyboard();
+    const onTab = (e: KeyboardEvent) => {
+      if (e.code !== 'Tab') return;
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      if (typing) return;
+      e.preventDefault();
+      const down = e.type === 'keydown';
+      if (useGame.getState().reveal !== down) useGame.setState({ reveal: down });
+    };
+    const onBlur = () => { if (useGame.getState().reveal) useGame.setState({ reveal: false }); };
+    window.addEventListener('keydown', onTab);
+    window.addEventListener('keyup', onTab);
+    window.addEventListener('blur', onBlur);
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState();
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
@@ -89,6 +101,9 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
     document.addEventListener('pointerlockchange', onLockChange);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onTab);
+      window.removeEventListener('keyup', onTab);
+      window.removeEventListener('blur', onBlur);
       document.removeEventListener('pointerlockchange', onLockChange);
     };
   }, [unlock]);

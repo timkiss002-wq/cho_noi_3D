@@ -101,7 +101,7 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
             <input type="range" min={0.3} max={2.5} step={0.1} value={settings.sensitivity} onChange={(e) => setSettings({ sensitivity: Number(e.target.value) })} />
             <span>{settings.sensitivity.toFixed(1)}</span>
           </label>
-          <label className="row"><input type="checkbox" checked={settings.showPinyin} onChange={(e) => setSettings({ showPinyin: e.target.checked })} /> Luôn hiện pinyin dưới chữ Hán (biển hiệu, tên nhân vật)</label>
+          <label className="row"><input type="checkbox" checked={settings.alwaysReveal} onChange={(e) => setSettings({ alwaysReveal: e.target.checked })} /> Luôn hiện pinyin và nghĩa (mặc định tắt: chỉ hiện chữ Hán, giữ <kbd>Tab</kbd> để xem)</label>
           <label className="row"><input type="checkbox" checked={settings.invertY} onChange={(e) => setSettings({ invertY: e.target.checked })} /> Đảo trục dọc chuột</label>
         </section>
 
