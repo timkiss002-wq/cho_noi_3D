@@ -1,0 +1,100 @@
+[
+  {
+    "id": "boss",
+    "name": "老板",
+    "nameVi": "Chủ quán",
+    "role": "vendor",
+    "model": "boss",
+    "position": [
+      -1,
+      0,
+      -1.75
+    ],
+    "facing": 0,
+    "talkRadius": 2.6,
+    "greeting": {
+      "zh": "早！要点儿什么？",
+      "vi": "Chào buổi sáng! Muốn mua gì nào?"
+    }
+  },
+  {
+    "id": "xiaoming",
+    "name": "小明",
+    "nameVi": "Cậu bé trong làng",
+    "role": "villager",
+    "model": "robot",
+    "tint": "#7fd1c7",
+    "path": [
+      [
+        -8,
+        0,
+        3.2
+      ],
+      [
+        5,
+        0,
+        3.2
+      ],
+      [
+        6,
+        0,
+        6.7
+      ],
+      [
+        -7,
+        0,
+        6.7
+      ]
+    ],
+    "speed": 1.1,
+    "talkRadius": 2.2,
+    "greeting": {
+      "zh": "你好！我叫小明。",
+      "vi": "Chào bạn! Mình tên là Tiểu Minh."
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！欢迎来到云上村！",
+        "vi": "Chào bạn! Chào mừng đến làng trên mây!"
+      },
+      "thanks": {
+        "zh": "不客气！",
+        "vi": "Không có gì!"
+      },
+      "ask_price": {
+        "zh": "我不卖东西，去问老板吧。",
+        "vi": "Mình không bán gì, hỏi ông chủ quán nhé."
+      },
+      "order": {
+        "zh": "包子？老板那儿有！",
+        "vi": "Bánh bao à? Chỗ ông chủ có đấy!"
+      },
+      "done": {
+        "zh": "再见！",
+        "vi": "Tạm biệt!"
+      },
+      "unknown": {
+        "zh": "你说什么？",
+        "vi": "Bạn nói gì cơ?"
+      }
+    }
+  },
+  {
+    "id": "wangnainai",
+    "name": "王奶奶",
+    "nameVi": "Bà Vương hái thuốc",
+    "role": "herbalist",
+    "model": "granny",
+    "position": [
+      1.4,
+      0,
+      -5.6
+    ],
+    "facing": 0.3,
+    "talkRadius": 2.4,
+    "greeting": {
+      "zh": "你好！我是王奶奶。",
+      "vi": "Chào cháu! Bà là bà Vương."
+    }
+  }
+]

@@ -1,0 +1,126 @@
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { BufferGeometry, Color, Float32BufferAttribute, InstancedMesh, MeshBasicMaterial, Object3D, ShaderMaterial } from 'three';
+import { ISLANDS } from './layout';
+import { envTime, rng } from './shared';
+import { physics } from '../physics/current';
+import { pushOut } from '../physics/world';
+
+/** Chọn điểm rải cỏ/cây trên đảo, tránh đường đi, nhà, sông. */
+function scatter(count: number, seed: number, avoidStreet: boolean) {
+  const rand = rng(seed);
+  const out: [number, number, number][] = [];
+  const w = physics.world;
+  let guard = 0;
+  while (out.length < count && guard++ < count * 20) {
+    const isl = ISLANDS[Math.floor(rand() * ISLANDS.length * 0.999)];
+    const a = rand() * Math.PI * 2;
+    const d = Math.sqrt(rand()) * (isl.r - 0.6);
+    const x = isl.x + Math.cos(a) * d;
+    const z = isl.z + Math.sin(a) * d;
+    if (avoidStreet && isl.id === 'A' && z > -0.2 && z < 7.2 && x > -12 && x < 9) continue;
+    if (isl.id === 'A' && z > 7.9 && z < 10.5) continue; // sông
+    const p = pushOut(x, z, 0.2, isl.y, w);
+    if (Math.abs(p.x - x) > 1e-3 || Math.abs(p.z - z) > 1e-3) continue;
+    out.push([x, isl.y, z]);
+  }
+  return out;
+}
+
+/** Cỏ: lưới instanced, ngọn lay theo gió trong vertex shader (không tốn CPU). */
+export function Grass({ count }: { count: number }) {
+  const ref = useRef<InstancedMesh>(null);
+  const { geo, mat } = useMemo(() => {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute([-0.05, 0, 0, 0.05, 0, 0, 0, 0.45, 0, -0.04, 0, 0.03, 0.04, 0, -0.03, 0.02, 0.38, 0], 3));
+    g.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1], 2));
+    g.computeVertexNormals();
+    const m = new ShaderMaterial({
+      side: 2,
+      uniforms: { uTime: envTime, uBase: { value: new Color('#2e5a3c') }, uTip: { value: new Color('#9ccf7a') } },
+      vertexShader: /* glsl */ `
+        uniform float uTime; varying float vH; varying vec3 vW;
+        void main(){
+          vH = uv.y;
+          vec4 w = modelMatrix * instanceMatrix * vec4(position,1.0);
+          float sway = sin(uTime*1.8 + w.x*0.7 + w.z*0.5) * 0.12 + sin(uTime*3.1 + w.x*2.0)*0.03;
+          w.x += sway * uv.y * uv.y; w.z += sway*0.5 * uv.y * uv.y;
+          vW = w.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w;
+        }`,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uBase; uniform vec3 uTip; varying float vH; varying vec3 vW;
+        void main(){ vec3 c = mix(uBase, uTip, vH); gl_FragColor = vec4(c*0.9, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    });
+    return { geo: g, mat: m };
+  }, []);
+  useLayoutEffect(() => {
+    const pts = scatter(count, 11, true);
+    const o = new Object3D();
+    pts.forEach(([x, y, z], i) => {
+      o.position.set(x, y, z);
+      o.rotation.set(0, (i * 2.399) % 6.28, 0);
+      o.scale.setScalar(0.7 + ((i * 7919) % 100) / 120);
+      o.updateMatrix();
+      ref.current!.setMatrixAt(i, o.matrix);
+    });
+    ref.current!.count = pts.length;
+    ref.current!.instanceMatrix.needsUpdate = true;
+  }, [count]);
+  return <instancedMesh ref={ref} args={[geo, mat, count]} frustumCulled={false} />;
+}
+
+/** Cây phát sáng xanh lam / tím: thân + củ sáng, nhịp sáng lệch pha giữa hai nhóm (bloom bắt được). */
+export function GlowingPlants({ count }: { count: number }) {
+  const stems = useRef<InstancedMesh>(null);
+  const bulbsA = useRef<InstancedMesh>(null);
+  const bulbsB = useRef<InstancedMesh>(null);
+  const matA = useMemo(() => new MeshBasicMaterial({ color: new Color(0.3, 1.3, 2.0), toneMapped: false }), []);
+  const matB = useMemo(() => new MeshBasicMaterial({ color: new Color(1.4, 0.5, 2.0), toneMapped: false }), []);
+  useLayoutEffect(() => {
+    const pts = scatter(count, 23, true);
+    const o = new Object3D();
+    let a = 0;
+    let b = 0;
+    pts.forEach(([x, y, z], i) => {
+      const h = 0.35 + ((i * 37) % 10) / 14;
+      o.position.set(x, y + h / 2, z);
+      o.rotation.set(((i % 5) - 2) * 0.08, 0, ((i % 3) - 1) * 0.1);
+      o.scale.set(1, h, 1);
+      o.updateMatrix();
+      stems.current!.setMatrixAt(i, o.matrix);
+      o.position.set(x, y + h, z);
+      o.scale.setScalar(0.6 + ((i * 13) % 10) / 18);
+      o.updateMatrix();
+      if (i % 2) bulbsA.current!.setMatrixAt(a++, o.matrix);
+      else bulbsB.current!.setMatrixAt(b++, o.matrix);
+    });
+    stems.current!.count = pts.length;
+    bulbsA.current!.count = a;
+    bulbsB.current!.count = b;
+    for (const m of [stems, bulbsA, bulbsB]) m.current!.instanceMatrix.needsUpdate = true;
+  }, [count]);
+  useFrame((s) => {
+    const t = s.clock.elapsedTime;
+    const ka = 0.75 + 0.25 * Math.sin(t * 1.4);
+    const kb = 0.75 + 0.25 * Math.sin(t * 1.1 + 2);
+    matA.color.setRGB(0.3 * ka, 1.3 * ka, 2.0 * ka);
+    matB.color.setRGB(1.4 * kb, 0.5 * kb, 2.0 * kb);
+  });
+  return (
+    <group>
+      <instancedMesh ref={stems} args={[undefined, undefined, count]} castShadow={false}>
+        <cylinderGeometry args={[0.015, 0.03, 1, 4]} />
+        <meshStandardMaterial color="#2c5a58" />
+      </instancedMesh>
+      <instancedMesh ref={bulbsA} args={[undefined, matA, count]}>
+        <icosahedronGeometry args={[0.07, 0]} />
+      </instancedMesh>
+      <instancedMesh ref={bulbsB} args={[undefined, matB, count]}>
+        <icosahedronGeometry args={[0.07, 0]} />
+      </instancedMesh>
+    </group>
+  );
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "q1",
+    "scene": "market",
+    "title": "Mua 1 bánh bao",
+    "need": {
+      "baozi": 1
+    },
+    "reward": 20,
+    "hint": "包子",
+    "xp": 20
+  },
+  {
+    "id": "q2",
+    "scene": "market",
+    "title": "Mua 2 bánh bao và 1 sữa đậu nành",
+    "need": {
+      "baozi": 2,
+      "doujiang": 1
+    },
+    "reward": 50,
+    "hint": "我要两个包子和一杯豆浆",
+    "xp": 50
+  },
+  {
+    "id": "q3",
+    "scene": "market",
+    "title": "Mua 1 phần sủi cảo và 2 cốc sữa đậu nành",
+    "need": {
+      "jiaozi": 1,
+      "doujiang": 2
+    },
+    "reward": 60,
+    "hint": "我要一份饺子，两杯豆浆",
+    "xp": 60
+  },
+  {
+    "id": "q4",
+    "scene": "market",
+    "title": "Mua 3 bánh bao, 2 phần sủi cảo, 1 sữa đậu nành",
+    "need": {
+      "baozi": 3,
+      "jiaozi": 2,
+      "doujiang": 1
+    },
+    "reward": 80,
+    "hint": "三个包子，两份饺子，一杯豆浆",
+    "xp": 80
+  }
+]

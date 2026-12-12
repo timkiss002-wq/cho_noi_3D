@@ -1,0 +1,122 @@
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import type { Group } from 'three';
+import type { Mood } from '../game/stall';
+
+/** 老板 low-poly dựng từ hình khối Three.js (không cần tải mô hình ngoài). */
+const LOOKS = {
+  boss: { cloth: '#3b6ea5', apron: '#f4f1e8', skin: '#f0c8a0' },
+  granny: { cloth: '#8a4f7d', apron: '#d9c49a', skin: '#eac2a0' },
+};
+
+/** variant 'granny' = 王奶奶: áo tím, búi tóc bạc, không mũ đầu bếp. */
+export function Boss({ mood, talking, position = [0, 0, 0] as [number, number, number], variant = 'boss', facing = 0 }: {
+  mood: Mood;
+  talking: boolean;
+  position?: [number, number, number];
+  variant?: 'boss' | 'granny';
+  facing?: number;
+}) {
+  const L = LOOKS[variant];
+  const head = useRef<Group>(null);
+  const body = useRef<Group>(null);
+  const arm = useRef<Group>(null);
+
+  useFrame((state, dt) => {
+    const t = state.clock.elapsedTime;
+    const k = Math.min(1, dt * 6);
+    if (head.current) {
+      const tiltZ = mood === 'confused' ? 0.35 : 0;
+      const nodX = mood === 'happy' ? Math.sin(t * 6) * 0.08 : mood === 'asking' ? 0.12 : 0;
+      head.current.rotation.z += (tiltZ - head.current.rotation.z) * k;
+      head.current.rotation.x += (nodX - head.current.rotation.x) * k;
+      head.current.position.y = 1.55 + (talking ? Math.abs(Math.sin(t * 12)) * 0.02 : 0);
+    }
+    if (body.current) body.current.position.y = Math.sin(t * 1.6) * 0.01;
+    if (arm.current) {
+      const target = mood === 'confused' ? -2.4 : talking ? -0.6 + Math.sin(t * 5) * 0.2 : -0.15;
+      arm.current.rotation.z += (target - arm.current.rotation.z) * k;
+    }
+  });
+
+  return (
+    <group position={position} rotation={[0, facing, 0]} scale={variant === 'granny' ? 0.92 : 1}>
+      <group ref={body}>
+        {/* thân + tạp dề */}
+        <mesh position={[0, 1.0, 0]} castShadow>
+          <cylinderGeometry args={[0.26, 0.32, 0.7, 8]} />
+          <meshStandardMaterial color={L.cloth} flatShading />
+        </mesh>
+        <mesh position={[0, 0.95, 0.2]} castShadow>
+          <boxGeometry args={[0.34, 0.5, 0.05]} />
+          <meshStandardMaterial color={L.apron} flatShading />
+        </mesh>
+        {/* tay trái cố định */}
+        <mesh position={[-0.33, 1.05, 0]} rotation={[0, 0, 0.15]} castShadow>
+          <cylinderGeometry args={[0.06, 0.06, 0.5, 6]} />
+          <meshStandardMaterial color={L.cloth} flatShading />
+        </mesh>
+        {/* tay phải chuyển động (gãi đầu khi không hiểu) */}
+        <group ref={arm} position={[0.3, 1.28, 0]}>
+          <mesh position={[0, -0.24, 0]} castShadow>
+            <cylinderGeometry args={[0.06, 0.06, 0.5, 6]} />
+            <meshStandardMaterial color={L.cloth} flatShading />
+          </mesh>
+          <mesh position={[0, -0.5, 0]}>
+            <icosahedronGeometry args={[0.07, 0]} />
+            <meshStandardMaterial color={L.skin} flatShading />
+          </mesh>
+        </group>
+      </group>
+      <group ref={head} position={[0, 1.55, 0]}>
+        <mesh castShadow>
+          <icosahedronGeometry args={[0.22, 1]} />
+          <meshStandardMaterial color={L.skin} flatShading />
+        </mesh>
+        {/* mắt */}
+        <mesh position={[-0.08, 0.03, 0.19]}>
+          <sphereGeometry args={[0.025, 6, 6]} />
+          <meshStandardMaterial color="#222" />
+        </mesh>
+        <mesh position={[0.08, 0.03, 0.19]}>
+          <sphereGeometry args={[0.025, 6, 6]} />
+          <meshStandardMaterial color="#222" />
+        </mesh>
+        {/* miệng */}
+        <mesh position={[0, -0.08, 0.2]} scale={[1, talking ? 1.8 : mood === 'happy' ? 0.6 : 0.4, 1]}>
+          <boxGeometry args={[0.08, 0.03, 0.02]} />
+          <meshStandardMaterial color="#8a3b2e" />
+        </mesh>
+        {variant === 'boss' ? (
+          <>
+            {/* mũ đầu bếp */}
+            <mesh position={[0, 0.22, 0]} castShadow>
+              <cylinderGeometry args={[0.2, 0.17, 0.18, 8]} />
+              <meshStandardMaterial color="#ffffff" flatShading />
+            </mesh>
+            <mesh position={[0, 0.34, 0]} castShadow>
+              <icosahedronGeometry args={[0.2, 0]} />
+              <meshStandardMaterial color="#ffffff" flatShading />
+            </mesh>
+          </>
+        ) : (
+          <>
+            {/* tóc bạc + búi tóc + trâm ngọc */}
+            <mesh position={[0, 0.07, -0.03]} scale={[1.05, 0.9, 1.05]} castShadow>
+              <sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial color="#d8d6d2" flatShading />
+            </mesh>
+            <mesh position={[0, 0.2, -0.14]} castShadow>
+              <icosahedronGeometry args={[0.1, 1]} />
+              <meshStandardMaterial color="#d8d6d2" flatShading />
+            </mesh>
+            <mesh position={[0.04, 0.24, -0.15]} rotation={[0, 0, 1.1]}>
+              <cylinderGeometry args={[0.012, 0.012, 0.26, 5]} />
+              <meshStandardMaterial color="#3fae7a" emissive="#1d6b47" />
+            </mesh>
+          </>
+        )}
+      </group>
+    </group>
+  );
+}

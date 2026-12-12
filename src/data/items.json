@@ -1,0 +1,46 @@
+[
+  {
+    "id": "baozi",
+    "hanzi": "包子",
+    "pinyin": "bāozi",
+    "vi": "bánh bao",
+    "measure": "个",
+    "measures": [
+      "个",
+      "笼"
+    ],
+    "price": 2,
+    "model": "bun",
+    "food": 25
+  },
+  {
+    "id": "jiaozi",
+    "hanzi": "饺子",
+    "pinyin": "jiǎozi",
+    "vi": "sủi cảo / há cảo",
+    "measure": "份",
+    "measures": [
+      "份",
+      "盘",
+      "碗",
+      "个"
+    ],
+    "price": 8,
+    "model": "dumpling",
+    "food": 40
+  },
+  {
+    "id": "doujiang",
+    "hanzi": "豆浆",
+    "pinyin": "dòujiāng",
+    "vi": "sữa đậu nành",
+    "measure": "杯",
+    "measures": [
+      "杯",
+      "碗"
+    ],
+    "price": 3,
+    "model": "cup",
+    "food": 15
+  }
+]

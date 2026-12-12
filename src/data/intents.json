@@ -1,0 +1,10 @@
+[
+  { "id": "greet", "scene": "market", "patterns": ["你好", "老板好", "您好"], "params": [] },
+  { "id": "order", "scene": "market", "patterns": ["我要两个包子", "来一杯豆浆", "包子"], "params": ["item", "qty", "measure"] },
+  { "id": "set_qty", "scene": "market", "patterns": ["两个", "三个"], "params": ["qty", "measure"] },
+  { "id": "correct", "scene": "market", "patterns": ["不是，我要包子"], "params": ["item", "qty"] },
+  { "id": "cancel", "scene": "market", "patterns": ["不要饺子"], "params": ["item"] },
+  { "id": "ask_price", "scene": "market", "patterns": ["多少钱", "包子多少钱"], "params": ["item?"] },
+  { "id": "done", "scene": "market", "patterns": ["就这些", "好了", "买单"], "params": [] },
+  { "id": "thanks", "scene": "market", "patterns": ["谢谢", "再见"], "params": [] }
+]

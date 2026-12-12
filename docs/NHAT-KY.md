@@ -1,0 +1,14 @@
+# Nhật ký phát triển Chợ Nói
+
+| Ngày | Giai đoạn | Nội dung chính |
+|---|---|---|
+| 2026-12-12 | Chặng 0 | Trang thử giọng (`#thu-giong`): Web Speech API, so pinyin bỏ dấu, 30 từ mẫu |
+| 2026-12-12 | Chặng 1 | Quầy ăn sáng 王记早点: bộ khớp ý định theo pinyin, số 一–十, lượng từ, nhiệm vụ mua món |
+| 2026-12-12 | Thế giới mở, giai đoạn 1 | Góc nhìn thứ ba (WASD, Shift, Space, E, C, Esc), làng nổi 4 đảo, cầu mở theo cấp, thác, sông, cây lớn, đom đóm, bloom, chế độ đồ họa thấp; vật lý tự viết |
+| 2026-12-12 | Hỗ trợ đọc | pinyin dưới chữ Hán, thẻ đọc (R), hỏi 这个汉字是什么意思？, sổ từ |
+| 2026-12-12 | Kiếm xu + thanh no | 王奶奶 giao việc hái 草 / 黄色的草药 / 蓝色的花 bằng giọng nói (giữ T), quầy thu tiền, thanh no giảm dần, ăn để hồi |
+
+Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Giới hạn hiện tại).
+- Không dùng LLM cho hành động trong game: ý định khớp theo luật, dữ liệu ở `src/data/*.json`.
+- Mô hình người chơi RobotExpressive (Quaternius, CC0) nhúng vào JS vì nền tảng artifact không nhận file .glb.
+- drei `<Html>` lỗi với React 19 StrictMode: dùng lớp DOM phủ và sprite vẽ bằng canvas.

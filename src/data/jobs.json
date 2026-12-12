@@ -1,0 +1,11 @@
+[
+  { "id": "job_cao", "giver": "wangnainai", "item": "cao", "count": 5, "reward": 12, "xp": 10,
+    "offer": { "zh": "孩子，帮我采五棵草，好吗？", "vi": "Cháu ơi, giúp bà hái năm bụi cỏ (草) được không?" },
+    "where": { "zh": "草在路边和大树旁边。", "vi": "Cỏ mọc ven đường và cạnh cây lớn." } },
+  { "id": "job_huang", "giver": "wangnainai", "item": "huangcaoyao", "count": 3, "reward": 18, "xp": 15,
+    "offer": { "zh": "我需要三棵黄色的草药，你能帮我吗？", "vi": "Bà cần ba cây thảo dược màu vàng (黄色的草药), cháu giúp bà được không?" },
+    "where": { "zh": "黄色的草药在大树后面。", "vi": "Thảo dược màu vàng ở phía sau cây lớn." } },
+  { "id": "job_lan", "giver": "wangnainai", "item": "lanhua", "count": 3, "reward": 14, "xp": 12,
+    "offer": { "zh": "你能帮我采三朵蓝色的花吗？", "vi": "Cháu hái giúp bà ba bông hoa màu xanh lam (蓝色的花) được không?" },
+    "where": { "zh": "蓝色的花在河边和东边。", "vi": "Hoa xanh lam ở bờ sông và phía đông." } }
+]

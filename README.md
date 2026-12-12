@@ -1,0 +1,93 @@
+# Chợ Nói · 云上村: làng nổi học tiếng Trung
+
+Game 3D góc nhìn thứ ba trên web. Người chơi đi lại trong một làng Trung Hoa trên các đảo nổi, đến quầy ăn sáng và **nói tiếng Trung** với 老板 để mua đồ, kiếm xu, lên cấp và mở cầu sang đảo mới.
+
+## Chạy
+
+```bash
+npm install
+npm run dev        # mở http://localhost:5173 bằng Chrome hoặc Edge (cần cho micro)
+npm test           # Vitest: 112 kiểm thử
+npm run build      # xuất ra dist/
+npm run preview    # chạy thử bản build
+```
+
+## Điều khiển
+
+| Phím | Việc |
+|---|---|
+| W A S D | Đi (theo hướng camera) |
+| Shift | Chạy |
+| Space | Nhảy (trong hội thoại: giữ để nói) |
+| Chuột | Xoay camera 360° (nhấp vào cảnh để khóa chuột; nếu trình duyệt không cho khóa thì kéo chuột) |
+| Lăn chuột | Camera gần / xa |
+| E | Nói chuyện với NPC ở gần |
+| C | Bật/tắt camera điện ảnh (bay quanh các đảo) |
+| R | Khi nhìn vào biển hiệu/tên ở gần: nghe đọc mẫu |
+| Giữ T | Micro chung ngoài hội thoại: đứng cạnh cây thì nói tên cây để hái (草, 黄色的草药, 蓝色的花); 我要吃包子 để ăn; 这个汉字是什么意思？ để hỏi nghĩa biển đang nhìn |
+| Esc | Menu (tiếp tục, túi đồ, đồ họa cao/thấp, độ nhạy chuột, thử giọng, tải nhật ký CSV, chơi lại) |
+
+## Kiểm thử thủ công (5 phút)
+
+1. Bấm **Vào làng**, giữ W đi thẳng tới quầy 王记早点 (có viên kim cương vàng trên đầu 老板).
+2. Khi hiện **[E] Nói chuyện · 老板**, nhấn E. Khung hội thoại mở ở dưới, camera lia qua vai.
+3. Giữ nút micro (hoặc Space) và nói 包子, hoặc gõ 包子. 老板 lấy 1 bánh bao và hỏi 要几个？. Nói 就这些 để xong nhiệm vụ 1 (+20 xu, +20 XP).
+4. Nhiệm vụ 2: 我要两个包子和一杯豆浆, rồi 就这些. Lúc này đạt cấp 2, cổng 商业街 mở và bạn đi qua cầu đá sang đảo tháp chùa được.
+5. Thử nói nhầm (我要饺子) rồi sửa (不是，我要包子); nói linh tinh để thấy 老板 nghiêng đầu hỏi 你说什么？
+6. Đi ra sau quầy gặp **王奶奶** (bà tóc bạc). E → nói 你好 → bà nhờ hái 5 棵草 → nói 好的. Đến các bụi cỏ có vòng sáng, giữ T nói 草 (mỗi lần máy đọc lại 草). Đủ 5 thì về nói 给你 (+12 xu, +10 XP). Việc kế tiếp là 黄色的草药 (sau cây lớn), rồi 蓝色的花. Nói thiếu 草药 thì bà nhắc nói đủ tên; nói nhầm cây thì được sửa.
+7. Thanh 🍚 giảm dần (~8 phút từ đầy về 0). Mua 包子 ở quầy (trả xu khi nói 就这些), rồi giữ T nói 我要吃包子 hoặc Esc → Ăn. Đói dưới 25 không chạy được, về 0 thì đi chậm.
+8. Esc → Đồ họa: Thấp. Kiểm tra cảnh vẫn mượt trên máy yếu. Nhấn C để xem camera điện ảnh.
+
+## Hỗ trợ đọc chữ Hán
+
+- Dữ liệu biển hiệu và tên ở `src/data/signs.json` (chữ, pinyin, nghĩa Việt, tách từng từ). Chữ chưa có trong dữ liệu vẫn có pinyin tự sinh.
+- Nhìn vào biển hoặc tên nhân vật trong vòng 6 m là hiện thẻ đọc; chữ đó tự vào **Sổ từ** (Esc để xem, nghe lại).
+- Esc → "Luôn hiện pinyin dưới chữ Hán" (mặc định bật cho người mới).
+- Ý định mới `ask_meaning` (这个汉字是什么意思 / 这个怎么读 / 包子是什么意思…) dùng được với trợ lý (giữ T) và khi đang nói chuyện với NPC (hỏi về biển vừa nhìn hoặc món được nhắc).
+
+## Kiếm xu và thanh đói
+
+- Dữ liệu: `src/data/gatherables.json` (cây hái: chữ, pinyin, lượng từ, các cách nói được chấp nhận, cách nói thiếu, giá, vị trí), `src/data/jobs.json` (việc của 王奶奶: cần bao nhiêu, thưởng, câu giao việc, chỉ chỗ), `food` trong `items.json`.
+- Luật thuần có test: `src/game/hunger.ts`, `src/game/jobs.ts`, `src/nlu/gather.ts` (khớp cụm dài nhất, nghe gần đúng thanh điệu vẫn nhận), `src/gather/command.ts` (quyết định lệnh giữ T).
+- Bắt đầu với 10 xu, 80 no. Cây hái xong mọc lại sau 45 giây. Mỗi lần nói được ghi vào nhật ký CSV (`gather:<id>`, ý định `voice_pick` / `voice_partial` / `voice_wrong` / `voice_eat`…).
+- Thêm `?debug` vào URL để lộ `window.__cn` cho kiểm thử tự động.
+
+## Cấu trúc
+
+```
+src/
+  characters/   Player.tsx (RobotExpressive + AnimationMixer: Idle/Walking/Running/Jump/Wave), playerState
+  camera/       ThirdPersonCamera (theo sau, 360°, không xuyên tường), CinematicCamera, cameraState
+  controls/     keyboard.ts (trạng thái phím dùng chung, không gây render lại)
+  physics/      world.ts (mặt đất = đảo + cầu dốc, vật cản hộp/tròn, tia camera) + kiểm thử
+  environments/ layout.ts (bố cục = nguồn dữ liệu duy nhất cho hình và va chạm)
+                FloatingIslands, StoneBridges, ChineseBuildings, Market, River, Waterfalls,
+                GiantTrees (cây cổ thụ, cây nhỏ, tia sáng), Vegetation (cỏ, cây phát sáng),
+                Particles (đèn trời, đom đóm, hạt sáng), Atmosphere (bầu trời, ánh sáng, sương, mây, núi), World
+  npc/          NpcLayer (老板, 小明 đi dạo), InteractionSystem (tầm E), Boss, registry
+  dialogue/     DialoguePanel (micro, chữ nghe được, pinyin, nghĩa Việt, nghe mẫu, gợi ý, ô gõ), villager.ts
+  nlu/          pinyin không dấu, số lượng, lượng từ, khớp ý định (giữ từ chặng 1)
+  game/         stall.ts (luật quầy: tiền, đồ, nhiệm vụ), log.ts (nhật ký utterances)
+  economy/      level.ts      inventory/  inventory.ts      store/  gameStore.ts (Zustand)
+  speech/       Web Speech API (zh-CN) và dictation khi chạy trong claude.ai, cùng giao diện Recognizer
+  ui/           Hud, PauseMenu, StartOverlay, MicButton, TextFallback
+  data/         items, quests, npcs, areas, intents, words30 (thêm NPC/nhiệm vụ/khu mà không sửa lõi)
+  pages/        VoiceTest (chặng 0: 30 từ × 5 lần, CSV)
+```
+
+## Hiệu năng và chế độ đồ họa thấp
+
+- Đồ họa **Cao**: bóng đổ 1024 px bám theo người chơi, bloom + SMAA + vignette, 2 600 ngọn cỏ, 220 đom đóm, 4 thác nước, tia sáng.
+- Đồ họa **Thấp**: tắt bóng đổ và hậu kỳ, dpr = 1, 700 ngọn cỏ, 70 đom đóm, 2 thác, bỏ tia sáng và hạt sáng.
+- Cỏ, đom đóm, nước, thác, sương chuyển động hoàn toàn trên GPU (shader dùng chung một đồng hồ). Cây nhỏ và đèn trời dùng vật liệu chung hoặc instancing. Vị trí nhân vật/camera nằm ngoài React nên không gây render lại.
+
+## Mô hình 3D và giấy phép
+
+Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng **RobotExpressive** (Quaternius, CC0 1.0). Mọi thứ khác dựng bằng hình khối Three.js trong mã, không dùng tài sản của GTA hay Avatar.
+
+## Giới hạn hiện tại
+
+- Va chạm là va chạm cơ bản (hộp/tròn trên mặt phẳng, cầu dốc tuyến tính), chưa dùng engine vật lý.
+- Các đảo 商业街 / 住宅区 / 农场 mở theo cấp nhưng chưa có NPC và nhiệm vụ (giai đoạn 5).
+- So pinyin bỏ qua thanh điệu: game kiểm tra "nói để người ta hiểu", chưa chấm phát âm.
+- Chưa có Supabase; `supabase/migrations/0001_init.sql` chỉ là bản nháp. Tiến độ lưu ở localStorage.

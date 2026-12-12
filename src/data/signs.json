@@ -1,0 +1,255 @@
+[
+  {
+    "zh": "王记早点",
+    "pinyin": "Wáng jì zǎodiǎn",
+    "vi": "Quán điểm tâm nhà họ Vương",
+    "words": [
+      [
+        "王",
+        "Wáng",
+        "họ Vương"
+      ],
+      [
+        "记",
+        "jì",
+        "hiệu, quán (của ai đó)"
+      ],
+      [
+        "早点",
+        "zǎodiǎn",
+        "bữa sáng, đồ ăn sáng"
+      ]
+    ]
+  },
+  {
+    "zh": "兰州拉面",
+    "pinyin": "Lánzhōu lāmiàn",
+    "vi": "Mì kéo Lan Châu",
+    "words": [
+      [
+        "兰州",
+        "Lánzhōu",
+        "Lan Châu (thành phố)"
+      ],
+      [
+        "拉面",
+        "lāmiàn",
+        "mì kéo tay"
+      ]
+    ]
+  },
+  {
+    "zh": "云雾茶",
+    "pinyin": "yúnwù chá",
+    "vi": "Trà Vân Vụ (trà mây mù)",
+    "words": [
+      [
+        "云雾",
+        "yúnwù",
+        "mây mù"
+      ],
+      [
+        "茶",
+        "chá",
+        "trà"
+      ]
+    ]
+  },
+  {
+    "zh": "客栈",
+    "pinyin": "kèzhàn",
+    "vi": "Nhà trọ, quán trọ",
+    "words": [
+      [
+        "客",
+        "kè",
+        "khách"
+      ],
+      [
+        "栈",
+        "zhàn",
+        "nhà trọ, kho"
+      ]
+    ]
+  },
+  {
+    "zh": "杂货铺",
+    "pinyin": "záhuòpù",
+    "vi": "Tiệm tạp hoá",
+    "words": [
+      [
+        "杂货",
+        "záhuò",
+        "hàng tạp hoá"
+      ],
+      [
+        "铺",
+        "pù",
+        "cửa hiệu"
+      ]
+    ]
+  },
+  {
+    "zh": "商业街",
+    "pinyin": "shāngyè jiē",
+    "vi": "Phố thương mại",
+    "words": [
+      [
+        "商业",
+        "shāngyè",
+        "thương mại"
+      ],
+      [
+        "街",
+        "jiē",
+        "phố"
+      ]
+    ]
+  },
+  {
+    "zh": "住宅区",
+    "pinyin": "zhùzhái qū",
+    "vi": "Khu dân cư",
+    "words": [
+      [
+        "住宅",
+        "zhùzhái",
+        "nhà ở"
+      ],
+      [
+        "区",
+        "qū",
+        "khu"
+      ]
+    ]
+  },
+  {
+    "zh": "农场",
+    "pinyin": "nóngchǎng",
+    "vi": "Nông trại",
+    "words": [
+      [
+        "农",
+        "nóng",
+        "nông, nghề nông"
+      ],
+      [
+        "场",
+        "chǎng",
+        "bãi, trại"
+      ]
+    ]
+  },
+  {
+    "zh": "老板",
+    "pinyin": "lǎobǎn",
+    "vi": "Ông chủ, chủ quán",
+    "words": []
+  },
+  {
+    "zh": "小明",
+    "pinyin": "Xiǎo Míng",
+    "vi": "Tiểu Minh (tên người)",
+    "words": [
+      [
+        "小",
+        "xiǎo",
+        "nhỏ (gọi thân mật)"
+      ],
+      [
+        "明",
+        "míng",
+        "sáng"
+      ]
+    ]
+  },
+  {
+    "zh": "云上村",
+    "pinyin": "Yúnshàng cūn",
+    "vi": "Làng trên mây",
+    "words": [
+      [
+        "云",
+        "yún",
+        "mây"
+      ],
+      [
+        "上",
+        "shàng",
+        "trên"
+      ],
+      [
+        "村",
+        "cūn",
+        "làng"
+      ]
+    ]
+  },
+  {
+    "zh": "王奶奶",
+    "pinyin": "Wáng nǎinai",
+    "vi": "Bà Vương",
+    "words": [
+      [
+        "王",
+        "Wáng",
+        "họ Vương"
+      ],
+      [
+        "奶奶",
+        "nǎinai",
+        "bà (nội)"
+      ]
+    ]
+  },
+  {
+    "zh": "草",
+    "pinyin": "cǎo",
+    "vi": "cỏ",
+    "words": []
+  },
+  {
+    "zh": "黄色的草药",
+    "pinyin": "huángsè de cǎoyào",
+    "vi": "thảo dược màu vàng",
+    "words": [
+      [
+        "黄色",
+        "huángsè",
+        "màu vàng"
+      ],
+      [
+        "的",
+        "de",
+        "(trợ từ: của / thuộc về)"
+      ],
+      [
+        "草药",
+        "cǎoyào",
+        "thảo dược"
+      ]
+    ]
+  },
+  {
+    "zh": "蓝色的花",
+    "pinyin": "lánsè de huā",
+    "vi": "hoa màu xanh lam",
+    "words": [
+      [
+        "蓝色",
+        "lánsè",
+        "màu xanh lam"
+      ],
+      [
+        "的",
+        "de",
+        "(trợ từ)"
+      ],
+      [
+        "花",
+        "huā",
+        "hoa"
+      ]
+    ]
+  }
+]

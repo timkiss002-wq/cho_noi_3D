@@ -1,0 +1,119 @@
+import type { Box, Bridge, Circle, Island, PhysicsWorld } from '../physics/world';
+
+/**
+ * Bố cục của làng nổi: một nguồn dữ liệu duy nhất cho cả hình vẽ lẫn va chạm.
+ * Đơn vị: mét. Trục -Z là hướng bắc (phía cây cổ thụ), +Z là phía sông.
+ */
+export const ISLANDS: (Island & { depth: number; grass: string })[] = [
+  { id: 'A', x: 0, y: 0, z: 0, r: 13, depth: 16, grass: '#4b7a4f' },
+  { id: 'B', x: -25, y: 3, z: -7, r: 7, depth: 11, grass: '#4f7a5e' },
+  { id: 'C', x: 23, y: -2, z: -11, r: 6.5, depth: 10, grass: '#567c4c' },
+  { id: 'D', x: 0, y: 6, z: -31, r: 7, depth: 12, grass: '#5c8550' },
+];
+
+/** Cầu đá nối đảo A với các đảo khác (đầu a ở đảo A). */
+export const BRIDGES: Bridge[] = [
+  { id: 'AB', ax: -11.6, ay: 0, az: -2.95, bx: -19.2, by: 3, bz: -5.4, w: 2.2 },
+  { id: 'AC', ax: 10.9, ay: 0, az: -5, bx: 17.8, by: -2, bz: -8.8, w: 2.2 },
+  { id: 'AD', ax: 0, ay: 0, az: -12, bx: 0, by: 6, bz: -24.6, w: 2.2 },
+];
+
+export const STREET = { minX: -11.5, maxX: 8.5, minZ: 0.6, maxZ: 3.4 };
+
+export interface StallDef { id: string; x: number; z: number; sign: string; kind: 'breakfast' | 'noodle' | 'tea' }
+export const STALLS: StallDef[] = [
+  { id: 'wang', x: -1, z: -0.9, sign: '王记早点', kind: 'breakfast' },
+  { id: 'noodle', x: -6, z: -0.9, sign: '兰州拉面', kind: 'noodle' },
+  { id: 'tea', x: 4, z: -0.9, sign: '云雾茶', kind: 'tea' },
+];
+
+export interface HouseDef { id: string; x: number; z: number; w: number; d: number; h: number; rot: number; wall: string; sign?: string; island: string; y: number }
+export const HOUSES: HouseDef[] = [
+  { id: 'h1', x: -8.6, z: -6.2, w: 4.4, d: 3.4, h: 2.8, rot: 0, wall: '#e9dcc2', sign: '客栈', island: 'A', y: 0 },
+  { id: 'h2', x: 5.6, z: -6.6, w: 4.2, d: 3.2, h: 2.6, rot: 0, wall: '#ead8b8', sign: '杂货铺', island: 'A', y: 0 },
+  { id: 'h3', x: 23, z: -12.5, w: 4, d: 3, h: 2.4, rot: -0.4, wall: '#e5d6bd', island: 'C', y: -2 },
+  { id: 'h4', x: 25.5, z: -8.4, w: 3, d: 2.6, h: 2.2, rot: -0.9, wall: '#efe0c6', island: 'C', y: -2 },
+];
+
+/** Tháp chùa trên đảo B. */
+export const PAGODA = { x: -26, y: 3, z: -8, size: 4.2, tiers: 4 };
+
+export const GIANT_TREE = { x: -3.6, z: -8.4, trunkR: 1.25, height: 9 };
+
+export const SMALL_TREES: [number, number, number][] = [
+  // x, z, scale
+  [-11, -1.8, 1.1], [9.2, -2.5, 1], [10.2, 3.8, 0.9], [-10.5, 5.5, 1.2], [1.9, -10.6, 0.9], [8.6, -9.2, 1],
+  [-25, -2, 1], [-29, -9.5, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-4, -31, 1.1], [3.5, -28.4, 1],
+];
+
+export const LANTERN_POSTS = [-8.5, -3.5, 1.5, 6.5];
+export const TABLES: [number, number][] = [[-6.5, 5.4], [-2.6, 5.4], [2.4, 5.4]];
+
+/** Sông chảy theo trục X ở phía nam đảo A rồi đổ thành thác ở mép đông. */
+export const RIVER = { minX: -8.2, maxX: 9.4, minZ: 8.3, maxZ: 10.1, y: 0.05 };
+export const FOOTBRIDGE = { x: -1, minZ: 7.6, maxZ: 10.8, w: 1.8 };
+
+export const WATERFALLS: { x: number; y: number; z: number; w: number; h: number; rot: number }[] = [
+  { x: 9.45, y: 0.05, z: 9.2, w: 1.8, h: 28, rot: Math.PI / 2 },
+  { x: -30.6, y: 2.9, z: -4.5, w: 1.6, h: 22, rot: -Math.PI / 2 - 0.5 },
+  { x: 3.6, y: 5.9, z: -24.9, w: 2.2, h: 26, rot: 0.25 },
+  { x: 40, y: 18, z: -58, w: 6, h: 60, rot: 0.3 },
+];
+
+export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 5.2];
+export const MARKER_HEIGHT = 2.6;
+
+function boxAround(x: number, z: number, w: number, d: number, rot: number, minY: number, maxY: number): Box {
+  // Hộp quay được xấp xỉ bằng hộp bao (đủ cho va chạm cơ bản).
+  const c = Math.abs(Math.cos(rot));
+  const s = Math.abs(Math.sin(rot));
+  const hw = (w * c + d * s) / 2;
+  const hd = (w * s + d * c) / 2;
+  return { minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd, minY, maxY };
+}
+
+/** Tạo thế giới va chạm; cổng của khu chưa mở khóa là vật cản. */
+export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
+  const boxes: Box[] = [];
+  const circles: Circle[] = [];
+  for (const s of STALLS) boxes.push({ id: `stall-${s.id}`, minX: s.x - 1.35, maxX: s.x + 1.35, minZ: s.z - 0.4, maxZ: s.z + 0.4, minY: 0, maxY: 2.6 });
+  // Sau quầy là chỗ của người bán: chặn lối vòng ra sau.
+  for (const s of STALLS) boxes.push({ id: `back-${s.id}`, minX: s.x - 1.4, maxX: s.x + 1.4, minZ: s.z - 1.6, maxZ: s.z - 1.3, minY: 0, maxY: 2.6 });
+  for (const h of HOUSES) {
+    const isl = ISLANDS.find((i) => i.id === h.island)!;
+    boxes.push({ id: h.id, ...boxAround(h.x, h.z, h.w + 0.3, h.d + 0.3, h.rot, isl.y, isl.y + h.h + 2) });
+  }
+  boxes.push({ id: 'pagoda', minX: PAGODA.x - 2.4, maxX: PAGODA.x + 2.4, minZ: PAGODA.z - 2.4, maxZ: PAGODA.z + 2.4, minY: PAGODA.y, maxY: PAGODA.y + 12 });
+  circles.push({ id: 'giant-tree', x: GIANT_TREE.x, z: GIANT_TREE.z, r: GIANT_TREE.trunkR + 0.5, minY: 0, maxY: 20 });
+  for (const [x, z, s] of SMALL_TREES) {
+    const isl = ISLANDS.find((i) => Math.hypot(x - i.x, z - i.z) < i.r)!;
+    circles.push({ x, z, r: 0.35 * s, minY: isl?.y ?? 0, maxY: (isl?.y ?? 0) + 5 });
+  }
+  for (const [x, z] of TABLES) circles.push({ x, z, r: 1.05, minY: 0, maxY: 0.8 });
+  for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
+  circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });
+  // Sông: chặn trừ đoạn cầu nhỏ.
+  const fbMin = FOOTBRIDGE.x - FOOTBRIDGE.w / 2;
+  const fbMax = FOOTBRIDGE.x + FOOTBRIDGE.w / 2;
+  boxes.push({ id: 'river-w', minX: RIVER.minX, maxX: fbMin, minZ: RIVER.minZ, maxZ: RIVER.maxZ, minY: -1, maxY: 0.3 });
+  boxes.push({ id: 'river-e', minX: fbMax, maxX: RIVER.maxX, minZ: RIVER.minZ, maxZ: RIVER.maxZ, minY: -1, maxY: 0.3 });
+  // Cổng khóa: hộp chắn ngang đầu cầu.
+  for (const b of BRIDGES) {
+    if (!lockedBridges.includes(b.id)) continue;
+    const dx = b.bx - b.ax;
+    const dz = b.bz - b.az;
+    const len = Math.hypot(dx, dz);
+    const gx = b.ax + (dx / len) * 1.2;
+    const gz = b.az + (dz / len) * 1.2;
+    boxes.push({ id: `gate-${b.id}`, minX: gx - 1.5, maxX: gx + 1.5, minZ: gz - 1.5, maxZ: gz + 1.5, minY: -5, maxY: 10 });
+  }
+  return { islands: ISLANDS, bridges: BRIDGES, boxes, circles };
+}
+
+/** Vị trí cổng (đầu cầu trên đảo A) để vẽ và để hiện thông báo khi đến gần. */
+export function gatePosition(b: Bridge): { x: number; z: number; rot: number } {
+  const dx = b.bx - b.ax;
+  const dz = b.bz - b.az;
+  const len = Math.hypot(dx, dz);
+  return { x: b.ax + (dx / len) * 1.2, z: b.az + (dz / len) * 1.2, rot: Math.atan2(dx, dz) };
+}

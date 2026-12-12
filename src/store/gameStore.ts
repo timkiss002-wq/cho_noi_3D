@@ -1,0 +1,257 @@
+import { create } from 'zustand';
+import { step, initialState as stallInitial, type Mood, type Quest, type Reply, type StallState } from '../game/stall';
+import type { Intent, ItemDef } from '../nlu/matcher';
+import { levelFromXp } from '../economy/level';
+import { addToInventory, type Inventory } from '../inventory/inventory';
+import { addWord, type Wordbook } from '../reading/wordbook';
+import itemsJson from '../data/items.json';
+import questsJson from '../data/quests.json';
+import areasJson from '../data/areas.json';
+import jobsJson from '../data/jobs.json';
+import gathersJson from '../data/gatherables.json';
+import { eat as eatFood, tickHunger, HUNGER_MAX, HUNGER_LOW } from '../game/hunger';
+import { addToBag, initialJobs, jobStep, type Bag, type JobDef, type JobState } from '../game/jobs';
+import type { GatherDef } from '../nlu/gather';
+
+export const ITEMS = itemsJson as (ItemDef & { food?: number })[];
+export const JOBS = jobsJson as JobDef[];
+export const GATHERS = gathersJson as GatherDef[];
+/** Cây hái rồi mọc lại sau chừng này mili giây */
+export const RESPAWN_MS = 45_000;
+export const spotKey = (id: string, i: number) => `${id}:${i}`;
+export const QUESTS = questsJson as Quest[];
+export interface Area { id: string; name: string; zh: string; island: string; requiredLevel: number; bridge?: string }
+export const AREAS = areasJson as Area[];
+
+export type Quality = 'high' | 'low';
+
+export interface Settings {
+  quality: Quality;
+  sensitivity: number;
+  invertY: boolean;
+  /** Luôn hiện pinyin dưới chữ Hán trên biển hiệu và bảng tên */
+  showPinyin: boolean;
+}
+
+const SETTINGS_KEY = 'cho-noi.settings';
+const SAVE_KEY = 'cho-noi.save';
+const WORDS_KEY = 'cho-noi.wordbook';
+
+function loadJson<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? { ...fallback, ...JSON.parse(v) } : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key: string, v: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
+}
+
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs });
+
+export interface GameState extends Progress {
+  settings: Settings;
+  started: boolean;
+  paused: boolean;
+  cinematic: boolean;
+  /** NPC đang nói chuyện (mở khung hội thoại) */
+  dialogueNpc: string | null;
+  /** NPC ở gần, có thể nhấn E */
+  nearNpc: string | null;
+  /** Cổng khu chưa mở ở gần */
+  nearGate: string | null;
+  toast: { text: string; id: number } | null;
+  /** Lần cuối người chơi tương tác: để nhân vật vẫy tay */
+  interactAt: number;
+  npcMood: Record<string, Mood>;
+  talkingNpc: string | null;
+  setNpcMood(id: string, mood: Mood): void;
+  /** Biển hiệu/tên đang được đọc (thẻ đọc hiện trên màn hình) */
+  nearSign: string | null;
+  /** Biển đọc gần nhất (giữ lại khi mở hội thoại để hỏi 老板 这个是什么意思) */
+  lastSign: string | null;
+  wordbook: Wordbook;
+  setNearSign(zh: string | null): void;
+  setTalking(id: string | null): void;
+
+  setSettings(p: Partial<Settings>): void;
+  start(): void;
+  setPaused(v: boolean): void;
+  setCinematic(v: boolean): void;
+  setNear(npc: string | null, gate: string | null): void;
+  openDialogue(npc: string): void;
+  closeDialogue(): void;
+  /** Áp ý định vào quầy 王记早点; luật game quyết định tiền, đồ, kinh nghiệm. */
+  stallIntent(intent: Intent): Reply;
+  showToast(text: string): void;
+  resetProgress(): void;
+
+  /** Cây hái được ở gần (khóa `id:i`) */
+  nearSpot: string | null;
+  setNearSpot(k: string | null): void;
+  /** Khóa chỗ hái → thời điểm mọc lại (ms) */
+  taken: Record<string, number>;
+  /** Giảm thanh đói theo thời gian chơi */
+  tickHunger(dt: number): void;
+  /** Ăn một món trong túi; trả câu phản hồi */
+  eatItem(itemId: string | null): Reply;
+  /** Hái cây ở chỗ `key` (đã khớp đúng tên) */
+  pick(key: string): Reply;
+  /** Nói chuyện với 王奶奶 */
+  jobIntent(intent: Intent): Reply;
+}
+
+export const useGame = create<GameState>((set, get) => ({
+  ...loadJson<Progress>(SAVE_KEY, freshProgress),
+  settings: loadJson<Settings>(SETTINGS_KEY, { quality: 'high', sensitivity: 1, invertY: false, showPinyin: true }),
+  started: false,
+  paused: false,
+  cinematic: false,
+  dialogueNpc: null,
+  nearNpc: null,
+  nearGate: null,
+  toast: null,
+  interactAt: 0,
+  npcMood: {},
+  nearSign: null,
+  lastSign: null,
+  nearSpot: null,
+  taken: {},
+  wordbook: (() => { try { return JSON.parse(localStorage.getItem(WORDS_KEY) ?? '{}') as Wordbook; } catch { return {}; } })(),
+  setNearSign(zh) {
+    const s = get();
+    if (s.nearSign === zh) return;
+    if (zh) {
+      const wordbook = addWord(s.wordbook, zh);
+      saveJson(WORDS_KEY, wordbook);
+      set({ nearSign: zh, lastSign: zh, wordbook });
+    } else set({ nearSign: null });
+  },
+  talkingNpc: null,
+  setNpcMood: (id, mood) => set({ npcMood: { ...get().npcMood, [id]: mood } }),
+  setTalking: (talkingNpc) => set({ talkingNpc }),
+
+  setSettings(p) {
+    const settings = { ...get().settings, ...p };
+    saveJson(SETTINGS_KEY, settings);
+    set({ settings });
+  },
+  start: () => set({ started: true, paused: false }),
+  setPaused: (paused) => set({ paused }),
+  setCinematic: (cinematic) => set({ cinematic, paused: false }),
+  setNear(nearNpc, nearGate) {
+    const s = get();
+    if (s.nearNpc !== nearNpc || s.nearGate !== nearGate) set({ nearNpc, nearGate });
+  },
+  openDialogue: (npc) => set({ dialogueNpc: npc, interactAt: performance.now() }),
+  closeDialogue: () => set({ dialogueNpc: null }),
+
+  stallIntent(intent) {
+    const s = get();
+    const out = step(s.stall, intent, ITEMS, QUESTS);
+    let { xp, inventory } = s;
+    if (out.bought) inventory = addToInventory(inventory, out.bought);
+    const finished = out.state.questIndex > s.stall.questIndex;
+    if (finished) {
+      const q = QUESTS[s.stall.questIndex];
+      const before = levelFromXp(xp);
+      xp += q.xp ?? q.reward;
+      const after = levelFromXp(xp);
+      const unlocked = AREAS.filter((a) => a.requiredLevel > before && a.requiredLevel <= after).map((a) => a.name);
+      get().showToast(
+        `Hoàn thành nhiệm vụ! +${q.reward} xu, +${q.xp ?? q.reward} XP` +
+          (after > before ? ` · Lên cấp ${after}!` : '') +
+          (unlocked.length ? ` · Đã mở: ${unlocked.join(', ')}` : ''),
+      );
+    }
+    const progress = { ...progressOf(s), stall: out.state, xp, inventory };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    if (out.bought && !finished) get().showToast('Đã mua! Món ăn nằm trong túi đồ. Nói 我要吃包子 (giữ T) hoặc mở Esc để ăn.');
+    return out.reply;
+  },
+
+  showToast(text) {
+    const id = Date.now();
+    set({ toast: { text, id } });
+    setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, 5000);
+  },
+
+  resetProgress() {
+    saveJson(SAVE_KEY, freshProgress);
+    set({ ...freshProgress, taken: {} });
+  },
+
+  setNearSpot(nearSpot) { if (get().nearSpot !== nearSpot) set({ nearSpot }); },
+
+  tickHunger(dt) {
+    const s = get();
+    const hunger = tickHunger(s.hunger, dt);
+    if (Math.abs(hunger - s.hunger) < 1e-6) return;
+    if (s.hunger >= HUNGER_LOW && hunger < HUNGER_LOW) s.showToast('Bạn đang đói! Mua đồ ăn ở quầy 王记早点 rồi nói 我要吃包子 để ăn.');
+    if (s.hunger > 0 && hunger <= 0) s.showToast('Đói lả: đi chậm hẳn. Hãy ăn gì đó!');
+    set({ hunger });
+    // Lưu thưa: mỗi khi qua một mốc nguyên
+    if (Math.floor(hunger) !== Math.floor(s.hunger)) saveJson(SAVE_KEY, progressOf({ ...s, hunger }));
+  },
+
+  eatItem(itemId) {
+    const s = get();
+    const r = eatFood(s.hunger, s.inventory, ITEMS, itemId);
+    const it = ITEMS.find((i) => i.id === r.itemId);
+    if (!r.ok) {
+      if (r.reason === 'full') return { zh: '你已经吃饱了。', vi: 'Bạn no rồi.', mood: 'neutral' };
+      if (r.reason === 'not_food') return { zh: '这个不能吃。', vi: 'Cái này không ăn được.', mood: 'confused' };
+      return it
+        ? { zh: `你没有${it.hanzi}。`, vi: `Bạn không có ${it.vi} trong túi. Mua ở quầy 王记早点 trước.`, mood: 'confused' }
+        : { zh: '你没有吃的。', vi: 'Bạn không có gì để ăn. Mua ở quầy 王记早点 trước.', mood: 'confused' };
+    }
+    const progress = { ...progressOf(s), hunger: r.hunger, inventory: r.inventory };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    return { zh: `你吃了${it!.measure === '杯' ? '一杯' : it!.measure === '份' ? '一份' : '一个'}${it!.hanzi}。好吃！`, vi: `Bạn đã ăn ${it!.vi}. Ngon! (no +${it!.food})`, mood: 'happy' };
+  },
+
+  pick(key) {
+    const s = get();
+    const [id] = key.split(':');
+    const g = GATHERS.find((x) => x.id === id)!;
+    const bag = addToBag(s.bag, id);
+    const job = JOBS.find((j) => j.id === s.jobs.active);
+    const progress = { ...progressOf(s), bag };
+    saveJson(SAVE_KEY, progress);
+    set({ ...progress, taken: { ...s.taken, [key]: Date.now() + RESPAWN_MS }, nearSpot: null });
+    const n = bag[id];
+    const counter = job && job.item === id ? ` (${Math.min(n, job.count)}/${job.count})` : '';
+    if (job && job.item === id && n === job.count) s.showToast(`Đủ ${job.count} ${g.vi}! Quay về gặp 王奶奶, nói 给你 (gěi nǐ).`);
+    return { zh: `${g.hanzi}！你采了一${g.measure}${g.hanzi}。`, vi: `${g.vi}! Bạn đã hái 1 ${g.vi} (一${g.measure}${g.hanzi}). Trong giỏ: ${n}${counter}`, mood: 'happy' };
+  },
+
+  jobIntent(intent) {
+    const s = get();
+    const out = jobStep(s.jobs, s.bag, intent, JOBS, GATHERS);
+    const before = levelFromXp(s.xp);
+    const xp = s.xp + out.xp;
+    const stall = out.coins ? { ...s.stall, coins: s.stall.coins + out.coins } : s.stall;
+    const progress = { ...progressOf(s), stall, xp, bag: out.bag, jobs: out.js };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    if (out.coins) {
+      const after = levelFromXp(xp);
+      s.showToast(`+${out.coins} xu${out.xp ? `, +${out.xp} XP` : ''}` + (after > before ? ` · Lên cấp ${after}!` : ''));
+    }
+    return out.reply;
+  },
+}));
+
+export { HUNGER_MAX };
+export const selectLevel = (s: GameState) => levelFromXp(s.xp);
+
+export function lockedBridges(level: number): string[] {
+  return AREAS.filter((a) => a.bridge && a.requiredLevel > level).map((a) => a.bridge!);
+}

@@ -1,0 +1,109 @@
+import { pinyinMarks } from '../nlu/display';
+import { levelProgress } from '../economy/level';
+import { AREAS, GATHERS, JOBS, QUESTS, selectLevel, useGame } from '../store/gameStore';
+import { HUNGER_LOW } from '../game/hunger';
+import { NPCS } from '../npc/NpcLayer';
+
+export function Hud() {
+  const coins = useGame((s) => s.stall.coins);
+  const xp = useGame((s) => s.xp);
+  const level = useGame(selectLevel);
+  const questIndex = useGame((s) => s.stall.questIndex);
+  const nearNpc = useGame((s) => s.nearNpc);
+  const nearGate = useGame((s) => s.nearGate);
+  const toast = useGame((s) => s.toast);
+  const cinematic = useGame((s) => s.cinematic);
+  const dialogue = useGame((s) => s.dialogueNpc);
+  const quest = QUESTS[questIndex];
+  const hunger = useGame((s) => Math.round(s.hunger));
+  const jobId = useGame((s) => s.jobs.active);
+  const bag = useGame((s) => s.bag);
+  const nearSpot = useGame((s) => s.nearSpot);
+  const job = JOBS.find((j) => j.id === jobId);
+  const jobG = job ? GATHERS.find((g) => g.id === job.item)! : null;
+  const spotG = nearSpot ? GATHERS.find((g) => g.id === nearSpot.split(':')[0]) : undefined;
+  const npc = NPCS.find((n) => n.id === nearNpc);
+  const gateArea = nearGate ? AREAS.find((a) => a.bridge === nearGate) : undefined;
+
+  if (cinematic) {
+    return (
+      <div className="hud">
+        <div className="letterbox top" /><div className="letterbox bottom" />
+        <div className="cine-note">Chế độ điện ảnh · nhấn C hoặc Esc để quay lại</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="hud">
+      <div className="hud-quest">
+        <div className="hq-label">Nhiệm vụ</div>
+        {quest ? (
+          <>
+            <div className="hq-title">{quest.title}</div>
+            <ul>
+              <li className={dialogue === 'boss' ? 'done' : ''}>Đến quầy <b lang="zh-CN">王记早点</b>, gặp <b lang="zh-CN">老板</b> (dấu vàng)</li>
+              <li>Nói: <b lang="zh-CN">{quest.hint}</b> <span className="py">{pinyinMarks(quest.hint)}</span></li>
+              <li>Nói <b lang="zh-CN">就这些</b> để tính tiền · thưởng {quest.reward} xu</li>
+            </ul>
+          </>
+        ) : (
+          <div className="hq-title">Đã xong mọi nhiệm vụ ở chợ ăn sáng 🎉</div>
+        )}
+        <div className="hq-label job">Việc kiếm xu · <span lang="zh-CN">王奶奶</span></div>
+        {job && jobG ? (
+          <ul>
+            <li className={(bag[job.item] ?? 0) >= job.count ? 'done' : ''}>
+              Hái <b lang="zh-CN">{jobG.hanzi}</b> <span className="py">{jobG.pinyin}</span>: {Math.min(bag[job.item] ?? 0, job.count)}/{job.count}
+            </li>
+            <li>Đến gần cây có vòng sáng, giữ <kbd>T</kbd>, nói <b lang="zh-CN">{jobG.hanzi}</b></li>
+            <li>Về gặp <b lang="zh-CN">王奶奶</b>, nói <b lang="zh-CN">给你</b> · thưởng {job.reward} xu</li>
+          </ul>
+        ) : (
+          <ul><li>Gặp <b lang="zh-CN">王奶奶</b> sau quầy ăn sáng, nhấn <kbd>E</kbd>, nói <b lang="zh-CN">你好</b> rồi <b lang="zh-CN">好的</b> để nhận việc</li></ul>
+        )}
+      </div>
+
+      <div className="hud-stats">
+        <div className="coins">🪙 {coins}</div>
+        <div className={`hunger ${hunger < HUNGER_LOW ? 'low' : ''}`} title="Thanh no: giảm dần theo thời gian. Ăn đồ mua ở quầy để hồi.">
+          <span>🍚</span>
+          <div className="hbar"><div style={{ width: `${hunger}%` }} /></div>
+          <small>{hunger < HUNGER_LOW ? 'Đói!' : 'No'} {hunger}</small>
+        </div>
+        <div className="level">
+          <span>Cấp {level}</span>
+          <div className="xpbar"><div style={{ width: `${Math.round(levelProgress(xp) * 100)}%` }} /></div>
+          <small>{xp} XP</small>
+        </div>
+      </div>
+
+      {!dialogue && <div className="crosshair" />}
+
+      {!dialogue && npc && (
+        <div className="prompt"><kbd>E</kbd> Nói chuyện · <b lang="zh-CN">{npc.name}</b> ({npc.nameVi})</div>
+      )}
+      {!dialogue && !npc && spotG && (
+        <div className="prompt pick">🌿 Giữ <kbd>T</kbd>, nói: <b lang="zh-CN">{spotG.hanzi}</b> <span className="py">{spotG.pinyin}</span> ({spotG.vi})</div>
+      )}
+      {!dialogue && !npc && !spotG && gateArea && (
+        <div className="prompt locked">🔒 {gateArea.name} ({gateArea.zh}) chưa mở · cần cấp {gateArea.requiredLevel} (hiện tại cấp {level})</div>
+      )}
+      {toast && <div className="toast" key={toast.id}>{toast.text}</div>}
+
+      {!dialogue && (
+        <div className="controls-help">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi</span>
+          <span><kbd>Shift</kbd> chạy</span>
+          <span><kbd>Space</kbd> nhảy</span>
+          <span>🖱 xoay camera · lăn: gần/xa</span>
+          <span><kbd>E</kbd> tương tác</span>
+          <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển</span>
+          <span>Nhìn vào biển: <kbd>R</kbd> nghe</span>
+          <span><kbd>C</kbd> camera điện ảnh</span>
+          <span><kbd>Esc</kbd> menu</span>
+        </div>
+      )}
+    </div>
+  );
+}

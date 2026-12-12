@@ -1,0 +1,108 @@
+import { useEffect, useRef, useState } from 'react';
+import { decideVoice } from './command';
+import { pinyinMarks } from '../nlu/display';
+import { speak } from '../speech/tts';
+import { useRecognizer } from '../speech/useRecognizer';
+import { useHoldToTalk } from '../ui/useHoldToTalk';
+import { appendLog } from '../game/log';
+import { meaningReply } from '../reading/meaning';
+import { lookupSign } from '../reading/signs';
+import type { Reply } from '../game/stall';
+import { GATHERS, ITEMS, useGame } from '../store/gameStore';
+
+/**
+ * Giữ T ngoài hội thoại: một micro chung cho cả thế giới.
+ * - Cạnh cây hái được: nói tên cây (草, 黄色的草药, 蓝色的花) để hái; máy đọc lại từ đó mỗi lần.
+ * - Ở đâu cũng được: 我要吃包子 để ăn, 这个汉字是什么意思？ để hỏi nghĩa biển đang nhìn.
+ */
+export function VoiceCommand() {
+  const rec = useRecognizer();
+  const [msg, setMsg] = useState<{ heard: string; reply: Reply; id: number } | null>(null);
+  const hideAt = useRef(0);
+
+  useEffect(() => {
+    if (!msg) return;
+    const id = msg.id;
+    const t = setTimeout(() => setMsg((m) => (m?.id === id ? null : m)), 7000);
+    return () => clearTimeout(t);
+  }, [msg]);
+
+  const mic = useHoldToTalk(rec, async (alts) => {
+    const g = useGame.getState();
+    const spotId = g.nearSpot?.split(':')[0] ?? null;
+    if (alts.length === 0) {
+      const reply: Reply = { zh: '你说什么？', vi: 'Máy không nghe được gì. Giữ T lâu hơn và nói to hơn.', mood: 'confused' };
+      setMsg({ heard: '', reply, id: Date.now() });
+      return;
+    }
+    const { heard, action } = decideVoice(alts, { spotId, sign: g.nearSign }, ITEMS, GATHERS);
+    let reply: Reply;
+    let sayText: string | null = null;
+    const G = (id: string) => GATHERS.find((x) => x.id === id)!;
+    switch (action.kind) {
+      case 'pick':
+        reply = g.pick(g.nearSpot!);
+        break;
+      case 'partial': {
+        const d = G(action.id);
+        reply = { zh: `要说“${d.hanzi}”。`, vi: `Gần đúng rồi! Nói đủ tên: ${d.hanzi} (${d.pinyin}) = ${d.vi}.`, mood: 'asking' };
+        sayText = d.hanzi;
+        break;
+      }
+      case 'wrong': {
+        const said = G(action.said);
+        const here = G(action.here);
+        reply = { zh: `这不是${said.hanzi}，这是${here.hanzi}。`, vi: `Đây không phải ${said.vi}, đây là ${here.vi}: ${here.hanzi} (${here.pinyin}).`, mood: 'confused' };
+        break;
+      }
+      case 'eat':
+        reply = g.eatItem(action.itemId);
+        break;
+      case 'meaning': {
+        const it = action.itemId ? ITEMS.find((i) => i.id === action.itemId) : undefined;
+        const plant = spotId ? G(spotId) : undefined;
+        const zh = g.nearSign ?? g.lastSign;
+        reply = meaningReply(
+          it ? { zh: it.hanzi, pinyin: it.pinyin, vi: it.vi, words: [] }
+            : plant ? { zh: plant.hanzi, pinyin: plant.pinyin, vi: plant.vi, words: [] }
+            : zh ? lookupSign(zh) : null,
+        );
+        break;
+      }
+      default:
+        if (spotId) {
+          const d = G(spotId);
+          reply = { zh: `这是${d.hanzi}。`, vi: `Đây là ${d.vi}. Muốn hái thì nói: ${d.hanzi} (${d.pinyin}).`, mood: 'asking' };
+        } else {
+          reply = { zh: '你想做什么？', vi: 'Giữ T để: hái cây (đứng cạnh cây, nói tên cây), ăn (我要吃包子), hỏi nghĩa biển (这个汉字是什么意思？).', mood: 'asking' };
+        }
+    }
+    appendLog({
+      time: new Date().toISOString(), scene: spotId ? `gather:${spotId}` : 'world:voice', source: 'voice', heard, alternatives: alts,
+      pinyin: pinyinMarks(heard), intent: `voice_${action.kind}`, understood: action.kind !== 'help', questId: g.jobs.active,
+    });
+    setMsg({ heard, reply, id: Date.now() });
+    hideAt.current = Date.now() + 7000;
+    await speak(reply.zh);
+    if (sayText) await speak(sayText, 0.7);
+  }, true, 'KeyT');
+
+  if (!mic.listening && !msg && !mic.error) return null;
+  return (
+    <div className="voicecmd">
+      {mic.listening && <div className="vc-listen">🎙 Đang nghe… thả <kbd>T</kbd> {mic.interim && <span lang="zh-CN">{mic.interim}</span>}</div>}
+      {mic.error && <div className="vc-err">{mic.error}</div>}
+      {!mic.listening && msg && (
+        <>
+          <div className="vc-heard">Máy nghe được: <span lang="zh-CN">{msg.heard || '—'}</span></div>
+          <div className={`vc-reply ${msg.reply.mood}`}>
+            <div className="bz" lang="zh-CN">{msg.reply.zh} <button className="icon" onClick={() => speak(msg.reply.zh)} title="Nghe lại">🔊</button></div>
+            <div className="bp">{pinyinMarks(msg.reply.zh)}</div>
+            <div className="bv">{msg.reply.vi}</div>
+            {msg.reply.tip && <div className="tip">💡 {msg.reply.tip}</div>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

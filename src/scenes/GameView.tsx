@@ -1,0 +1,126 @@
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { loadRobot } from '../characters/robotModel';
+import { PCFShadowMap } from 'three';
+import { World } from '../environments/World';
+import { Player } from '../characters/Player';
+import { NpcLayer, NPCS } from '../npc/NpcLayer';
+import { InteractionSystem } from '../npc/InteractionSystem';
+import { ReadingSystem } from '../reading/ReadingSystem';
+import { Gatherables, GatherSystem } from '../gather/Gatherables';
+import { VoiceCommand } from '../gather/VoiceCommand';
+import { ThirdPersonCamera } from '../camera/ThirdPersonCamera';
+import { CinematicCamera } from '../camera/CinematicCamera';
+import { PostFX } from '../components/PostFX';
+import { Hud } from '../ui/Hud';
+import { ReadCard } from '../ui/ReadCard';
+import { PauseMenu } from '../ui/PauseMenu';
+import { StartOverlay } from '../ui/StartOverlay';
+import { DialoguePanel } from '../dialogue/DialoguePanel';
+import { clearKeys, installKeyboard } from '../controls/keyboard';
+import { useGame } from '../store/gameStore';
+import { player } from '../characters/playerState';
+
+// Móc kiểm thử tự động: chỉ bật khi URL có ?debug
+if (typeof location !== 'undefined' && location.search.includes('debug')) {
+  (window as unknown as Record<string, unknown>).__cn = { player, useGame };
+}
+
+export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => void; hidden?: boolean }) {
+  const canvasHost = useRef<HTMLDivElement>(null);
+  const started = useGame((s) => s.started);
+  const paused = useGame((s) => s.paused);
+  const dialogueNpc = useGame((s) => s.dialogueNpc);
+  const nearSign = useGame((s) => s.nearSign);
+  const cinematic = useGame((s) => s.cinematic);
+  const low = useGame((s) => s.settings.quality === 'low');
+  const [active, setActive] = useState(true);
+  useEffect(() => { loadRobot().then(() => setActive(false), () => setActive(false)); }, []);
+  const lastUnlock = useRef(0);
+
+  const lock = useCallback(() => {
+    const c = canvasHost.current?.querySelector('canvas');
+    if (!c || document.pointerLockElement === c) return;
+    try {
+      const p = c.requestPointerLock() as unknown as Promise<void> | undefined;
+      p?.catch?.(() => { /* khung sandbox có thể từ chối: vẫn xoay được bằng kéo chuột */ });
+    } catch { /* như trên */ }
+  }, []);
+  const unlock = useCallback(() => {
+    lastUnlock.current = performance.now() + 400; // tự mở khóa: không coi là bấm Esc
+    if (document.pointerLockElement) document.exitPointerLock();
+  }, []);
+
+  useEffect(() => {
+    installKeyboard();
+    const onKey = (e: KeyboardEvent) => {
+      const g = useGame.getState();
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      if (e.code === 'Escape') {
+        if (performance.now() - lastUnlock.current < 250) return; // Esc vừa dùng để nhả chuột
+        if (g.dialogueNpc) { g.closeDialogue(); return; }
+        if (g.cinematic) { g.setCinematic(false); return; }
+        if (g.started) g.setPaused(!g.paused);
+        return;
+      }
+      if (typing || !g.started || g.paused) return;
+      if (e.code === 'KeyE' && !g.dialogueNpc && g.nearNpc && !g.cinematic) {
+        clearKeys();
+        unlock();
+        g.openDialogue(g.nearNpc);
+      } else if (e.code === 'KeyC' && !g.dialogueNpc) {
+        g.setCinematic(!g.cinematic);
+      }
+    };
+    const onLockChange = () => {
+      const g = useGame.getState();
+      if (document.pointerLockElement) return;
+      if (performance.now() < lastUnlock.current) return;
+      lastUnlock.current = performance.now();
+      if (g.started && !g.dialogueNpc && !g.cinematic && !g.paused) g.setPaused(true);
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('pointerlockchange', onLockChange);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerlockchange', onLockChange);
+    };
+  }, [unlock]);
+
+  // Tạm dừng hoặc mở hội thoại thì nhả chuột.
+  useEffect(() => { if (paused || dialogueNpc) unlock(); }, [paused, dialogueNpc, unlock]);
+
+  const npc = NPCS.find((n) => n.id === dialogueNpc);
+
+  return (
+    <div className="gameview" ref={canvasHost} onMouseDown={() => { const g = useGame.getState(); if (g.started && !g.paused && !g.dialogueNpc) lock(); }}>
+      <Canvas
+        key={low ? 'low' : 'high'}
+        frameloop={hidden ? 'never' : 'always'}
+        shadows={low ? false : { type: PCFShadowMap }}
+        dpr={low ? 1 : [1, 1.5]}
+        gl={{ antialias: low, powerPreference: 'high-performance' }}
+        camera={{ fov: 55, near: 0.1, far: 900, position: [0, 4, 12] }}
+      >
+        <Suspense fallback={null}>
+          <World />
+          <Player />
+          <NpcLayer />
+          <InteractionSystem />
+          <ReadingSystem />
+          <Gatherables />
+          <GatherSystem />
+          <ThirdPersonCamera />
+          <CinematicCamera />
+          {!low && <PostFX />}
+        </Suspense>
+      </Canvas>
+      {started && <Hud />}
+      {started && !paused && !dialogueNpc && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}
+      {started && !paused && !dialogueNpc && !cinematic && <VoiceCommand />}
+      {npc && <DialoguePanel key={npc.id} npc={npc} />}
+      {started && paused && <PauseMenu onResume={() => { useGame.getState().setPaused(false); lock(); }} onVoiceTest={onVoiceTest} />}
+      {!started && <StartOverlay loading={active} onStart={() => { useGame.getState().start(); lock(); }} />}
+    </div>
+  );
+}

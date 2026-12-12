@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { ITEMS, QUESTS, AREAS, GATHERS, JOBS, selectLevel, useGame } from '../store/gameStore';
+import { downloadCsv, loadLog } from '../game/log';
+import { resetPlayer } from '../characters/playerState';
+import { lookupSign } from '../reading/signs';
+import { speak } from '../speech/tts';
+
+export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onVoiceTest: () => void }) {
+  const settings = useGame((s) => s.settings);
+  const setSettings = useGame((s) => s.setSettings);
+  const inventory = useGame((s) => s.inventory);
+  const coins = useGame((s) => s.stall.coins);
+  const xp = useGame((s) => s.xp);
+  const level = useGame(selectLevel);
+  const done = useGame((s) => s.stall.completed.length);
+  const setCinematic = useGame((s) => s.setCinematic);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const words = Object.entries(useGame((s) => s.wordbook)).sort((a, b) => b[1].first - a[1].first);
+  const inv = Object.entries(inventory).filter(([, n]) => n > 0);
+  const hunger = useGame((s) => s.hunger);
+  const bag = Object.entries(useGame((s) => s.bag)).filter(([, n]) => n > 0);
+  const jobsDone = useGame((s) => s.jobs.done);
+  const activeJob = JOBS.find((j) => j.id === useGame.getState().jobs.active);
+  const [ate, setAte] = useState('');
+  const eatNow = (id: string) => {
+    const r = useGame.getState().eatItem(id);
+    setAte(`${r.zh} ${r.vi}`);
+    void speak(r.zh);
+  };
+
+  return (
+    <div className="pause" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="pause-card">
+        <h2>Tạm dừng</h2>
+        <button className="primary" onClick={onResume}>Tiếp tục chơi</button>
+
+        <section>
+          <h3>Túi đồ và tiến độ</h3>
+          <div className="stats-row">
+            <span>🪙 {coins} xu</span><span>Cấp {level} · {xp} XP</span><span>Nhiệm vụ {done}/{QUESTS.length}</span><span>🍚 No {Math.round(hunger)}/100</span><span>Việc hái: {jobsDone}</span>
+          </div>
+          {inv.length === 0 ? <p className="muted">Túi đồ trống. Mua món ở quầy 王记早点 để có đồ.</p> : (
+            <ul className="inv">
+              {inv.map(([id, n]) => {
+                const it = ITEMS.find((i) => i.id === id)!;
+                return (
+                  <li key={id}>
+                    <b lang="zh-CN">{it.hanzi}</b> {it.vi} × {n}
+                    {it.food ? <button className="small" onClick={() => eatNow(id)} title={`Hoặc giữ T và nói 我要吃${it.hanzi}`}>Ăn (+{it.food} no)</button> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {ate && <p className="muted" lang="zh-CN">{ate}</p>}
+          <h4>Giỏ hái thuốc {activeJob && <span className="muted">· việc đang làm: {GATHERS.find((g) => g.id === activeJob.item)!.hanzi} ×{activeJob.count}</span>}</h4>
+          {bag.length === 0 ? <p className="muted">Giỏ trống. Gặp 王奶奶 (sau quầy ăn sáng) để nhận việc hái cỏ, thảo dược.</p> : (
+            <ul className="inv">
+              {bag.map(([id, n]) => {
+                const g = GATHERS.find((x) => x.id === id)!;
+                return <li key={id}><button className="small" onClick={() => speak(g.hanzi)}>🔊</button> <b lang="zh-CN">{g.hanzi}</b> <span className="py">{g.pinyin}</span> {g.vi} × {n} <span className="muted">({g.price} xu/{g.measure})</span></li>;
+              })}
+            </ul>
+          )}
+          <ul className="areas">
+            {AREAS.map((a) => (
+              <li key={a.id} className={level >= a.requiredLevel ? 'open' : ''}>
+                {level >= a.requiredLevel ? '✅' : '🔒'} {a.name} <span lang="zh-CN">{a.zh}</span> · cấp {a.requiredLevel}
+                {a.id !== 'market' && level >= a.requiredLevel && ' (đi qua cầu đá; nội dung sẽ có ở giai đoạn sau)'}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h3>Sổ từ ({words.length})</h3>
+          {words.length === 0 ? <p className="muted">Chưa có chữ nào. Nhìn vào biển hiệu hoặc tên nhân vật ở gần để tra.</p> : (
+            <ul className="wordbook">
+              {words.map(([zh, w]) => {
+                const e = lookupSign(zh);
+                return (
+                  <li key={zh}>
+                    <button className="small" onClick={() => speak(zh)} title="Nghe">🔊</button>
+                    <b lang="zh-CN">{zh}</b> <span className="py">{e.pinyin}</span> {e.vi && <>· {e.vi}</>} <span className="muted">×{w.seen}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h3>Cài đặt</h3>
+          <label className="row">Đồ họa
+            <select value={settings.quality} onChange={(e) => setSettings({ quality: e.target.value as 'high' | 'low' })}>
+              <option value="high">Cao (bloom, bóng đổ, nhiều hạt)</option>
+              <option value="low">Thấp (cho máy yếu)</option>
+            </select>
+          </label>
+          <label className="row">Độ nhạy chuột
+            <input type="range" min={0.3} max={2.5} step={0.1} value={settings.sensitivity} onChange={(e) => setSettings({ sensitivity: Number(e.target.value) })} />
+            <span>{settings.sensitivity.toFixed(1)}</span>
+          </label>
+          <label className="row"><input type="checkbox" checked={settings.showPinyin} onChange={(e) => setSettings({ showPinyin: e.target.checked })} /> Luôn hiện pinyin dưới chữ Hán (biển hiệu, tên nhân vật)</label>
+          <label className="row"><input type="checkbox" checked={settings.invertY} onChange={(e) => setSettings({ invertY: e.target.checked })} /> Đảo trục dọc chuột</label>
+        </section>
+
+        <section className="buttons">
+          <button onClick={() => setCinematic(true)}>🎬 Camera điện ảnh</button>
+          <button onClick={onVoiceTest}>🎤 Thử giọng (chặng 0)</button>
+          <button onClick={() => downloadCsv('cho-noi-utterances.csv', loadLog() as unknown as Record<string, unknown>[])}>⬇ Tải nhật ký CSV</button>
+          {confirmReset ? (
+            <span className="confirm">Xoá tiến độ?
+              <button onClick={() => { useGame.getState().resetProgress(); resetPlayer(); setConfirmReset(false); }}>Xoá</button>
+              <button onClick={() => setConfirmReset(false)}>Thôi</button>
+            </span>
+          ) : (
+            <button onClick={() => setConfirmReset(true)}>↺ Chơi lại từ đầu</button>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
