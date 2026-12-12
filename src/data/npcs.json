@@ -597,5 +597,37 @@
         "vi": "Đọc sách xong rồi quay lại tìm tôi."
       }
     }
+  },
+  {
+    "id": "leizhu",
+    "name": "擂主",
+    "nameVi": "Chủ võ đài",
+    "role": "arena",
+    "model": "arena",
+    "position": [
+      -2.2,
+      6,
+      -26.4
+    ],
+    "facing": 2.6,
+    "talkRadius": 2.4,
+    "greeting": {
+      "zh": "欢迎来竞技场！你想挑战，还是比词语？",
+      "vi": "Chào mừng tới đấu trường! Muốn thách đấu (挑战) hay đấu từ vựng (词语PK)?"
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好，勇士！",
+        "vi": "Chào dũng sĩ!"
+      },
+      "thanks": {
+        "zh": "不客气！",
+        "vi": "Không có gì!"
+      },
+      "unknown": {
+        "zh": "说“我要挑战”或者“词语PK”。",
+        "vi": "Nói 我要挑战 (thách đấu) hoặc 词语PK (đấu từ vựng)."
+      }
+    }
   }
 ]

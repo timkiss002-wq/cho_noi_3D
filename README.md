@@ -142,6 +142,10 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 
 - Nói với 赵老师 hoặc 书生: 我想学新词 (hoặc 我要读书). Thầy dạy một từ mới kèm câu ví dụ; nói lại đúng là từ vào sổ. Từ HSK 3–6 mở dần theo cấp tiếng Trung.
 
+## Đấu trường (Phase 9)
+
+- Lên 天空之城 (cấp 4), gặp 擂主. Nói 我要挑战 để đấu võ (木头人 → 士兵 → 冠军), hoặc 词语PK để đấu từ vựng: nghe nghĩa tiếng Việt, nói từ tiếng Trung trước khi hết giờ.
+
 ## Chuẩn từ vựng
 
 HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.
@@ -149,6 +153,5 @@ HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/voca
 ## Giới hạn hiện tại
 
 - Va chạm là va chạm cơ bản (hộp/tròn trên mặt phẳng, cầu dốc tuyến tính), chưa dùng engine vật lý.
-- 天空之城 chưa có nội dung (dành cho đấu trường Phase 9).
 - So pinyin bỏ qua thanh điệu: game kiểm tra "nói để người ta hiểu", chưa chấm phát âm.
 - Chưa có Supabase; `supabase/migrations/0001_init.sql` chỉ là bản nháp. Tiến độ lưu ở localStorage.

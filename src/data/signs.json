@@ -848,5 +848,74 @@
     "pinyin": "léidiàn",
     "vi": "kỹ năng: sấm sét",
     "words": []
+  },
+  {
+    "zh": "竞技场",
+    "pinyin": "jìngjìchǎng",
+    "vi": "đấu trường",
+    "words": [
+      [
+        "竞技",
+        "jìngjì",
+        "thi đấu"
+      ],
+      [
+        "场",
+        "chǎng",
+        "sân, bãi"
+      ]
+    ]
+  },
+  {
+    "zh": "擂主",
+    "pinyin": "lèizhǔ",
+    "vi": "chủ võ đài",
+    "words": [
+      [
+        "擂",
+        "lèi",
+        "võ đài"
+      ],
+      [
+        "主",
+        "zhǔ",
+        "chủ"
+      ]
+    ]
+  },
+  {
+    "zh": "挑战",
+    "pinyin": "tiǎozhàn",
+    "vi": "thách đấu",
+    "words": []
+  },
+  {
+    "zh": "木头人",
+    "pinyin": "mùtourén",
+    "vi": "người gỗ",
+    "words": [
+      [
+        "木头",
+        "mùtou",
+        "gỗ"
+      ],
+      [
+        "人",
+        "rén",
+        "người"
+      ]
+    ]
+  },
+  {
+    "zh": "士兵",
+    "pinyin": "shìbīng",
+    "vi": "người lính",
+    "words": []
+  },
+  {
+    "zh": "冠军",
+    "pinyin": "guànjūn",
+    "vi": "nhà vô địch",
+    "words": []
   }
 ]

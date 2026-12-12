@@ -38,7 +38,18 @@ export interface Monster {
 
 export function spawnMonster(def: MonsterDef, i: number): Monster {
   const home = def.spawn[i] ?? def.spawn[0] ?? { x: 0, z: 0 };
-  return { uid: `${def.id}#${i}`, def, home, x: home.x, z: home.z, heading: 0, hp: def.hp, state: 'idle', t: 1, target: null, provoked: -100, respawnAt: 0, hitAt: -10, phase: 1, speedNow: 0, frozenUntil: -1 };
+  const m: Monster = { uid: `${def.id}#${i}`, def, home, x: home.x, z: home.z, heading: 0, hp: def.hp, state: 'idle', t: 1, target: null, provoked: -100, respawnAt: 0, hitAt: -10, phase: 1, speedNow: 0, frozenUntil: -1 };
+  if (def.arena) endDuel(m);
+  return m;
+}
+
+/** Đối thủ đấu trường ra sân: đủ máu, đứng ở vị trí xuất phát, lao vào ngay. */
+export function startDuel(m: Monster, now: number) {
+  Object.assign(m, { x: m.home.x, z: m.home.z, heading: Math.PI, hp: m.def.hp, state: 'idle', t: 0.8, provoked: now, phase: 1, frozenUntil: -1, respawnAt: 0 });
+}
+/** Rời sân (thua, bỏ chạy): ẩn đi, chờ lần thách đấu sau. */
+export function endDuel(m: Monster) {
+  Object.assign(m, { state: 'dead', respawnAt: -1e6, hp: 0 });
 }
 
 export interface AiCtx {
@@ -104,6 +115,7 @@ export function stepMonster(m: Monster, ctx: AiCtx): AiEvent[] {
   const ev: AiEvent[] = [];
   m.speedNow = 0;
   if (m.state === 'dead') {
+    if (d.arena) return ev; // đối thủ đấu trường không tự hồi sinh
     if (ctx.now >= m.respawnAt) {
       Object.assign(m, { x: m.home.x, z: m.home.z, hp: d.hp, state: 'idle', t: 1, provoked: -100, phase: 1 });
       ev.push({ kind: 'respawn', uid: m.uid });

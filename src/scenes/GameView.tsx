@@ -13,6 +13,7 @@ import { Beacon } from '../story/Beacon';
 import { NoticeBoard } from '../review/NoticeBoard';
 import { ShopGame } from '../minigames/ShopGame';
 import { RiddleGame } from '../minigames/RiddleGame';
+import { PkGame } from '../arena/PkGame';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera';
 import { CinematicCamera } from '../camera/CinematicCamera';
 import { PostFX } from '../components/PostFX';
@@ -151,6 +152,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
       {started && !paused && !dialogueNpc && !minigame && !cinematic && <VoiceCommand />}
       {started && minigame === 'shop' && <ShopGame />}
       {started && minigame === 'riddle' && <RiddleGame />}
+      {started && minigame === 'pk' && <PkGame />}
       {npc && <DialoguePanel key={npc.id} npc={npc} />}
       {started && paused && <PauseMenu onResume={() => { useGame.getState().setPaused(false); lock(); }} onVoiceTest={onVoiceTest} />}
       {!started && <StartOverlay loading={active} onStart={() => { useGame.getState().start(); lock(); }} />}

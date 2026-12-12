@@ -107,31 +107,12 @@ export function Pagoda() {
   );
 }
 
-/** Vài mái nhà nhỏ trên đảo nông trại (D) để đảo xa không trống. */
-function FarmHut() {
-  const d = ISLANDS.find((i) => i.id === 'D')!;
-  return (
-    <group position={[d.x + 2.5, d.y, d.z - 1.5]} rotation={[0, 0.4, 0]}>
-      <mesh position={[0, 0.9, 0]} material={flat('#c8a879')} castShadow>
-        <boxGeometry args={[2.6, 1.8, 2]} />
-      </mesh>
-      <Roof w={2.6} d={2} y={1.8} h={0.9} />
-      {/* ruộng rau */}
-      {[-1, 0, 1].map((r) => (
-        <mesh key={r} position={[-4, 0.08, r * 1.1 + 1]} material={flat('#3f6b35')} receiveShadow>
-          <boxGeometry args={[3, 0.16, 0.6]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
 
 export function ChineseBuildings() {
   return (
     <group>
       {HOUSES.map((h) => <ChineseHouse key={h.id} def={h} />)}
       <Pagoda />
-      <FarmHut />
     </group>
   );
 }

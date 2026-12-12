@@ -10,7 +10,8 @@ import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import gearJson from '../data/gear.json';
 import { merchantTalk as merchantStep, POTION } from '../economy/merchant';
-import { addFloat, clock, fighter } from '../combat/runtime';
+import { addFloat, beginDuel, clock, fighter, MONSTER_DEFS } from '../combat/runtime';
+import { arenaTalk as arenaStep, DUEL_BONUS, freshArena, PK_TIERS, type ArenaProgress } from '../arena/arena';
 import { npcPositions } from '../npc/registry';
 import skillsJson from '../data/skills.json';
 import { teachTalk as teachStep, type SkillDef } from '../combat/skills';
@@ -111,9 +112,9 @@ function saveJson(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
 }
 
-interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[] }
-const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [] };
-const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills });
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[]; arena: ArenaProgress }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [], arena: freshArena() };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills, arena: s.arena });
 
 export interface GameState extends Progress {
   settings: Settings;
@@ -199,8 +200,16 @@ export interface GameState extends Progress {
   /** Đang giữ Tab: hiện pinyin, nghĩa, thẻ đọc */
   reveal: boolean;
   /** Mini-game đang mở */
-  minigame: 'shop' | 'riddle' | null;
-  openMinigame(g: 'shop' | 'riddle'): void;
+  minigame: 'shop' | 'riddle' | 'pk' | null;
+  /** Bậc 词语PK đã xin ở 擂主 (chờ bấm Vào trận) */
+  pkTier: number | null;
+  /** Nói với 擂主 ở đấu trường; null nếu câu không liên quan */
+  arenaTalk(text: string): Reply | null;
+  /** Thắng đối thủ đấu trường (gọi khi hạ gục) */
+  arenaWin(monsterId: string): void;
+  /** Kết thúc 词语PK */
+  finishPk(tier: number, won: boolean, score: number): void;
+  openMinigame(g: 'shop' | 'riddle' | 'pk'): void;
   /** Kết thúc mini-game với số điểm; trả lời của NPC nếu bước truyện qua/chưa qua */
   finishMinigame(g: 'shop' | 'riddle', score: number, coins: number): Reply | null;
   /** Cột sáng dẫn đường */
@@ -226,6 +235,38 @@ export const useGame = create<GameState>((set, get) => ({
   guide: null,
   reveal: false,
   minigame: null,
+  pkTier: null,
+  arenaTalk(text) {
+    const s = get();
+    const out = arenaStep(text, s.arena ?? freshArena(), MONSTER_DEFS);
+    if (!out) return null;
+    if (out.action?.kind === 'duel') beginDuel(out.action.id);
+    if (out.action?.kind === 'pk') set({ pkTier: out.action.tier });
+    return out.reply;
+  },
+  arenaWin(monsterId) {
+    const s = get();
+    const def = MONSTER_DEFS.find((d) => d.id === monsterId);
+    if (!def?.arena) return;
+    const arena = s.arena ?? freshArena();
+    const first = !arena.duels.includes(monsterId);
+    const bonus = first ? DUEL_BONUS[def.arena] ?? 0 : 0;
+    const progress = { ...progressOf(s), arena: { ...arena, duels: first ? [...arena.duels, monsterId] : arena.duels }, stall: { ...s.stall, coins: s.stall.coins + bonus } };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    s.showToast(`🏆 胜利！Thắng ${def.zh} (${def.vi})` + (bonus ? ` · thưởng đấu trường +${bonus} xu` : ''));
+  },
+  finishPk(tier, won, score) {
+    const s = get();
+    const arena = s.arena ?? freshArena();
+    const t = PK_TIERS.find((p) => p.tier === tier)!;
+    const first = won && !arena.pk.includes(tier);
+    const coins = won ? (first ? t.coins : Math.ceil(t.coins / 3)) : score;
+    const progress = { ...progressOf(s), arena: { ...arena, pk: first ? [...arena.pk, tier] : arena.pk }, stall: { ...s.stall, coins: s.stall.coins + coins }, xp: s.xp + (won ? 10 * tier : 0) };
+    saveJson(SAVE_KEY, progress);
+    set({ ...progress, minigame: null, pkTier: null });
+    s.showToast(won ? `🏆 词语PK ${t.zh}: thắng! +${coins} xu, +${10 * tier} XP` : `词语PK ${t.zh}: thua. +${coins} xu an ủi. Ôn từ rồi thử lại nhé!`);
+  },
   ensureBoard() {
     const s = get();
     if (s.board && s.board.date === today()) return s.board;

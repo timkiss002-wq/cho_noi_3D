@@ -17,6 +17,7 @@ import { unintroduced, wordOf, levelLabel } from '../language/vocab';
 import { saysAny } from '../nlu/phrase';
 import { readingReply, wantsLesson } from '../language/lesson';
 import { languageLevel } from '../language/level';
+import { ArenaMenu } from '../arena/ArenaMenu';
 import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '../review/review';
 import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
@@ -168,6 +169,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = g.jobIntent(intent);
     } else if (npc.role === 'merchant') {
       reply = g.merchantTalk(r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
+    } else if (npc.role === 'arena') {
+      reply = g.arenaTalk(r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
     } else if (npc.role === 'smith') {
       reply = g.smithTalk(r.heard || alternatives[0] || '');
     } else {
@@ -315,6 +318,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
             ))}
           </div>
         )}
+        {npc.role === 'arena' && <ArenaMenu />}
         {npc.role === 'smith' && (
           <div className="menu">
             {GEAR.map((it) => (

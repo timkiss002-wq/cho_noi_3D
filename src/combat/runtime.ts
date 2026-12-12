@@ -1,5 +1,5 @@
 import monstersJson from '../data/monsters.json';
-import { spawnMonster, type Monster } from './ai';
+import { endDuel, spawnMonster, startDuel, type Monster } from './ai';
 import { STAMINA_MAX, type AttackKind, type Loot, type MonsterDef } from './combat';
 
 /** Trạng thái chiến đấu đổi theo khung hình (không qua React, như `player`). */
@@ -61,4 +61,22 @@ export function resetFighter(maxHp: number) {
   fighter.dead = false;
   fighter.swing = null;
   fighter.blocking = false;
+}
+
+/** Trận đấu trường đang diễn ra (uid đối thủ) */
+export const duel = { uid: null as string | null };
+/** Đưa đối thủ đấu trường lên sàn; trả false nếu không tìm thấy. */
+export function beginDuel(defId: string): boolean {
+  const m = monsters.find((x) => x.def.id === defId);
+  if (!m) return false;
+  if (duel.uid && duel.uid !== m.uid) { const old = monsters.find((x) => x.uid === duel.uid); if (old) endDuel(old); }
+  startDuel(m, clock.now);
+  duel.uid = m.uid;
+  return true;
+}
+/** Kết thúc trận (bỏ cuộc/thua): đối thủ rời sàn. */
+export function cancelDuel() {
+  const m = monsters.find((x) => x.uid === duel.uid);
+  if (m && m.state !== 'dead') endDuel(m);
+  duel.uid = null;
 }

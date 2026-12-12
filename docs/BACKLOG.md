@@ -88,8 +88,15 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Từ HSK mới được ôn (hộp Leitner, vẹt) và bảng tin hằng ngày chọn từ tới cấp HSK (cấp tiếng Trung + 1)
 - [ ] Nhiệm vụ riêng cho từng cấp HSK 3–6 (đối thoại dài hơn, câu ghép): để sau
 
-## Phase 9–11 (chưa làm)
+## Phase 9: đấu trường 竞技场 (xong bản đầu)
 
-- Phase 9: đấu trường (đánh NPC, đấu từ vựng)
+- [x] Sàn đấu tròn trên 天空之城 (đảo D, cấp 4) với 4 cột đèn, biển 竞技场 / 挑战; NPC 擂主 ở lối vào (thay chòi nông trại cũ)
+- [x] Đánh NPC: nói 我要挑战 (hoặc 我要挑战士兵) → đối thủ hình người lên sàn: 木头人 (Lv 2) → 士兵 (Lv 3) → 冠军 (Lv 5, có pha 2). Phải thắng lần lượt; chạy ra khỏi sàn hoặc bị hạ là thua; thắng lần đầu có thưởng thêm 10/25/60 xu
+- [x] 词语PK: nói 词语PK / 我要参加词语比赛 → 擂主 đưa nghĩa tiếng Việt, người chơi nói từ tiếng Trung trước khi hết giờ; đúng thì đối thủ mất máu (đúng liền 3 câu đánh mạnh hơn), sai thì mình mất máu và từ đó được ghi vào sổ để ôn. 3 bậc 初级 (HSK 1–2), 中级 (tới HSK 3), 高级 (tới HSK 6), mở lần lượt
+- [x] Ghi log mỗi câu trả lời PK (scene `arena:pk:<bậc>`) cho dữ liệu nghiên cứu
+- [ ] Bảng xếp hạng: cần máy chủ (Phase 10)
+
+## Phase 10–11 (chưa làm)
+
 - Phase 10: nhiều người chơi thật: **cần máy chủ và chi phí, sẽ hỏi trước khi làm**
 - Phase 11: đánh bóng, âm thanh, mức đồ họa trung bình

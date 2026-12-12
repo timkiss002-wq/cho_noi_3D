@@ -17,6 +17,7 @@ const LOOKS = {
   merchant: { cloth: '#2f7a5a', apron: '#e6c35c', skin: '#f0c8a0', scale: 1 },
   hunter: { cloth: '#5d6b34', apron: '#7a5a3a', skin: '#d9ad85', scale: 1.02 },
   guard: { cloth: '#3a3f6b', apron: '#a33b2b', skin: '#e8be98', scale: 1.06 },
+  arena: { cloth: '#1f1f24', apron: '#c23a2a', skin: '#d9ad85', scale: 1.12 },
 };
 export type NpcLook = keyof typeof LOOKS;
 

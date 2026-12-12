@@ -159,6 +159,93 @@ function Beast({ m }: { m: Monster }) {
   );
 }
 
+/** Người đấu ở đấu trường: hình người dựng bằng khối, cầm kiếm gỗ. */
+function Warrior({ m }: { m: Monster }) {
+  const s = m.def.size;
+  const look = m.def.look ?? { body: '#8a3b32', trim: '#d9b45a' };
+  const root = useRef<Group>(null);
+  const body = useRef<Group>(null);
+  const armR = useRef<Group>(null);
+  const legs = useRef<(Group | null)[]>([]);
+  const hpFill = useRef<Mesh>(null);
+  const hpGroup = useRef<Group>(null);
+  const mats = useMemo(() => ({
+    body: new MeshStandardMaterial({ color: look.body, roughness: 0.7 }),
+    trim: new MeshStandardMaterial({ color: look.trim, roughness: 0.5, metalness: 0.3 }),
+    skin: new MeshStandardMaterial({ color: m.def.id === 'mutouren' ? '#c49a6c' : '#e8be98', roughness: 0.8 }),
+    blade: new MeshStandardMaterial({ color: m.def.id === 'mutouren' ? '#8a6a44' : '#cfd6de', metalness: 0.6, roughness: 0.3 }),
+  }), [look.body, look.trim, m.def.id]);
+  useEffect(() => () => { for (const v of Object.values(mats)) v.dispose(); }, [mats]);
+  const walk = useRef(0);
+  const red = useMemo(() => new Color('#ff2222'), []);
+  const black = useMemo(() => new Color('#000000'), []);
+  const ice = useMemo(() => new Color('#2a7fb0'), []);
+  useFrame((_, dt) => {
+    const r = root.current;
+    if (!r) return;
+    const y = groundHeight(m.x, m.z, physics.world) ?? 0;
+    r.position.set(m.x, y, m.z);
+    r.rotation.y = m.heading;
+    const deadFor = m.state === 'dead' ? clock.now - (m.respawnAt - m.def.respawnSec) : -1;
+    r.visible = deadFor < 2.5;
+    walk.current += dt * (m.speedNow > 0 ? 3 + m.speedNow * 2 : 0);
+    const swing = m.speedNow > 0 ? Math.sin(walk.current) * 0.7 : 0;
+    legs.current.forEach((l, i) => { if (l) l.rotation.x = i === 0 ? swing : -swing; });
+    if (armR.current) {
+      const want = m.state === 'windup' ? -2.4 : m.state === 'recover' ? 0.4 : -0.4 - swing * 0.3;
+      armR.current.rotation.x += (want - armR.current.rotation.x) * Math.min(1, dt * 12);
+    }
+    if (body.current) body.current.rotation.x = deadFor >= 0 ? -Math.min(Math.PI / 2, deadFor * 3) : 0;
+    const hit = clock.now - m.hitAt < 0.14;
+    const frozen = clock.now < m.frozenUntil;
+    mats.body.emissive.copy(hit ? red : frozen ? ice : black);
+    if (hpGroup.current) hpGroup.current.visible = deadFor < 0;
+    if (hpFill.current) {
+      const f = Math.max(0, m.hp / m.def.hp);
+      hpFill.current.scale.x = Math.max(0.001, f);
+      hpFill.current.position.x = -(1 - f) * 0.5;
+    }
+  });
+  const H = 1.8 * s;
+  return (
+    <group ref={root}>
+      <group ref={body}>
+        {[1, -1].map((side, i) => (
+          <group key={side} ref={(el) => { legs.current[i] = el; }} position={[side * 0.13 * s, H * 0.46, 0]}>
+            <mesh position={[0, -H * 0.23, 0]} castShadow material={mats.body}><boxGeometry args={[0.16 * s, H * 0.46, 0.18 * s]} /></mesh>
+          </group>
+        ))}
+        <mesh position={[0, H * 0.64, 0]} castShadow material={mats.body}><boxGeometry args={[0.5 * s, H * 0.36, 0.28 * s]} /></mesh>
+        <mesh position={[0, H * 0.5, 0]} material={mats.trim}><boxGeometry args={[0.52 * s, 0.07 * s, 0.3 * s]} /></mesh>
+        <mesh position={[0, H * 0.78, 0.01]} material={mats.trim}><boxGeometry args={[0.56 * s, 0.08 * s, 0.32 * s]} /></mesh>
+        <mesh position={[0, H * 0.9, 0]} castShadow material={mats.skin}><boxGeometry args={[0.28 * s, 0.28 * s, 0.28 * s]} /></mesh>
+        <mesh position={[0, H * 0.99, -0.02]} material={mats.trim}><boxGeometry args={[0.3 * s, 0.08 * s, 0.3 * s]} /></mesh>
+        <group position={[-0.31 * s, H * 0.78, 0]} rotation={[-0.3, 0, 0.1]}>
+          <mesh position={[0, -H * 0.15, 0]} material={mats.body}><boxGeometry args={[0.12 * s, H * 0.32, 0.12 * s]} /></mesh>
+        </group>
+        <group ref={armR} position={[0.31 * s, H * 0.78, 0]}>
+          <mesh position={[0, -H * 0.15, 0]} material={mats.body}><boxGeometry args={[0.12 * s, H * 0.32, 0.12 * s]} /></mesh>
+          <mesh position={[0, -H * 0.3, 0.32 * s]} material={mats.blade}><boxGeometry args={[0.05 * s, 0.05 * s, 0.75 * s]} /></mesh>
+          <mesh position={[0, -H * 0.3, 0.02 * s]} material={mats.trim}><boxGeometry args={[0.16 * s, 0.05 * s, 0.05 * s]} /></mesh>
+        </group>
+      </group>
+      <group ref={hpGroup} position={[0, H + 0.35, 0]}>
+        <Billboard>
+          <mesh renderOrder={11}>
+            <planeGeometry args={[1.04, 0.13]} />
+            <meshBasicMaterial color="#1a1010" transparent opacity={0.75} depthWrite={false} />
+          </mesh>
+          <mesh ref={hpFill} position={[0, 0, 0.001]} renderOrder={12}>
+            <planeGeometry args={[1, 0.09]} />
+            <meshBasicMaterial color="#e84b3c" depthWrite={false} />
+          </mesh>
+        </Billboard>
+      </group>
+      <NameTag title={m.def.zh} subtitle={`${m.def.vi} · Lv ${m.def.level}`} position={[0, H + 0.7, 0]} height={0.32} />
+    </group>
+  );
+}
+
 const texCache = new Map<string, { texture: Texture; aspect: number }>();
 function textTex(text: string, color: string) {
   const k = `${text}|${color}`;
@@ -299,7 +386,7 @@ export function MonsterLayer() {
   return (
     <>
       <SkillFx />
-      {monsters.map((m) => <Beast key={m.uid} m={m} />)}
+      {monsters.map((m) => (m.def.look ? <Warrior key={m.uid} m={m} /> : <Beast key={m.uid} m={m} />))}
       <FloatLayer />
       <DropLayer />
     </>

@@ -1169,5 +1169,18 @@
    "zh": "我们的队伍很强。",
    "vi": "Đội của chúng ta rất mạnh."
   }
+ },
+ {
+  "zh": "木头人",
+  "pinyin": "mùtourén",
+  "vi": "người gỗ (đối thủ tập võ)",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "我先和木头人比赛。",
+   "vi": "Tôi đấu với người gỗ trước."
+  }
  }
 ]

@@ -20,7 +20,7 @@ import { physics } from '../physics/current';
 import { groundHeight } from '../physics/world';
 
 export interface NpcDef {
-  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot' | 'smith' | 'merchant' | 'librarian'; model: 'robot' | 'parrot' | NpcLook;
+  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot' | 'smith' | 'merchant' | 'librarian' | 'arena'; model: 'robot' | 'parrot' | NpcLook;
   position?: number[]; facing?: number; path?: number[][]; schedule?: ScheduleEntry[]; speed?: number; tint?: string; talkRadius: number;
   greeting: { zh: string; vi: string };
   lines?: Record<string, { zh: string; vi: string }>;

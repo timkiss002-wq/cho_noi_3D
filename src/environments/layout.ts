@@ -49,7 +49,7 @@ export const GIANT_TREE = { x: -3.6, z: -8.4, trunkR: 1.25, height: 9 };
 export const SMALL_TREES: [number, number, number][] = [
   // x, z, scale
   [-11, -1.8, 1.1], [9.2, -2.5, 1], [10.2, 3.8, 0.9], [-10.5, 5.5, 1.2], [1.9, -10.6, 0.9], [8.6, -9.2, 1],
-  [-25, -2, 1], [-29, -9.5, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-4, -31, 1.1], [3.5, -28.4, 1],
+  [-25, -2, 1], [-29, -9.5, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-5.2, -27.6, 1.1], [3.8, -27.6, 1],
   // Rừng đảo E
   [-8.5, 27.5, 1.3], [-6.5, 31.5, 1.2], [-1.5, 33.5, 1.4], [3.5, 31, 1.2], [5, 26.5, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
   // Rừng sâu đảo F
@@ -64,6 +64,13 @@ export const BOOKSHELVES: { x: number; z: number; rot: number; skill: string }[]
   const a = (deg * Math.PI) / 180;
   return { x: -25 + Math.cos(a) * 4.6, z: -7 + Math.sin(a) * 4.6, rot: Math.atan2(Math.cos(a), Math.sin(a)), skill: ['huoqiu', 'zhiliao', 'kuaipao', 'baohu', 'bingdong', 'leidian'][i] };
 });
+
+/** Đấu trường 竞技场 trên 天空之城 (đảo D): sàn tròn, 4 cột đèn, biển ở lối vào */
+export const ARENA_PILLARS: [number, number][] = [45, 135, 225, 315].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [Math.sin(a) * 5.1, -32 + Math.cos(a) * 5.1];
+});
+export const ARENA_SIGN = { x: 2.1, z: -26.0, rot: 0 };
 
 /** Đe và lò của 铁匠 */
 export const ANVIL = { x: -10.4, z: -2.2 };
@@ -118,6 +125,8 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
   for (const b of BOOKSHELVES) circles.push({ id: `shelf-${b.skill}`, x: b.x, z: b.z, r: 0.45, minY: 3, maxY: 5.5 });
   circles.push({ id: 'anvil', x: ANVIL.x - 0.4, z: ANVIL.z + 0.15, r: 0.9, minY: 0, maxY: 1.2 });
   circles.push({ id: 'forest-sign', x: FOREST_SIGN.x, z: FOREST_SIGN.z, r: 0.2, minY: -1, maxY: 2.4 });
+  for (const [x, z] of ARENA_PILLARS) circles.push({ id: 'arena-pillar', x, z, r: 0.4, minY: 6, maxY: 10 });
+  circles.push({ id: 'arena-sign', x: ARENA_SIGN.x, z: ARENA_SIGN.z, r: 0.2, minY: 6, maxY: 8.4 });
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
   circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });

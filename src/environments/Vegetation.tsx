@@ -1,3 +1,4 @@
+import { ARENA } from '../arena/arena';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferGeometry, Color, Float32BufferAttribute, InstancedMesh, MeshBasicMaterial, Object3D, ShaderMaterial } from 'three';
@@ -20,6 +21,7 @@ function scatter(count: number, seed: number, avoidStreet: boolean) {
     const z = isl.z + Math.sin(a) * d;
     if (avoidStreet && isl.id === 'A' && z > -0.2 && z < 7.2 && x > -12 && x < 9) continue;
     if (isl.id === 'A' && z > 7.9 && z < 10.5) continue; // sông
+    if (isl.id === 'D' && Math.hypot(x - ARENA.x, z - ARENA.z) < ARENA.r + 0.3) continue; // sàn đấu trường
     const p = pushOut(x, z, 0.2, isl.y, w);
     if (Math.abs(p.x - x) > 1e-3 || Math.abs(p.z - z) > 1e-3) continue;
     out.push([x, isl.y, z]);

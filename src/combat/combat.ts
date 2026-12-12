@@ -26,6 +26,10 @@ export interface MonsterDef {
   territory: number;
   spawn: { x: number; z: number }[];
   size: number;
+  /** Đối thủ đấu trường (bậc 1–3): không tự xuất hiện, chỉ ra sân khi được thách đấu */
+  arena?: number;
+  /** Màu người đấu (đối thủ hình người) */
+  look?: { body: string; trim: string };
 }
 
 export interface PlayerStats { maxHp: number; attack: number; defense: number }

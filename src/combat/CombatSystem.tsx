@@ -9,7 +9,8 @@ import { groundHeight, pushOut } from '../physics/world';
 import { selectLevel, useGame } from '../store/gameStore';
 import { stepMonster, damageMonster } from './ai';
 import { ATTACKS, BLOCK_ARC, DODGE, STAMINA_REGEN, STAMINA_MAX, angleTo, calcDamage, inArc, playerStats, resolveHitOnPlayer, rollLoot } from './combat';
-import { addDrop, addFloat, addProjectile, bolts, clock, commands, drops, fighter, monsters, projectiles, resetFighter, skillReady } from './runtime';
+import { addDrop, addFloat, addProjectile, bolts, cancelDuel, clock, commands, drops, duel, fighter, monsters, projectiles, resetFighter, skillReady } from './runtime';
+import { ARENA, ARENA_LEAVE } from '../arena/arena';
 import skillsJson from '../data/skills.json';
 import { canCast, type SkillDef } from './skills';
 import { speak } from '../speech/tts';
@@ -97,6 +98,7 @@ function hitMonster(m: Monster, dmg: number, color: string, big: boolean) {
     addDrop({ x: m.x, y: y - 1.1 * m.def.size - 0.4, z: m.z, loot, label: `${m.def.zh}|${label}` });
     addFloat({ x: m.x, y: y + 0.4, z: m.z, text: `打败了${m.def.zh}！`, color: '#ffe066', big: true });
     g.recordKill(m.def.id);
+    if (m.def.arena) { duel.uid = null; g.arenaWin(m.def.id); }
   }
   return died;
 }
@@ -274,6 +276,16 @@ export function CombatSystem() {
       if (hit || pr.left <= 0) projectiles.splice(i, 1);
     }
     while (bolts.length && now - bolts[0].born > 0.5) bolts.shift();
+
+    // Đấu trường: chạy khỏi sàn hoặc bị hạ là thua
+    if (duel.uid) {
+      const out = Math.hypot(player.pos.x - ARENA.x, player.pos.z - ARENA.z) > ARENA_LEAVE;
+      if (out || fighter.dead) {
+        const foe = monsters.find((x) => x.uid === duel.uid);
+        cancelDuel();
+        if (out && !fighter.dead) g.showToast(`Rời sàn đấu: thua ${foe?.def.zh ?? ''}. Nói với 擂主 để đấu lại.`);
+      }
+    }
 
     // AI quái
     for (const m of monsters) {
