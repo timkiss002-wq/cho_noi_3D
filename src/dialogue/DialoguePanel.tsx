@@ -11,7 +11,10 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { GATHERS, ITEMS, JOBS, QUESTS, STORY, VOCAB, useGame } from '../store/gameStore';
+import { GATHERS, ITEMS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
+import { missionFor, missionHsk, progressOf as missionProgress } from '../quest/missions';
+import { unintroduced, wordOf, levelLabel } from '../language/vocab';
+import { saysAny } from '../nlu/phrase';
 import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '../review/review';
 import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
@@ -35,11 +38,25 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   // Ôn tập: dân làng (60%) hoặc vẹt hỏi lại một từ đã gặp đến hạn ôn.
   const [quiz, setQuiz] = useState<VocabEntry | null>(() => {
     if (myStep || !(parrot || npc.role === 'villager')) return null;
+    if (missionFor(MISSIONS, useGame.getState().missions, npc.id)) return null;
     if (!parrot && Math.random() > 0.6) return null;
     const g = useGame.getState();
     return pickDue(candidates(g.wordbook, VOCAB), g.review, Date.now());
   });
+  const missionsSt = useGame((s) => s.missions);
+  const kills = useGame((s) => s.kills);
+  const mission = myStep ? null : missionFor(MISSIONS, missionsSt, npc.id);
+  // Từ mới phải học trước khi nhận nhiệm vụ
+  const [lesson, setLesson] = useState<string[]>(() => mission && !mission.active ? unintroduced(mission.def.teach, useGame.getState().wordbook) : []);
+  const lessonLine = (zh: string): Reply => {
+    const w = wordOf(zh);
+    return { zh: `先学一个新词：${zh}。请你说：${zh}。`, vi: `Học từ mới trước: ${zh} (${w?.pinyin ?? ''}) = ${w?.vi ?? ''}. Hãy nói: ${zh}`, mood: 'asking' };
+  };
   const opening: Reply = myStep ? { ...myStep.intro, mood: 'asking' }
+    : lesson.length ? lessonLine(lesson[0])
+    : mission ? (mission.active ? (missionProgress(mission.def, missionsSt[mission.def.id], kills, { ...useGame.getState().bag, ...useGame.getState().keyItems }, thingName).every((p) => p.ok)
+      ? { zh: '你回来了！完成了吗？', vi: 'Cháu về rồi! Xong việc chưa?', mood: 'asking', tip: mission.def.turnInHint }
+      : { ...mission.def.remind, mood: 'asking' }) : { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint })
     : quiz ? reviewQuestion(quiz, parrot ? 'parrot' : 'npc')
     : { ...npc.greeting, mood: 'happy' };
   const [bubble, setBubble] = useState<Reply>(opening);
@@ -77,8 +94,25 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     let reply: Reply;
     const intent = r.intent;
     g.boardEvent({ kind: 'say', npc: npc.id, text: alternatives[0] ?? '' });
+    if (lesson.length) {
+      const word = lesson[0];
+      const said = alternatives.some((a) => saysAny(a, [word]));
+      if (said) {
+        g.meetWord(word);
+        const rest = lesson.slice(1);
+        setLesson(rest);
+        const w = wordOf(word);
+        const next: Reply = rest.length ? lessonLine(rest[0])
+          : mission ? { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint } : { zh: '很好！', vi: 'Tốt lắm!', mood: 'happy' };
+        void say({ ...next, zh: `对！${word}。${next.zh}`, vi: `Đúng: ${word} = ${w?.vi ?? ''}. ${next.vi}` });
+      } else {
+        void say({ zh: `再说一次：${word}。`, vi: `Nói lại nhé: ${word} (${wordOf(word)?.pinyin ?? ''}). Bấm 🔊 ở thẻ từ để nghe mẫu.`, mood: 'confused' });
+      }
+      return;
+    }
     const where = quiz || parrot ? null : g.askWhere(r.heard);
-    const story = where || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
+    const mis = where || quiz || parrot ? null : g.missionTalk(npc.id, r.heard, intent);
+    const story = where || mis || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
     if (quiz) {
       const ok = g.reviewAnswer(quiz, alternatives.find((a) => answers(a, quiz)) ?? alternatives[0] ?? '');
       reply = ok
@@ -92,6 +126,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       else reply = { zh: `${w.zh}！${w.zh}！我会了！`, vi: `🦜 Vẹt biết từ này rồi. Dạy từ khác đi!`, mood: 'neutral' };
     } else if (where) {
       reply = where;
+    } else if (mis) {
+      reply = mis;
     } else if (story) {
       reply = story;
     } else if (intent.type === 'ask_meaning') {
@@ -155,6 +191,30 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
           <div className="dl-quest story">
             <b>Câu chuyện:</b> {myStep.title}
             {showHint && <div className="q-hint">{myStep.hint}</div>}
+          </div>
+        )}
+        {lesson.length > 0 && (() => {
+          const w = wordOf(lesson[0]);
+          return w ? (
+            <div className="dl-quest lesson">
+              <b>Từ mới</b> ({mission?.def.teach.length ? `${mission.def.teach.length - lesson.length + 1}/${mission.def.teach.length}` : ''}) · {levelLabel(w)}
+              <div className="lesson-word"><span lang="zh-CN">{w.zh}</span> <span className="py">{w.pinyin}</span> <span>{w.vi}</span>
+                <button className="small" onClick={() => speak(w.zh)}>🔊</button></div>
+              {showHint && <div className="q-hint">Ví dụ: <b lang="zh-CN">{w.example.zh}</b> <span className="py">{pinyinMarks(w.example.zh)}</span> · {w.example.vi}</div>}
+            </div>
+          ) : null;
+        })()}
+        {mission && lesson.length === 0 && (
+          <div className="dl-quest story">
+            <b>{mission.active ? 'Nhiệm vụ' : 'Ông đề nghị'}:</b> <span lang="zh-CN">{mission.def.titleZh}</span> · {mission.def.title} · HSK {missionHsk(mission.def)} · thưởng {mission.def.reward.coins} xu, {mission.def.reward.xp} XP
+            {mission.active && (
+              <ul className="q-prog">
+                {missionProgress(mission.def, missionsSt[mission.def.id], kills, { ...bag, ...useGame.getState().keyItems }, thingName).map((p) => (
+                  <li key={p.label} className={p.ok ? 'done' : ''}>{p.label}: {p.have}/{p.need}</li>
+                ))}
+              </ul>
+            )}
+            {showHint && <div className="q-hint">{mission.active ? mission.def.turnInHint : mission.def.acceptHint}</div>}
           </div>
         )}
         {herb && (

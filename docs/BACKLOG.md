@@ -32,13 +32,14 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [ ] Âm thanh đánh, gầm (để Phase 11)
 - [ ] Mô hình quái có giấy phép thay cho khối hình đơn giản (để Phase 11)
 
-## Phase 2: hệ nhiệm vụ (tiếp theo)
+## Phase 2: hệ nhiệm vụ (xong bản đầu)
 
-- [ ] `quests.json` dạng dữ liệu: loại (săn, thu thập, giao hàng, nói chuyện, hằng ngày), cấp HSK, từ cần dạy trước, mục tiêu, thưởng
-- [ ] NPC 村长 ở làng: 村子附近有一只老虎，请你去消灭它！ dạy 老虎, 消灭, 附近 trước khi giao
-- [ ] Theo dõi tiến độ săn bằng `kills`, nộp 老虎的牙齿
-- [ ] Một nhiệm vụ thu thập (ví dụ 三朵花 / 五棵草) dùng hệ lượng từ
-- [ ] Bảng nhiệm vụ HUD đọc từ hệ mới
+- [x] `src/data/missions.json` dạng dữ liệu: loại (hunt, collect, talk, daily, delivery), người giao, điều kiện mở (`requires`), từ phải dạy trước (`teach`), mục tiêu (kill / collect / say), nộp đồ, thưởng. Cấp HSK của nhiệm vụ tính từ từ vựng (`missionHsk`)
+- [x] NPC 村长 đứng bên kia cầu nhỏ phía nam: dạy 老虎, 附近, 消灭 (người chơi phải nói lại từng từ) rồi mới nói 村子附近有一只老虎，请你去消灭它！
+- [x] Tiến độ săn đếm từ lúc nhận việc (`kills` trừ `killBase`), nộp 老虎的牙齿 bằng 给你 hoặc 我打败了老虎
+- [x] Nhiệm vụ thu thập 找三朵蓝色的花 (mở sau khi diệt hổ), tiến độ ghi bằng lượng từ đúng (一只老虎, 三朵蓝色的花)
+- [x] Bảng nhiệm vụ HUD (J) và dấu vàng trên đầu NPC khi có việc mới hoặc đủ điều kiện nộp
+- [ ] Gộp chuỗi truyện cũ (`story.json`) và việc 王奶奶 vào cùng hệ nhiệm vụ (để sau, đang chạy tốt riêng)
 
 ## Phase 3–11 (chưa làm)
 

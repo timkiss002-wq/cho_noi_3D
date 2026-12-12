@@ -107,6 +107,13 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 - Dữ liệu quái: `src/data/monsters.json` (cấp, máu, công, thủ, tốc độ, tầm phát hiện, tầm đánh, hồi sinh, đồ rơi, xu, XP, kiểu hành vi, điểm sinh). Luật thuần: `src/combat/combat.ts`, `src/combat/ai.ts` (có kiểm thử).
 - Cấp nhân vật (XP, mở khu, chỉ số chiến đấu) tách khỏi cấp HSK của từ vựng.
 
+## Nhiệm vụ của 村长 (Phase 2)
+
+- 村长 (trưởng làng, mũ đen áo đỏ) đứng bên kia cầu nhỏ phía nam. Lần đầu nói chuyện, ông dạy từ mới (老虎, 附近, 消灭): nói lại từng từ (giữ Space hoặc gõ) rồi mới nghe nhiệm vụ.
+- Nói 好的 để nhận. Hạ 老虎, nhặt 老虎的牙齿, quay lại nói 给你 hoặc 我打败了老虎.
+- Xong việc săn hổ, ông giao tiếp 找三朵蓝色的花 (dạy 蓝色, 花, 朵, 找 trước).
+- Nhiệm vụ mới chỉ cần thêm vào `src/data/missions.json`; kiểm thử kiểm tra NPC, từ cần dạy, quái, đồ có tồn tại.
+
 ## Chuẩn từ vựng
 
 HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.

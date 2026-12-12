@@ -243,3 +243,8 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .dead-screen .big { font-size: 54px; font-weight: 800; letter-spacing: 6px; text-shadow: 0 3px 12px #000; }
 .dead-screen .py { color: #bfe8ff; }
 .dead-screen .small { font-size: 14px; opacity: .85; }
+.dl-quest.lesson { border-color: #6fd3ff; }
+.dl-quest .lesson-word { font-size: 22px; margin: 4px 0; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.dl-quest .lesson-word [lang="zh-CN"] { font-size: 30px; font-weight: 800; color: #ffe9a8; }
+.dl-quest .q-prog { margin: 4px 0 0 18px; padding: 0; }
+.dl-quest .q-prog li.done { color: #9be38f; text-decoration: line-through; }

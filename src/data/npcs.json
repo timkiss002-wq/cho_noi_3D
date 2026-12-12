@@ -290,5 +290,37 @@
       "zh": "你好！你好！教我一个词！",
       "vi": "🦜 Xin chào! Xin chào! Dạy tôi một từ đi! (Nói một từ bạn đã học.)"
     }
+  },
+  {
+    "id": "cunzhang",
+    "name": "村长",
+    "nameVi": "Trưởng làng",
+    "role": "villager",
+    "model": "chief",
+    "position": [
+      -3.9,
+      0,
+      11.3
+    ],
+    "facing": 2.4,
+    "talkRadius": 2.3,
+    "greeting": {
+      "zh": "你好！我是村长。",
+      "vi": "Chào cháu! Ông là trưởng làng."
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好，年轻人。",
+        "vi": "Chào chàng trai trẻ."
+      },
+      "thanks": {
+        "zh": "不客气。",
+        "vi": "Không có gì."
+      },
+      "unknown": {
+        "zh": "嗯？你说什么？",
+        "vi": "Hả? Cháu nói gì?"
+      }
+    }
   }
 ]

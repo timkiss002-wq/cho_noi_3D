@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
-import { AREAS, GATHERS, JOBS, KEY_ITEMS, QUESTS, STORY, selectLevel, selectReveal, useGame } from '../store/gameStore';
+import { AREAS, GATHERS, JOBS, KEY_ITEMS, MISSIONS, QUESTS, STORY, selectLevel, selectReveal, thingName, useGame } from '../store/gameStore';
+import { missionFor, progressOf as missionProgress } from '../quest/missions';
 import { currentStep } from '../story/story';
 import { NPCS as ALL_NPCS } from '../npc/NpcLayer';
 import { HUNGER_LOW } from '../game/hunger';
@@ -39,6 +40,8 @@ export function Hud() {
   const storyAt = useGame((s) => s.story);
   const jobsDone = useGame((s) => s.jobs.done);
   const keyItems = useGame((s) => s.keyItems);
+  const missions = useGame((s) => s.missions);
+  const kills = useGame((s) => s.kills);
   const step = currentStep(storyAt, STORY, jobsDone);
   const board = useGame((s) => s.board);
   useEffect(() => { useGame.getState().ensureBoard(); }, []);
@@ -86,6 +89,26 @@ export function Hud() {
             </ul>
           </>
         )}
+        {(() => {
+          const ms = MISSIONS.filter((d) => missions[d.id]?.status === 'active');
+          const next = !ms.length ? missionFor(MISSIONS, missions, 'cunzhang') : null;
+          if (!ms.length && !next) return null;
+          return (
+            <>
+              <div className="hq-label job">⚔ Nhiệm vụ <span lang="zh-CN">任务</span></div>
+              {ms.map((d) => (
+                <ul key={d.id}>
+                  <li><b lang="zh-CN">{d.titleZh}</b> · {d.title}</li>
+                  {missionProgress(d, missions[d.id], kills, { ...bag, ...keyItems }, thingName).map((p) => (
+                    <li key={p.label} className={p.ok ? 'done' : ''}>{p.label}: {p.have}/{p.need}</li>
+                  ))}
+                  <li>{d.turnInHint}</li>
+                </ul>
+              ))}
+              {next && !next.active && <ul><li>Gặp <b lang="zh-CN">村长</b> (trưởng làng) ở bên kia cầu nhỏ phía nam · nhấn <kbd>E</kbd></li></ul>}
+            </>
+          );
+        })()}
         {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện: đã xong phần hiện có ✔ (còn tiếp)</div>}
         {board && (
           <>

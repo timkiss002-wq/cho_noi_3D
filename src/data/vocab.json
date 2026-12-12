@@ -372,5 +372,78 @@
    "zh": "两棵草。",
    "vi": "Hai cây cỏ."
   }
+ },
+ {
+  "zh": "朵",
+  "pinyin": "duǒ",
+  "vi": "bông (lượng từ cho hoa)",
+  "pos": "m",
+  "hsk": 5,
+  "hsk2": 4,
+  "example": {
+   "zh": "我找到了三朵花。",
+   "vi": "Tôi tìm được ba bông hoa."
+  }
+ },
+ {
+  "zh": "蓝色",
+  "pinyin": "lánsè",
+  "vi": "màu xanh lam",
+  "pos": "adj",
+  "hsk": 2,
+  "hsk2": null,
+  "example": {
+   "zh": "这朵花是蓝色的。",
+   "vi": "Bông hoa này màu xanh lam."
+  }
+ },
+ {
+  "zh": "找",
+  "pinyin": "zhǎo",
+  "vi": "tìm",
+  "pos": "v",
+  "hsk": 1,
+  "hsk2": 2,
+  "example": {
+   "zh": "请你找三朵花。",
+   "vi": "Mời bạn tìm ba bông hoa."
+  }
+ },
+ {
+  "zh": "完成",
+  "pinyin": "wánchéng",
+  "vi": "hoàn thành",
+  "pos": "v",
+  "hsk": 2,
+  "hsk2": 3,
+  "example": {
+   "zh": "我完成了任务。",
+   "vi": "Tôi đã hoàn thành nhiệm vụ."
+  }
+ },
+ {
+  "zh": "打败",
+  "pinyin": "dǎbài",
+  "vi": "đánh bại",
+  "pos": "v",
+  "hsk": 4,
+  "hsk2": null,
+  "example": {
+   "zh": "我打败了老虎！",
+   "vi": "Tôi đã đánh bại con hổ!"
+  }
+ },
+ {
+  "zh": "任务",
+  "pinyin": "rènwu",
+  "vi": "nhiệm vụ",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 4,
+  "measure": "个",
+  "example": {
+   "zh": "村长给我一个任务。",
+   "vi": "Trưởng làng giao cho tôi một nhiệm vụ."
+  }
  }
 ]

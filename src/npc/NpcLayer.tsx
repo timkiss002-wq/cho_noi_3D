@@ -10,7 +10,8 @@ import { npcPositions } from './registry';
 import { NameTag } from '../components/TextSprite';
 import { naturalHeight } from '../characters/Player';
 import { player } from '../characters/playerState';
-import { useGame, QUESTS, JOBS, STORY } from '../store/gameStore';
+import { useGame, QUESTS, JOBS, STORY, MISSIONS, thingName } from '../store/gameStore';
+import { missionFor, progressOf as missionProgress } from '../quest/missions';
 import { currentStep } from '../story/story';
 import npcsJson from '../data/npcs.json';
 
@@ -46,6 +47,9 @@ function BossNpc({ def }: { def: NpcDef }) {
   const hasQuest = useGame((s) => {
     if (currentStep(s.story, STORY, s.jobs.done)?.npc === def.id) return true;
     if (def.role === 'vendor') return s.stall.questIndex < QUESTS.length;
+    const m = missionFor(MISSIONS, s.missions, def.id);
+    // Người giao nhiệm vụ: dấu vàng khi có việc mới hoặc việc đã đủ điều kiện nộp
+    if (m) return !m.active || missionProgress(m.def, s.missions[m.def.id], s.kills, { ...s.bag, ...s.keyItems }, thingName).every((p) => p.ok);
     if (def.role !== 'herbalist') return false;
     const job = JOBS.find((j) => j.id === s.jobs.active);
     // 王奶奶: dấu vàng khi có việc mới để nhận, hoặc khi đã hái đủ

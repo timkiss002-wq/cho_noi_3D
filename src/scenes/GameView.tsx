@@ -86,7 +86,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         return;
       }
       if (typing || !g.started || g.paused || g.minigame) return;
-      if (e.code === 'KeyE' && !g.dialogueNpc && g.nearNpc && !g.cinematic) {
+      if (e.code === 'KeyE' && !g.dialogueNpc && g.nearNpc && !g.cinematic && !combatRuntime.fighter.dead) {
         clearKeys();
         unlock();
         g.openDialogue(g.nearNpc);
@@ -145,7 +145,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         </Suspense>
       </Canvas>
       {started && <Hud />}
-      {started && !cinematic && <CombatHud />}
+      {started && !cinematic && !dialogueNpc && !minigame && !paused && <CombatHud />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && <VoiceCommand />}
       {started && minigame === 'shop' && <ShopGame />}

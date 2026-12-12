@@ -12,6 +12,7 @@ const LOOKS = {
   aunt: { cloth: '#c24a4a', apron: '#f1e3c8', skin: '#f2c9a4', scale: 0.97 },
   fisher: { cloth: '#4f7f8f', apron: '#3d6370', skin: '#d9ad85', scale: 1 },
   teacher: { cloth: '#3a4a6b', apron: '#5b6c8f', skin: '#f0c8a0', scale: 1 },
+  chief: { cloth: '#7a2424', apron: '#d4a63a', skin: '#e8be98', scale: 1.04 },
 };
 export type NpcLook = keyof typeof LOOKS;
 
@@ -115,6 +116,15 @@ function Headwear({ variant }: { variant: NpcLook }) {
           <mesh position={[0, 0.07, -0.03]} scale={[1.05, 0.9, 1.05]} castShadow><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#d8d6d2" flatShading /></mesh>
           <mesh position={[0, 0.2, -0.14]} castShadow><icosahedronGeometry args={[0.1, 1]} /><meshStandardMaterial color="#d8d6d2" flatShading /></mesh>
           <mesh position={[0.04, 0.24, -0.15]} rotation={[0, 0, 1.1]}><cylinderGeometry args={[0.012, 0.012, 0.26, 5]} /><meshStandardMaterial color="#3fae7a" emissive="#1d6b47" /></mesh>
+        </>
+      );
+    case 'chief':
+      return (
+        <>
+          {/* mũ quan cánh chuồn đơn giản, râu ngắn */}
+          <mesh position={[0, 0.2, 0]} castShadow><cylinderGeometry args={[0.17, 0.2, 0.16, 8]} /><meshStandardMaterial color="#1f1c26" flatShading /></mesh>
+          <mesh position={[0, 0.24, -0.05]}><boxGeometry args={[0.62, 0.04, 0.05]} /><meshStandardMaterial color="#1f1c26" /></mesh>
+          <mesh position={[0, -0.19, 0.15]} rotation={[0.25, 0, 0]}><coneGeometry args={[0.06, 0.16, 6]} /><meshStandardMaterial color="#3a3330" flatShading /></mesh>
         </>
       );
     case 'grandpa':
