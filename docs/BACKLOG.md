@@ -96,7 +96,10 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Ghi log mỗi câu trả lời PK (scene `arena:pk:<bậc>`) cho dữ liệu nghiên cứu
 - [ ] Bảng xếp hạng: cần máy chủ (Phase 10)
 
-## Phase 10–11 (chưa làm)
+## Phase 10: nhiều người chơi: **hủy** (người dùng chọn chơi một mình, 2026-12-12)
 
-- Phase 10: nhiều người chơi thật: **cần máy chủ và chi phí, sẽ hỏi trước khi làm**
-- Phase 11: đánh bóng, âm thanh, mức đồ họa trung bình
+## Phase 11: đánh bóng (xong bản đầu)
+
+- [x] 3 mức đồ họa Cao / Trung bình / Thấp (`src/settings/quality.ts`)
+- [x] Âm thanh tổng hợp bằng Web Audio (đánh, bị đánh, nhặt xu, lên cấp, đúng/sai, kỹ năng, thắng), có nút tắt trong menu
+- [x] Dời cây che camera ở 藏书阁

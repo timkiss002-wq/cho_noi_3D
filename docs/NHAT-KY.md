@@ -27,3 +27,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-12 | Master prompt Phase 7 | Thế giới mở rộng: đảo 森林深处 có bầy 狼, boss 狼王 ở 山谷, 藏书阁 với kệ sách kỹ năng và 书生 dạy miễn phí; quái không vượt cầu |
 | 2026-12-12 | Master prompt Phase 8 | 44 từ HSK 3–6 (HSK 3.0) gắn với thế giới; bài đọc HSK ở 赵老师 / 书生 (我想学新词), học lần lượt theo cấp; bảng tin và ôn tập dùng từ cấp cao hơn khi người chơi lên cấp |
 | 2026-12-12 | Master prompt Phase 9 | Đấu trường 竞技场 trên 天空之城: thách đấu 3 đối thủ hình người theo bậc (我要挑战), 词语PK 3 bậc nói từ theo nghĩa, có thưởng và ghi log |
+| 2026-12-12 | Master prompt Phase 10–11 | Bỏ Phase 10 (chơi một người). Phase 11: thêm mức đồ họa trung bình, âm thanh tổng hợp có nút tắt |
