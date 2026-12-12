@@ -4,16 +4,17 @@ import { useAnimations } from '@react-three/drei';
 import { loadRobot } from '../characters/robotModel';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Color, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three';
-import { Boss } from './Boss';
+import { Boss, type NpcLook } from './Boss';
 import { npcPositions } from './registry';
 import { NameTag } from '../components/TextSprite';
 import { naturalHeight } from '../characters/Player';
 import { player } from '../characters/playerState';
-import { useGame, QUESTS, JOBS } from '../store/gameStore';
+import { useGame, QUESTS, JOBS, STORY } from '../store/gameStore';
+import { currentStep } from '../story/story';
 import npcsJson from '../data/npcs.json';
 
 export interface NpcDef {
-  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist'; model: 'boss' | 'robot' | 'granny';
+  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist'; model: 'robot' | NpcLook;
   position?: number[]; facing?: number; path?: number[][]; speed?: number; tint?: string; talkRadius: number;
   greeting: { zh: string; vi: string };
   lines?: Record<string, { zh: string; vi: string }>;
@@ -42,7 +43,9 @@ function BossNpc({ def }: { def: NpcDef }) {
   const talking = useGame((s) => s.talkingNpc === def.id);
   const near = useGame((s) => s.nearNpc === def.id);
   const hasQuest = useGame((s) => {
+    if (currentStep(s.story, STORY, s.jobs.done)?.npc === def.id) return true;
     if (def.role === 'vendor') return s.stall.questIndex < QUESTS.length;
+    if (def.role !== 'herbalist') return false;
     const job = JOBS.find((j) => j.id === s.jobs.active);
     // 王奶奶: dấu vàng khi có việc mới để nhận, hoặc khi đã hái đủ
     return !job || (s.bag[job.item] ?? 0) >= job.count;
@@ -51,7 +54,7 @@ function BossNpc({ def }: { def: NpcDef }) {
   useEffect(() => { npcPositions.set(def.id, new Vector3(pos[0], pos[1], pos[2])); }, [def.id, pos]);
   return (
     <group>
-      <Boss mood={mood} talking={talking} position={pos} variant={def.model === 'granny' ? 'granny' : 'boss'} facing={def.facing ?? 0} />
+      <Boss mood={mood} talking={talking} position={pos} variant={def.model as NpcLook} facing={def.facing ?? 0} />
       <NameTag title={def.name} subtitle={def.nameVi} position={[pos[0], pos[1] + 2.35, pos[2]]} highlight={near} />
       {hasQuest && <group position={[pos[0], 0, pos[2]]}><QuestMarker y={pos[1] + 2.85} /></group>}
     </group>
@@ -136,7 +139,7 @@ function WalkerNpc({ def }: { def: NpcDef }) {
 export function NpcLayer() {
   return (
     <>
-      {NPCS.map((n) => (n.model === 'boss' || n.model === 'granny' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
+      {NPCS.map((n) => (n.model !== 'robot' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
     </>
   );
 }

@@ -5,16 +5,21 @@ import type { Mood } from '../game/stall';
 
 /** 老板 low-poly dựng từ hình khối Three.js (không cần tải mô hình ngoài). */
 const LOOKS = {
-  boss: { cloth: '#3b6ea5', apron: '#f4f1e8', skin: '#f0c8a0' },
-  granny: { cloth: '#8a4f7d', apron: '#d9c49a', skin: '#eac2a0' },
+  boss: { cloth: '#3b6ea5', apron: '#f4f1e8', skin: '#f0c8a0', scale: 1 },
+  granny: { cloth: '#8a4f7d', apron: '#d9c49a', skin: '#eac2a0', scale: 0.92 },
+  grandpa: { cloth: '#7a5a3a', apron: '#a8865e', skin: '#e8be98', scale: 0.95 },
+  doctor: { cloth: '#f2f2ee', apron: '#dfe8ef', skin: '#f0c8a0', scale: 1.02 },
+  aunt: { cloth: '#c24a4a', apron: '#f1e3c8', skin: '#f2c9a4', scale: 0.97 },
+  fisher: { cloth: '#4f7f8f', apron: '#3d6370', skin: '#d9ad85', scale: 1 },
 };
+export type NpcLook = keyof typeof LOOKS;
 
 /** variant 'granny' = 王奶奶: áo tím, búi tóc bạc, không mũ đầu bếp. */
 export function Boss({ mood, talking, position = [0, 0, 0] as [number, number, number], variant = 'boss', facing = 0 }: {
   mood: Mood;
   talking: boolean;
   position?: [number, number, number];
-  variant?: 'boss' | 'granny';
+  variant?: NpcLook;
   facing?: number;
 }) {
   const L = LOOKS[variant];
@@ -40,7 +45,7 @@ export function Boss({ mood, talking, position = [0, 0, 0] as [number, number, n
   });
 
   return (
-    <group position={position} rotation={[0, facing, 0]} scale={variant === 'granny' ? 0.92 : 1}>
+    <group position={position} rotation={[0, facing, 0]} scale={L.scale}>
       <group ref={body}>
         {/* thân + tạp dề */}
         <mesh position={[0, 1.0, 0]} castShadow>
@@ -87,36 +92,60 @@ export function Boss({ mood, talking, position = [0, 0, 0] as [number, number, n
           <boxGeometry args={[0.08, 0.03, 0.02]} />
           <meshStandardMaterial color="#8a3b2e" />
         </mesh>
-        {variant === 'boss' ? (
-          <>
-            {/* mũ đầu bếp */}
-            <mesh position={[0, 0.22, 0]} castShadow>
-              <cylinderGeometry args={[0.2, 0.17, 0.18, 8]} />
-              <meshStandardMaterial color="#ffffff" flatShading />
-            </mesh>
-            <mesh position={[0, 0.34, 0]} castShadow>
-              <icosahedronGeometry args={[0.2, 0]} />
-              <meshStandardMaterial color="#ffffff" flatShading />
-            </mesh>
-          </>
-        ) : (
-          <>
-            {/* tóc bạc + búi tóc + trâm ngọc */}
-            <mesh position={[0, 0.07, -0.03]} scale={[1.05, 0.9, 1.05]} castShadow>
-              <sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-              <meshStandardMaterial color="#d8d6d2" flatShading />
-            </mesh>
-            <mesh position={[0, 0.2, -0.14]} castShadow>
-              <icosahedronGeometry args={[0.1, 1]} />
-              <meshStandardMaterial color="#d8d6d2" flatShading />
-            </mesh>
-            <mesh position={[0.04, 0.24, -0.15]} rotation={[0, 0, 1.1]}>
-              <cylinderGeometry args={[0.012, 0.012, 0.26, 5]} />
-              <meshStandardMaterial color="#3fae7a" emissive="#1d6b47" />
-            </mesh>
-          </>
-        )}
+        <Headwear variant={variant} />
       </group>
     </group>
   );
+}
+
+/** Mũ, tóc, kính theo nghề: nhận ra từng người từ xa. */
+function Headwear({ variant }: { variant: NpcLook }) {
+  switch (variant) {
+    case 'boss':
+      return (
+        <>
+          <mesh position={[0, 0.22, 0]} castShadow><cylinderGeometry args={[0.2, 0.17, 0.18, 8]} /><meshStandardMaterial color="#ffffff" flatShading /></mesh>
+          <mesh position={[0, 0.34, 0]} castShadow><icosahedronGeometry args={[0.2, 0]} /><meshStandardMaterial color="#ffffff" flatShading /></mesh>
+        </>
+      );
+    case 'granny':
+      return (
+        <>
+          <mesh position={[0, 0.07, -0.03]} scale={[1.05, 0.9, 1.05]} castShadow><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#d8d6d2" flatShading /></mesh>
+          <mesh position={[0, 0.2, -0.14]} castShadow><icosahedronGeometry args={[0.1, 1]} /><meshStandardMaterial color="#d8d6d2" flatShading /></mesh>
+          <mesh position={[0.04, 0.24, -0.15]} rotation={[0, 0, 1.1]}><cylinderGeometry args={[0.012, 0.012, 0.26, 5]} /><meshStandardMaterial color="#3fae7a" emissive="#1d6b47" /></mesh>
+        </>
+      );
+    case 'grandpa':
+      return (
+        <>
+          {/* vành tóc bạc hai bên, râu dài, mũ tròn nhỏ */}
+          <mesh position={[0, 0.02, -0.04]} scale={[1.08, 0.55, 1.08]}><torusGeometry args={[0.18, 0.05, 6, 12]} /><meshStandardMaterial color="#e8e6e1" flatShading /></mesh>
+          <mesh position={[0, -0.2, 0.15]} rotation={[0.25, 0, 0]}><coneGeometry args={[0.08, 0.26, 6]} /><meshStandardMaterial color="#efedea" flatShading /></mesh>
+          <mesh position={[0, 0.17, 0]} scale={[1, 0.45, 1]}><sphereGeometry args={[0.16, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#2c2a33" flatShading /></mesh>
+        </>
+      );
+    case 'doctor':
+      return (
+        <>
+          <mesh position={[0, 0.08, -0.03]} scale={[1.04, 0.85, 1.04]}><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#1f1b1a" flatShading /></mesh>
+          {/* kính */}
+          <mesh position={[-0.08, 0.03, 0.205]}><torusGeometry args={[0.04, 0.008, 5, 12]} /><meshStandardMaterial color="#222" /></mesh>
+          <mesh position={[0.08, 0.03, 0.205]}><torusGeometry args={[0.04, 0.008, 5, 12]} /><meshStandardMaterial color="#222" /></mesh>
+          <mesh position={[0, 0.03, 0.205]}><boxGeometry args={[0.08, 0.008, 0.008]} /><meshStandardMaterial color="#222" /></mesh>
+        </>
+      );
+    case 'aunt':
+      return (
+        <>
+          <mesh position={[0, 0.07, -0.03]} scale={[1.07, 0.95, 1.07]}><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#2a1d1a" flatShading /></mesh>
+          <mesh position={[0, 0.12, -0.2]}><icosahedronGeometry args={[0.09, 1]} /><meshStandardMaterial color="#2a1d1a" flatShading /></mesh>
+          <mesh position={[0.15, 0.13, 0.05]}><icosahedronGeometry args={[0.04, 0]} /><meshStandardMaterial color="#ff5f7a" emissive="#a0203a" /></mesh>
+        </>
+      );
+    case 'fisher':
+      return (
+        <mesh position={[0, 0.2, 0]} castShadow><coneGeometry args={[0.42, 0.22, 12]} /><meshStandardMaterial color="#d9b86c" flatShading /></mesh>
+      );
+  }
 }

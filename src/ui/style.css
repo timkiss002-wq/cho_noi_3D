@@ -194,3 +194,5 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .voicecmd .vc-reply.happy { border-left: 3px solid #8fd16a; padding-left: 8px; }
 .voicecmd .vc-err { color: #ff8a73; }
 .inv li button.small { margin-left: 8px; }
+.hq-title.small { font-size: 15px; }
+.dl-quest.story { border-left: 3px solid #ffcf5a; }

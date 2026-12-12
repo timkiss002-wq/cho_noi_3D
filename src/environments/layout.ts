@@ -30,7 +30,7 @@ export const STALLS: StallDef[] = [
 export interface HouseDef { id: string; x: number; z: number; w: number; d: number; h: number; rot: number; wall: string; sign?: string; island: string; y: number }
 export const HOUSES: HouseDef[] = [
   { id: 'h1', x: -8.6, z: -6.2, w: 4.4, d: 3.4, h: 2.8, rot: 0, wall: '#e9dcc2', sign: '客栈', island: 'A', y: 0 },
-  { id: 'h2', x: 5.6, z: -6.6, w: 4.2, d: 3.2, h: 2.6, rot: 0, wall: '#ead8b8', sign: '杂货铺', island: 'A', y: 0 },
+  { id: 'h2', x: 5.6, z: -6.6, w: 4.2, d: 3.2, h: 2.6, rot: 0, wall: '#ead8b8', sign: '药店', island: 'A', y: 0 },
   { id: 'h3', x: 23, z: -12.5, w: 4, d: 3, h: 2.4, rot: -0.4, wall: '#e5d6bd', island: 'C', y: -2 },
   { id: 'h4', x: 25.5, z: -8.4, w: 3, d: 2.6, h: 2.2, rot: -0.9, wall: '#efe0c6', island: 'C', y: -2 },
 ];

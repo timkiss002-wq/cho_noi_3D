@@ -1,6 +1,8 @@
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
-import { AREAS, GATHERS, JOBS, QUESTS, selectLevel, useGame } from '../store/gameStore';
+import { AREAS, GATHERS, JOBS, KEY_ITEMS, QUESTS, STORY, selectLevel, useGame } from '../store/gameStore';
+import { currentStep } from '../story/story';
+import { NPCS as ALL_NPCS } from '../npc/NpcLayer';
 import { HUNGER_LOW } from '../game/hunger';
 import { NPCS } from '../npc/NpcLayer';
 
@@ -20,6 +22,11 @@ export function Hud() {
   const bag = useGame((s) => s.bag);
   const nearSpot = useGame((s) => s.nearSpot);
   const job = JOBS.find((j) => j.id === jobId);
+  const storyAt = useGame((s) => s.story);
+  const jobsDone = useGame((s) => s.jobs.done);
+  const keyItems = useGame((s) => s.keyItems);
+  const step = currentStep(storyAt, STORY, jobsDone);
+  const stepNpc = step ? ALL_NPCS.find((n) => n.id === step.npc) : undefined;
   const jobG = job ? GATHERS.find((g) => g.id === job.item)! : null;
   const spotG = nearSpot ? GATHERS.find((g) => g.id === nearSpot.split(':')[0]) : undefined;
   const npc = NPCS.find((n) => n.id === nearNpc);
@@ -50,6 +57,18 @@ export function Hud() {
         ) : (
           <div className="hq-title">Đã xong mọi nhiệm vụ ở chợ ăn sáng 🎉</div>
         )}
+        {step && stepNpc && (
+          <>
+            <div className="hq-label job">Câu chuyện · {storyAt + 1}/{STORY.length}</div>
+            <div className="hq-title small">{step.title}</div>
+            <ul>
+              <li>Gặp <b lang="zh-CN">{stepNpc.name}</b> ({stepNpc.nameVi}) · nhấn <kbd>E</kbd></li>
+              <li>{step.hint}</li>
+              {Object.entries(keyItems).map(([id, n]) => <li key={id}>Đang cầm: <b lang="zh-CN">{KEY_ITEMS[id]?.hanzi ?? id}</b> ×{n}</li>)}
+            </ul>
+          </>
+        )}
+        {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện hồi 1: đã xong ✔</div>}
         <div className="hq-label job">Việc kiếm xu · <span lang="zh-CN">王奶奶</span></div>
         {job && jobG ? (
           <ul>
@@ -98,7 +117,7 @@ export function Hud() {
           <span><kbd>Space</kbd> nhảy</span>
           <span>🖱 xoay camera · lăn: gần/xa</span>
           <span><kbd>E</kbd> tương tác</span>
-          <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển</span>
+          <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển · hỏi đường (药店在哪儿？)</span>
           <span>Nhìn vào biển: <kbd>R</kbd> nghe</span>
           <span><kbd>C</kbd> camera điện ảnh</span>
           <span><kbd>Esc</kbd> menu</span>

@@ -11,7 +11,8 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { GATHERS, ITEMS, JOBS, QUESTS, useGame } from '../store/gameStore';
+import { GATHERS, ITEMS, JOBS, QUESTS, STORY, useGame } from '../store/gameStore';
+import { currentStep } from '../story/story';
 import type { NpcDef } from '../npc/NpcLayer';
 
 const INTENT_VI: Record<string, string> = {
@@ -24,7 +25,12 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const rec = useRecognizer();
   const close = useGame((s) => s.closeDialogue);
   const stall = useGame((s) => s.stall);
-  const [bubble, setBubble] = useState<Reply>({ ...npc.greeting, mood: 'happy' });
+  const storyAt = useGame((s) => s.story);
+  const jobsDoneN = useGame((s) => s.jobs.done);
+  const step = currentStep(storyAt, STORY, jobsDoneN);
+  const myStep = step && step.npc === npc.id ? step : null;
+  const opening: Reply = myStep ? { ...myStep.intro, mood: 'asking' } : { ...npc.greeting, mood: 'happy' };
+  const [bubble, setBubble] = useState<Reply>(opening);
   const [last, setLast] = useState<MatchResult | null>(null);
   const [alts, setAlts] = useState<string[]>([]);
   const [showVi, setShowVi] = useState(true);
@@ -46,7 +52,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   }
 
   useEffect(() => {
-    void say({ ...npc.greeting, mood: 'happy' });
+    void say(opening);
     return () => { useGame.getState().setTalking(null); speechSynthesis?.cancel?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npc.id]);
@@ -58,7 +64,13 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     const g = useGame.getState();
     let reply: Reply;
     const intent = r.intent;
-    if (intent.type === 'ask_meaning') {
+    const where = g.askWhere(r.heard);
+    const story = where ? null : g.storyTalk(npc.id, r.heard, intent);
+    if (where) {
+      reply = where;
+    } else if (story) {
+      reply = story;
+    } else if (intent.type === 'ask_meaning') {
       // Hỏi nghĩa: món được nhắc tới, nếu không thì biển vừa nhìn, nếu không thì tên NPC này.
       const it = intent.itemId ? ITEMS.find((i) => i.id === intent.itemId) : undefined;
       const entry = it ? { zh: it.hanzi, pinyin: it.pinyin, vi: it.vi, words: [] as [string, string, string][] } : lookupSign(g.lastSign ?? npc.name);
@@ -112,6 +124,12 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
               </div>
             )}
             <div className="q-sub">Trên quầy: {stall.tray.length ? trayText(stall.tray, ITEMS) : '(trống)'} · nói <b>就这些</b> để tính tiền</div>
+          </div>
+        )}
+        {myStep && (
+          <div className="dl-quest story">
+            <b>Câu chuyện:</b> {myStep.title}
+            {showHint && <div className="q-hint">{myStep.hint}</div>}
           </div>
         )}
         {herb && (

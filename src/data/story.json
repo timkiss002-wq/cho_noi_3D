@@ -1,0 +1,107 @@
+[
+  {
+    "id": "q3",
+    "title": "Ông Tôn bị ho",
+    "npc": "sunyeye",
+    "requiresJobs": 1,
+    "intro": {
+      "zh": "孩子，我咳嗽了。你能帮我找陈医生吗？",
+      "vi": "Khụ khụ... Cháu ơi, ông bị ho. Cháu tìm bác sĩ Trần giúp ông được không?"
+    },
+    "expect": {
+      "kind": "accept"
+    },
+    "success": {
+      "zh": "谢谢你。陈医生在药店。",
+      "vi": "Cảm ơn cháu. Bác sĩ Trần ở hiệu thuốc."
+    },
+    "hint": "Nói 好的 (hǎo de) để nhận lời. Không biết hiệu thuốc ở đâu thì hỏi: 药店在哪儿？"
+  },
+  {
+    "id": "q4",
+    "title": "Thuốc của bác sĩ Trần",
+    "npc": "chenyisheng",
+    "intro": {
+      "zh": "孙爷爷咳嗽了？我要三棵黄色的草药。",
+      "vi": "Ông Tôn bị ho à? Tôi cần ba cây thảo dược màu vàng."
+    },
+    "expect": {
+      "kind": "give",
+      "item": "huangcaoyao",
+      "count": 3
+    },
+    "success": {
+      "zh": "很好！这是药，给孙爷爷吧。",
+      "vi": "Tốt lắm! Đây là thuốc, mang cho ông Tôn nhé."
+    },
+    "gives": {
+      "item": "yao",
+      "count": 1
+    },
+    "hint": "Hái 3 黄色的草药 ở sau cây lớn, rồi quay lại nói 给你 (gěi nǐ)."
+  },
+  {
+    "id": "q5",
+    "title": "Mang thuốc cho ông Tôn",
+    "npc": "sunyeye",
+    "intro": {
+      "zh": "你回来了！药呢？",
+      "vi": "Cháu về rồi! Thuốc đâu?"
+    },
+    "expect": {
+      "kind": "give",
+      "item": "yao",
+      "count": 1
+    },
+    "success": {
+      "zh": "谢谢你！吃了药，我好多了。",
+      "vi": "Cảm ơn cháu! Uống thuốc xong ông đỡ nhiều rồi."
+    },
+    "reward": {
+      "coins": 20,
+      "xp": 25
+    },
+    "hint": "Nói 给你 để đưa thuốc. Quên đường thì hỏi ai đó: 孙爷爷在哪儿？"
+  },
+  {
+    "id": "q6",
+    "title": "Chuyện lễ hội đèn lồng",
+    "npc": "sunyeye",
+    "intro": {
+      "zh": "我们村有灯笼节，很漂亮！你帮我问问张阿姨，灯笼节她能不能做茶？",
+      "vi": "Làng mình có lễ hội đèn lồng, đẹp lắm! Cháu hỏi giúp ông cô Trương xem lễ hội cô ấy pha trà được không?"
+    },
+    "expect": {
+      "kind": "accept"
+    },
+    "success": {
+      "zh": "太好了！张阿姨在茶馆。",
+      "vi": "Tốt quá! Cô Trương ở quán trà."
+    },
+    "hint": "Nói 好的. Cô Trương ở quán trà: hỏi 茶馆在哪儿？ nếu cần."
+  },
+  {
+    "id": "q6b",
+    "title": "Mời cô Trương pha trà",
+    "npc": "zhangayi",
+    "intro": {
+      "zh": "你好你好！喝茶吗？",
+      "vi": "Chào cháu! Uống trà không?"
+    },
+    "expect": {
+      "kind": "say",
+      "keys": [
+        "灯笼节"
+      ]
+    },
+    "success": {
+      "zh": "灯笼节？好啊！我做茶！你真棒！",
+      "vi": "Lễ hội đèn lồng à? Được chứ! Cô pha trà! Cháu giỏi quá!"
+    },
+    "reward": {
+      "coins": 10,
+      "xp": 15
+    },
+    "hint": "Nói câu có từ 灯笼节 (dēnglóng jié), ví dụ: 灯笼节你能做茶吗？"
+  }
+]

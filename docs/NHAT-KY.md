@@ -12,3 +12,5 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 - Không dùng LLM cho hành động trong game: ý định khớp theo luật, dữ liệu ở `src/data/*.json`.
 - Mô hình người chơi RobotExpressive (Quaternius, CC0) nhúng vào JS vì nền tảng artifact không nhận file .glb.
 - drei `<Html>` lỗi với React 19 StrictMode: dùng lớp DOM phủ và sprite vẽ bằng canvas.
+| 2026-12-12 | Thiết kế nội dung | Tài liệu chấm điểm 55 ý tưởng (Claude Doc); chọn 3 nhóm triển khai |
+| 2026-12-12 | Nhóm 1 | 4 NPC mới (孙爷爷, 陈医生, 张阿姨, 李师傅), chuỗi truyện hồi 1 (`src/data/story.json`), hỏi đường …在哪儿？ có cột sáng dẫn đường (`src/data/places.json`) |

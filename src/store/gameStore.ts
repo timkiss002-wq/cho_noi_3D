@@ -12,11 +12,22 @@ import gathersJson from '../data/gatherables.json';
 import { eat as eatFood, tickHunger, HUNGER_MAX, HUNGER_LOW } from '../game/hunger';
 import { addToBag, initialJobs, jobStep, type Bag, type JobDef, type JobState } from '../game/jobs';
 import type { GatherDef } from '../nlu/gather';
+import storyJson from '../data/story.json';
+import npcsJson from '../data/npcs.json';
+import placesJson from '../data/places.json';
+import { currentStep, storyStep, type Holding, type StoryStep } from '../story/story';
+import { directionReply, findPlace, isAskWhere, type Place } from '../story/directions';
+import { player } from '../characters/playerState';
+import { cam } from '../camera/cameraState';
 
 export const ITEMS = itemsJson as (ItemDef & { food?: number })[];
 export const JOBS = jobsJson as JobDef[];
 export const GATHERS = gathersJson as GatherDef[];
 /** Cây hái rồi mọc lại sau chừng này mili giây */
+export const STORY = storyJson as StoryStep[];
+export const PLACES = placesJson as Place[];
+/** Tên đồ nhiệm vụ (không phải đồ hái) */
+export const KEY_ITEMS: Record<string, { hanzi: string; pinyin: string; vi: string }> = { yao: { hanzi: '药', pinyin: 'yào', vi: 'thuốc' } };
 export const RESPAWN_MS = 45_000;
 export const spotKey = (id: string, i: number) => `${id}:${i}`;
 export const QUESTS = questsJson as Quest[];
@@ -50,9 +61,9 @@ function saveJson(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
 }
 
-interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState }
-const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs };
-const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs });
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {} };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems });
 
 export interface GameState extends Progress {
   settings: Settings;
@@ -104,6 +115,12 @@ export interface GameState extends Progress {
   pick(key: string): Reply;
   /** Nói chuyện với 王奶奶 */
   jobIntent(intent: Intent): Reply;
+  /** Câu nói với NPC của bước truyện hiện tại; null nếu không liên quan */
+  storyTalk(npcId: string, text: string, intent: Intent): Reply | null;
+  /** Hỏi đường …在哪儿？; null nếu không phải câu hỏi đường */
+  askWhere(text: string): Reply | null;
+  /** Cột sáng dẫn đường */
+  guide: { x: number; z: number; until: number } | null;
 }
 
 export const useGame = create<GameState>((set, get) => ({
@@ -122,6 +139,7 @@ export const useGame = create<GameState>((set, get) => ({
   lastSign: null,
   nearSpot: null,
   taken: {},
+  guide: null,
   wordbook: (() => { try { return JSON.parse(localStorage.getItem(WORDS_KEY) ?? '{}') as Wordbook; } catch { return {}; } })(),
   setNearSign(zh) {
     const s = get();
@@ -232,6 +250,49 @@ export const useGame = create<GameState>((set, get) => ({
     return { zh: `${g.hanzi}！你采了一${g.measure}${g.hanzi}。`, vi: `${g.vi}! Bạn đã hái 1 ${g.vi} (一${g.measure}${g.hanzi}). Trong giỏ: ${n}${counter}`, mood: 'happy' };
   },
 
+  storyTalk(npcId, text, intent) {
+    const s = get();
+    if (!currentStep(s.story, STORY, s.jobs.done)) return null;
+    const out = storyStep(s.story, STORY, npcId, text, intent, { ...s.bag, ...s.keyItems });
+    if (!out) return null;
+    const bag = { ...s.bag };
+    const keyItems = { ...s.keyItems };
+    for (const [id, n] of Object.entries(out.delta)) {
+      const target = GATHERS.some((g) => g.id === id) ? bag : keyItems;
+      target[id] = (target[id] ?? 0) + n;
+      if (target[id] <= 0) delete target[id];
+    }
+    const before = levelFromXp(s.xp);
+    const xp = s.xp + out.xp;
+    const stall = out.coins ? { ...s.stall, coins: s.stall.coins + out.coins } : s.stall;
+    const progress = { ...progressOf(s), stall, xp, bag, keyItems, story: out.at };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    if (out.advanced) {
+      const after = levelFromXp(xp);
+      const next = STORY[out.at];
+      s.showToast(
+        `Xong: ${STORY[s.story].title}` + (out.coins ? ` · +${out.coins} xu` : '') + (out.xp ? ` · +${out.xp} XP` : '') +
+          (after > before ? ` · Lên cấp ${after}!` : '') + (next ? ` · Tiếp: ${next.title}` : ' · Hết hồi 1, còn tiếp!'),
+      );
+    }
+    return out.reply;
+  },
+
+  askWhere(text) {
+    if (!isAskWhere(text)) return null;
+    let place = findPlace(text, PLACES);
+    if (!place) {
+      // Hỏi người: tìm NPC theo tên
+      const npcs = npcsForWhere();
+      const n = npcs.find((x) => text.includes(x.name));
+      if (n?.position) place = { id: n.id, names: [n.name], zh: n.name, vi: n.nameVi, x: n.position[0], z: n.position[2] };
+    }
+    if (!place) return { zh: '你找哪儿？', vi: 'Bạn tìm chỗ nào? Ví dụ: 药店在哪儿？ 茶馆在哪儿？ 孙爷爷在哪儿？', mood: 'asking' };
+    set({ guide: { x: place.x, z: place.z, until: Date.now() + 25_000 } });
+    return directionReply(place, player.pos.x, player.pos.z, cam.yaw);
+  },
+
   jobIntent(intent) {
     const s = get();
     const out = jobStep(s.jobs, s.bag, intent, JOBS, GATHERS);
@@ -255,3 +316,6 @@ export const selectLevel = (s: GameState) => levelFromXp(s.xp);
 export function lockedBridges(level: number): string[] {
   return AREAS.filter((a) => a.bridge && a.requiredLevel > level).map((a) => a.bridge!);
 }
+
+
+function npcsForWhere() { return npcsJson as { id: string; name: string; nameVi: string; position?: number[] }[]; }

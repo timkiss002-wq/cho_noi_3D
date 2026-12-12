@@ -251,5 +251,113 @@
         "hoa"
       ]
     ]
+  },
+  {
+    "zh": "药店",
+    "pinyin": "yàodiàn",
+    "vi": "Hiệu thuốc",
+    "words": [
+      [
+        "药",
+        "yào",
+        "thuốc"
+      ],
+      [
+        "店",
+        "diàn",
+        "cửa hàng"
+      ]
+    ]
+  },
+  {
+    "zh": "孙爷爷",
+    "pinyin": "Sūn yéye",
+    "vi": "Ông Tôn",
+    "words": [
+      [
+        "孙",
+        "Sūn",
+        "họ Tôn"
+      ],
+      [
+        "爷爷",
+        "yéye",
+        "ông (nội)"
+      ]
+    ]
+  },
+  {
+    "zh": "陈医生",
+    "pinyin": "Chén yīshēng",
+    "vi": "Bác sĩ Trần",
+    "words": [
+      [
+        "陈",
+        "Chén",
+        "họ Trần"
+      ],
+      [
+        "医生",
+        "yīshēng",
+        "bác sĩ, thầy thuốc"
+      ]
+    ]
+  },
+  {
+    "zh": "张阿姨",
+    "pinyin": "Zhāng āyí",
+    "vi": "Cô Trương",
+    "words": [
+      [
+        "张",
+        "Zhāng",
+        "họ Trương"
+      ],
+      [
+        "阿姨",
+        "āyí",
+        "cô, dì"
+      ]
+    ]
+  },
+  {
+    "zh": "李师傅",
+    "pinyin": "Lǐ shīfu",
+    "vi": "Bác Lý (thợ)",
+    "words": [
+      [
+        "李",
+        "Lǐ",
+        "họ Lý"
+      ],
+      [
+        "师傅",
+        "shīfu",
+        "bác thợ, sư phụ"
+      ]
+    ]
+  },
+  {
+    "zh": "药",
+    "pinyin": "yào",
+    "vi": "thuốc",
+    "words": []
+  },
+  {
+    "zh": "灯笼节",
+    "pinyin": "dēnglóng jié",
+    "vi": "Lễ hội đèn lồng",
+    "words": [
+      [
+        "灯笼",
+        "dēnglóng",
+        "đèn lồng"
+      ],
+      [
+        "节",
+        "jié",
+        "lễ hội"
+      ]
+    ]
   }
 ]

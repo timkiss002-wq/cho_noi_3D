@@ -9,6 +9,7 @@ import { InteractionSystem } from '../npc/InteractionSystem';
 import { ReadingSystem } from '../reading/ReadingSystem';
 import { Gatherables, GatherSystem } from '../gather/Gatherables';
 import { VoiceCommand } from '../gather/VoiceCommand';
+import { Beacon } from '../story/Beacon';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera';
 import { CinematicCamera } from '../camera/CinematicCamera';
 import { PostFX } from '../components/PostFX';
@@ -110,6 +111,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <ReadingSystem />
           <Gatherables />
           <GatherSystem />
+          <Beacon />
           <ThirdPersonCamera />
           <CinematicCamera />
           {!low && <PostFX />}

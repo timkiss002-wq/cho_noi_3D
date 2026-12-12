@@ -35,6 +35,14 @@ export function VoiceCommand() {
       setMsg({ heard: '', reply, id: Date.now() });
       return;
     }
+    const where = g.askWhere(alts[0]);
+    if (where) {
+      setMsg({ heard: alts[0], reply: where, id: Date.now() });
+      appendLog({ time: new Date().toISOString(), scene: 'world:voice', source: 'voice', heard: alts[0], alternatives: alts,
+        pinyin: pinyinMarks(alts[0]), intent: 'ask_where', understood: true, questId: null });
+      await speak(where.zh);
+      return;
+    }
     const { heard, action } = decideVoice(alts, { spotId, sign: g.nearSign }, ITEMS, GATHERS);
     let reply: Reply;
     let sayText: string | null = null;
@@ -74,7 +82,7 @@ export function VoiceCommand() {
           const d = G(spotId);
           reply = { zh: `这是${d.hanzi}。`, vi: `Đây là ${d.vi}. Muốn hái thì nói: ${d.hanzi} (${d.pinyin}).`, mood: 'asking' };
         } else {
-          reply = { zh: '你想做什么？', vi: 'Giữ T để: hái cây (đứng cạnh cây, nói tên cây), ăn (我要吃包子), hỏi nghĩa biển (这个汉字是什么意思？).', mood: 'asking' };
+          reply = { zh: '你想做什么？', vi: 'Giữ T để: hái cây (đứng cạnh cây, nói tên cây), ăn (我要吃包子), hỏi nghĩa biển (这个汉字是什么意思？), hỏi đường (药店在哪儿？).', mood: 'asking' };
         }
     }
     appendLog({
