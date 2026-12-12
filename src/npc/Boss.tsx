@@ -11,6 +11,7 @@ const LOOKS = {
   doctor: { cloth: '#f2f2ee', apron: '#dfe8ef', skin: '#f0c8a0', scale: 1.02 },
   aunt: { cloth: '#c24a4a', apron: '#f1e3c8', skin: '#f2c9a4', scale: 0.97 },
   fisher: { cloth: '#4f7f8f', apron: '#3d6370', skin: '#d9ad85', scale: 1 },
+  teacher: { cloth: '#3a4a6b', apron: '#5b6c8f', skin: '#f0c8a0', scale: 1 },
 };
 export type NpcLook = keyof typeof LOOKS;
 
@@ -126,6 +127,7 @@ function Headwear({ variant }: { variant: NpcLook }) {
         </>
       );
     case 'doctor':
+    case 'teacher':
       return (
         <>
           <mesh position={[0, 0.08, -0.03]} scale={[1.04, 0.85, 1.04]}><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#1f1b1a" flatShading /></mesh>

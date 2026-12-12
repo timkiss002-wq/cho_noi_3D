@@ -240,5 +240,37 @@
         "vi": "Hửm? Nói lại xem."
       }
     }
+  },
+  {
+    "id": "zhaolaoshi",
+    "name": "赵老师",
+    "nameVi": "Thầy Triệu",
+    "role": "villager",
+    "model": "teacher",
+    "position": [
+      -8.6,
+      0,
+      4.6
+    ],
+    "facing": 1.2,
+    "talkRadius": 2.3,
+    "greeting": {
+      "zh": "你好！我是赵老师。",
+      "vi": "Chào em! Thầy là thầy Triệu."
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！今天学习了吗？",
+        "vi": "Chào em! Hôm nay em học bài chưa?"
+      },
+      "thanks": {
+        "zh": "不客气。",
+        "vi": "Không có gì."
+      },
+      "unknown": {
+        "zh": "请再说一遍，慢一点儿。",
+        "vi": "Em nói lại lần nữa, chậm chút nhé."
+      }
+    }
   }
 ]

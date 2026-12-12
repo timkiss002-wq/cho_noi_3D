@@ -16,7 +16,7 @@ export function ReadingSystem() {
     if (acc.current < 0.15) return;
     acc.current = 0;
     const g = useGame.getState();
-    if (!g.started || g.dialogueNpc || g.cinematic) {
+    if (!g.started || g.dialogueNpc || g.cinematic || g.minigame) {
       if (g.nearSign && !g.dialogueNpc) g.setNearSign(null);
       return;
     }

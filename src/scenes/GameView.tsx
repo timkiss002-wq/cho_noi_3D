@@ -10,6 +10,8 @@ import { ReadingSystem } from '../reading/ReadingSystem';
 import { Gatherables, GatherSystem } from '../gather/Gatherables';
 import { VoiceCommand } from '../gather/VoiceCommand';
 import { Beacon } from '../story/Beacon';
+import { ShopGame } from '../minigames/ShopGame';
+import { RiddleGame } from '../minigames/RiddleGame';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera';
 import { CinematicCamera } from '../camera/CinematicCamera';
 import { PostFX } from '../components/PostFX';
@@ -32,6 +34,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   const started = useGame((s) => s.started);
   const paused = useGame((s) => s.paused);
   const dialogueNpc = useGame((s) => s.dialogueNpc);
+  const minigame = useGame((s) => s.minigame);
   const nearSign = useGame((s) => s.nearSign);
   const cinematic = useGame((s) => s.cinematic);
   const low = useGame((s) => s.settings.quality === 'low');
@@ -59,12 +62,13 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if (e.code === 'Escape') {
         if (performance.now() - lastUnlock.current < 250) return; // Esc vừa dùng để nhả chuột
+        if (g.minigame) { useGame.setState({ minigame: null }); return; }
         if (g.dialogueNpc) { g.closeDialogue(); return; }
         if (g.cinematic) { g.setCinematic(false); return; }
         if (g.started) g.setPaused(!g.paused);
         return;
       }
-      if (typing || !g.started || g.paused) return;
+      if (typing || !g.started || g.paused || g.minigame) return;
       if (e.code === 'KeyE' && !g.dialogueNpc && g.nearNpc && !g.cinematic) {
         clearKeys();
         unlock();
@@ -78,7 +82,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
       if (document.pointerLockElement) return;
       if (performance.now() < lastUnlock.current) return;
       lastUnlock.current = performance.now();
-      if (g.started && !g.dialogueNpc && !g.cinematic && !g.paused) g.setPaused(true);
+      if (g.started && !g.dialogueNpc && !g.minigame && !g.cinematic && !g.paused) g.setPaused(true);
     };
     window.addEventListener('keydown', onKey);
     document.addEventListener('pointerlockchange', onLockChange);
@@ -89,12 +93,12 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   }, [unlock]);
 
   // Tạm dừng hoặc mở hội thoại thì nhả chuột.
-  useEffect(() => { if (paused || dialogueNpc) unlock(); }, [paused, dialogueNpc, unlock]);
+  useEffect(() => { if (paused || dialogueNpc || minigame) { clearKeys(); unlock(); } }, [paused, dialogueNpc, minigame, unlock]);
 
   const npc = NPCS.find((n) => n.id === dialogueNpc);
 
   return (
-    <div className="gameview" ref={canvasHost} onMouseDown={() => { const g = useGame.getState(); if (g.started && !g.paused && !g.dialogueNpc) lock(); }}>
+    <div className="gameview" ref={canvasHost} onMouseDown={() => { const g = useGame.getState(); if (g.started && !g.paused && !g.dialogueNpc && !g.minigame) lock(); }}>
       <Canvas
         key={low ? 'low' : 'high'}
         frameloop={hidden ? 'never' : 'always'}
@@ -118,8 +122,10 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         </Suspense>
       </Canvas>
       {started && <Hud />}
-      {started && !paused && !dialogueNpc && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}
-      {started && !paused && !dialogueNpc && !cinematic && <VoiceCommand />}
+      {started && !paused && !dialogueNpc && !minigame && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}
+      {started && !paused && !dialogueNpc && !minigame && !cinematic && <VoiceCommand />}
+      {started && minigame === 'shop' && <ShopGame />}
+      {started && minigame === 'riddle' && <RiddleGame />}
       {npc && <DialoguePanel key={npc.id} npc={npc} />}
       {started && paused && <PauseMenu onResume={() => { useGame.getState().setPaused(false); lock(); }} onVoiceTest={onVoiceTest} />}
       {!started && <StartOverlay loading={active} onStart={() => { useGame.getState().start(); lock(); }} />}

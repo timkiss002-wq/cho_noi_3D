@@ -1,0 +1,207 @@
+[
+  {
+    "id": "ming",
+    "parts": [
+      [
+        "日",
+        "rì",
+        "mặt trời"
+      ],
+      [
+        "月",
+        "yuè",
+        "mặt trăng"
+      ]
+    ],
+    "answer": "明",
+    "pinyin": "míng",
+    "vi": "sáng",
+    "word": "明天",
+    "wordVi": "ngày mai"
+  },
+  {
+    "id": "hao",
+    "parts": [
+      [
+        "女",
+        "nǚ",
+        "nữ, con gái"
+      ],
+      [
+        "子",
+        "zǐ",
+        "con"
+      ]
+    ],
+    "answer": "好",
+    "pinyin": "hǎo",
+    "vi": "tốt, khỏe",
+    "word": "你好",
+    "wordVi": "xin chào"
+  },
+  {
+    "id": "lin",
+    "parts": [
+      [
+        "木",
+        "mù",
+        "cây, gỗ"
+      ],
+      [
+        "木",
+        "mù",
+        "cây, gỗ"
+      ]
+    ],
+    "answer": "林",
+    "pinyin": "lín",
+    "vi": "rừng nhỏ",
+    "word": "树林",
+    "wordVi": "rừng cây"
+  },
+  {
+    "id": "xiu",
+    "parts": [
+      [
+        "人",
+        "rén",
+        "người"
+      ],
+      [
+        "木",
+        "mù",
+        "cây"
+      ]
+    ],
+    "answer": "休",
+    "pinyin": "xiū",
+    "vi": "nghỉ",
+    "word": "休息",
+    "wordVi": "nghỉ ngơi"
+  },
+  {
+    "id": "nan",
+    "parts": [
+      [
+        "田",
+        "tián",
+        "ruộng"
+      ],
+      [
+        "力",
+        "lì",
+        "sức"
+      ]
+    ],
+    "answer": "男",
+    "pinyin": "nán",
+    "vi": "nam",
+    "word": "男人",
+    "wordVi": "đàn ông"
+  },
+  {
+    "id": "jian",
+    "parts": [
+      [
+        "小",
+        "xiǎo",
+        "nhỏ"
+      ],
+      [
+        "大",
+        "dà",
+        "to"
+      ]
+    ],
+    "answer": "尖",
+    "pinyin": "jiān",
+    "vi": "nhọn",
+    "word": "笔尖",
+    "wordVi": "ngòi bút"
+  },
+  {
+    "id": "kan",
+    "parts": [
+      [
+        "手",
+        "shǒu",
+        "tay"
+      ],
+      [
+        "目",
+        "mù",
+        "mắt"
+      ]
+    ],
+    "answer": "看",
+    "pinyin": "kàn",
+    "vi": "nhìn, xem",
+    "word": "看书",
+    "wordVi": "đọc sách"
+  },
+  {
+    "id": "chi",
+    "parts": [
+      [
+        "口",
+        "kǒu",
+        "miệng"
+      ],
+      [
+        "乞",
+        "qǐ",
+        "xin"
+      ]
+    ],
+    "answer": "吃",
+    "pinyin": "chī",
+    "vi": "ăn",
+    "word": "吃饭",
+    "wordVi": "ăn cơm"
+  },
+  {
+    "id": "ma",
+    "parts": [
+      [
+        "女",
+        "nǚ",
+        "nữ"
+      ],
+      [
+        "马",
+        "mǎ",
+        "ngựa"
+      ]
+    ],
+    "answer": "妈",
+    "pinyin": "mā",
+    "vi": "mẹ",
+    "word": "妈妈",
+    "wordVi": "mẹ"
+  },
+  {
+    "id": "cha",
+    "parts": [
+      [
+        "艹",
+        "cǎo",
+        "bộ cỏ (草)"
+      ],
+      [
+        "人",
+        "rén",
+        "người"
+      ],
+      [
+        "木",
+        "mù",
+        "cây"
+      ]
+    ],
+    "answer": "茶",
+    "pinyin": "chá",
+    "vi": "trà",
+    "word": "喝茶",
+    "wordVi": "uống trà"
+  }
+]

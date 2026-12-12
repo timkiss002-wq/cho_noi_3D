@@ -95,13 +95,59 @@
       ]
     },
     "success": {
-      "zh": "灯笼节？好啊！我做茶！你真棒！",
-      "vi": "Lễ hội đèn lồng à? Được chứ! Cô pha trà! Cháu giỏi quá!"
+      "zh": "灯笼节？好啊！我做茶！你真棒！赵老师也想帮忙，你去找他吧。",
+      "vi": "Lễ hội đèn lồng à? Được chứ! Cô pha trà! Cháu giỏi quá! Thầy Triệu cũng muốn giúp, cháu đi tìm thầy nhé."
     },
     "reward": {
       "coins": 10,
       "xp": 15
     },
     "hint": "Nói câu có từ 灯笼节 (dēnglóng jié), ví dụ: 灯笼节你能做茶吗？"
+  },
+  {
+    "id": "q7",
+    "title": "Câu đố của thầy Triệu",
+    "npc": "zhaolaoshi",
+    "intro": {
+      "zh": "你好！灯笼节要有灯谜。你来猜猜，好吗？",
+      "vi": "Chào em! Lễ hội đèn lồng phải có câu đố. Em đoán thử nhé?"
+    },
+    "expect": {
+      "kind": "minigame",
+      "game": "riddle",
+      "min": 3
+    },
+    "success": {
+      "zh": "你真聪明！灯谜准备好了。老板说他很忙，你去帮帮他吧。",
+      "vi": "Em thông minh thật! Câu đố chuẩn bị xong rồi. Chủ quán nói đang bận lắm, em qua giúp ông ấy nhé."
+    },
+    "reward": {
+      "coins": 15,
+      "xp": 30
+    },
+    "hint": "Nói 好的 để bắt đầu 猜灯谜. Đoán đúng ít nhất 3 trên 5 đèn."
+  },
+  {
+    "id": "q13",
+    "title": "Bạn là chủ quán một buổi",
+    "npc": "boss",
+    "intro": {
+      "zh": "灯笼节快到了，我太忙了！你能帮我卖早点吗？",
+      "vi": "Sắp đến lễ hội đèn lồng, tôi bận quá! Cháu bán đồ ăn sáng giúp tôi được không?"
+    },
+    "expect": {
+      "kind": "minigame",
+      "game": "shop",
+      "min": 3
+    },
+    "success": {
+      "zh": "谢谢你！你是好老板！",
+      "vi": "Cảm ơn cháu! Cháu là một chủ quán giỏi!"
+    },
+    "reward": {
+      "coins": 20,
+      "xp": 40
+    },
+    "hint": "Nói 好的 để đứng quầy. Nghe khách gọi món, chọn đúng ít nhất 3 trên 5 khách."
   }
 ]

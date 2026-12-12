@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { storyStep, currentStep, type StoryStep } from './story';
+import { storyStep, currentStep, storyMinigame, type StoryStep } from './story';
 import { isAskWhere, findPlace, sideOf, directionReply, type Place } from './directions';
 import { matchIntent, type ItemDef } from '../nlu/matcher';
 import { groundHeight, pushOut } from '../physics/world';
@@ -39,6 +39,16 @@ describe('chuỗi nhiệm vụ hồi 1', () => {
     r = say(4, 'zhangayi', '灯笼节你能做茶吗？')!;
     expect(r.at).toBe(5);
     expect(r.xp).toBe(15);
+  });
+  it('bước mini-game: 好的 để mở trò, đủ điểm mới qua', () => {
+    const q7 = steps.findIndex((s) => s.id === 'q7');
+    expect(say(q7, 'zhaolaoshi', '好的')?.start).toBe('riddle');
+    expect(storyMinigame(q7, steps, 'shop', 5)).toBeNull();
+    expect(storyMinigame(q7, steps, 'riddle', 2)?.advanced).toBe(false);
+    const r = storyMinigame(q7, steps, 'riddle', 3)!;
+    expect(r.at).toBe(q7 + 1);
+    expect(steps[r.at].npc).toBe('boss');
+    expect(say(r.at, 'boss', '好的')?.start).toBe('shop');
   });
   it('mọi NPC trong chuỗi đều tồn tại', () => {
     const ids = new Set((npcsJson as { id: string }[]).map((n) => n.id));

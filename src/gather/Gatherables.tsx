@@ -129,7 +129,7 @@ export function GatherSystem() {
     const step = acc.current;
     acc.current = 0;
     const g = useGame.getState();
-    if (!g.started || g.paused || g.cinematic) return;
+    if (!g.started || g.paused || g.cinematic || g.minigame) return;
     if (!g.dialogueNpc) g.tickHunger(step);
     const now = Date.now();
     // Mọc lại: xóa các mốc đã qua (store đổi → Gatherables vẽ lại cây)

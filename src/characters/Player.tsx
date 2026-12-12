@@ -68,7 +68,7 @@ export function Player() {
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = useGame.getState();
-    const canMove = g.started && !g.paused && !g.dialogueNpc && !g.cinematic;
+    const canMove = g.started && !g.paused && !g.dialogueNpc && !g.cinematic && !g.minigame;
 
     // Hướng đi theo góc camera.
     let ix = 0;

@@ -189,6 +189,11 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
             ))}
           </div>
         )}
+        {(npc.id === 'boss' || npc.id === 'zhaolaoshi') && (
+          <button className="primary mg-open" onClick={() => useGame.getState().openMinigame(npc.id === 'boss' ? 'shop' : 'riddle')}>
+            🎮 {npc.id === 'boss' ? 'Mini-game: 你当老板 (bạn đứng quầy)' : 'Mini-game: 猜灯谜 (đoán đèn lồng)'}
+          </button>
+        )}
         <div className="toggles">
           <label><input type="checkbox" checked={showHint} onChange={(e) => setShowHint(e.target.checked)} /> Gợi ý</label>
           <label><input type="checkbox" checked={showVi} onChange={(e) => setShowVi(e.target.checked)} /> Dịch tiếng Việt</label>

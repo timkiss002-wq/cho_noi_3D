@@ -15,7 +15,7 @@ import type { GatherDef } from '../nlu/gather';
 import storyJson from '../data/story.json';
 import npcsJson from '../data/npcs.json';
 import placesJson from '../data/places.json';
-import { currentStep, storyStep, type Holding, type StoryStep } from '../story/story';
+import { currentStep, storyMinigame, storyStep, type Holding, type StoryStep } from '../story/story';
 import { directionReply, findPlace, isAskWhere, type Place } from '../story/directions';
 import { player } from '../characters/playerState';
 import { cam } from '../camera/cameraState';
@@ -119,6 +119,11 @@ export interface GameState extends Progress {
   storyTalk(npcId: string, text: string, intent: Intent): Reply | null;
   /** Hỏi đường …在哪儿？; null nếu không phải câu hỏi đường */
   askWhere(text: string): Reply | null;
+  /** Mini-game đang mở */
+  minigame: 'shop' | 'riddle' | null;
+  openMinigame(g: 'shop' | 'riddle'): void;
+  /** Kết thúc mini-game với số điểm; trả lời của NPC nếu bước truyện qua/chưa qua */
+  finishMinigame(g: 'shop' | 'riddle', score: number, coins: number): Reply | null;
   /** Cột sáng dẫn đường */
   guide: { x: number; z: number; until: number } | null;
 }
@@ -140,6 +145,18 @@ export const useGame = create<GameState>((set, get) => ({
   nearSpot: null,
   taken: {},
   guide: null,
+  minigame: null,
+  openMinigame: (minigame) => set({ minigame, dialogueNpc: null }),
+  finishMinigame(game, score, coins) {
+    const s = get();
+    const out = currentStep(s.story, STORY, s.jobs.done) ? storyMinigame(s.story, STORY, game, score) : null;
+    const total = coins + (out?.coins ?? 0);
+    const progress = { ...progressOf(s), stall: { ...s.stall, coins: s.stall.coins + total }, xp: s.xp + (out?.xp ?? 0), story: out?.at ?? s.story };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    s.showToast(`Mini-game: ${score}/5 · +${total} xu` + (out?.advanced ? ` · Xong: ${STORY[s.story].title}` + (out.xp ? `, +${out.xp} XP` : '') : ''));
+    return out?.reply ?? null;
+  },
   wordbook: (() => { try { return JSON.parse(localStorage.getItem(WORDS_KEY) ?? '{}') as Wordbook; } catch { return {}; } })(),
   setNearSign(zh) {
     const s = get();
@@ -255,6 +272,11 @@ export const useGame = create<GameState>((set, get) => ({
     if (!currentStep(s.story, STORY, s.jobs.done)) return null;
     const out = storyStep(s.story, STORY, npcId, text, intent, { ...s.bag, ...s.keyItems });
     if (!out) return null;
+    if (out.start) {
+      const game = out.start as 'shop' | 'riddle';
+      setTimeout(() => get().openMinigame(game), 1600);
+      return out.reply;
+    }
     const bag = { ...s.bag };
     const keyItems = { ...s.keyItems };
     for (const [id, n] of Object.entries(out.delta)) {

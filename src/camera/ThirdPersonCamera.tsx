@@ -32,7 +32,7 @@ export function ThirdPersonCamera() {
     };
     const onMove = (e: MouseEvent) => {
       const g = useGame.getState();
-      if (g.dialogueNpc || g.cinematic || g.paused) return;
+      if (g.dialogueNpc || g.cinematic || g.paused || g.minigame) return;
       if (document.pointerLockElement === el || dragging.current) rotate(e.movementX, e.movementY);
     };
     const onDown = (e: MouseEvent) => { if (e.button === 0 || e.button === 2) dragging.current = document.pointerLockElement !== el; };

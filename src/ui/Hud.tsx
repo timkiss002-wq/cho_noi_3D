@@ -15,7 +15,7 @@ export function Hud() {
   const nearGate = useGame((s) => s.nearGate);
   const toast = useGame((s) => s.toast);
   const cinematic = useGame((s) => s.cinematic);
-  const dialogue = useGame((s) => s.dialogueNpc);
+  const dialogue = useGame((s) => s.dialogueNpc || s.minigame);
   const quest = QUESTS[questIndex];
   const hunger = useGame((s) => Math.round(s.hunger));
   const jobId = useGame((s) => s.jobs.active);
@@ -68,7 +68,7 @@ export function Hud() {
             </ul>
           </>
         )}
-        {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện hồi 1: đã xong ✔</div>}
+        {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện: đã xong phần hiện có ✔ (còn tiếp)</div>}
         <div className="hq-label job">Việc kiếm xu · <span lang="zh-CN">王奶奶</span></div>
         {job && jobG ? (
           <ul>

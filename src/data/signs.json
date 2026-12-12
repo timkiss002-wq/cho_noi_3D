@@ -359,5 +359,39 @@
         "lễ hội"
       ]
     ]
+  },
+  {
+    "zh": "赵老师",
+    "pinyin": "Zhào lǎoshī",
+    "vi": "Thầy Triệu",
+    "words": [
+      [
+        "赵",
+        "Zhào",
+        "họ Triệu"
+      ],
+      [
+        "老师",
+        "lǎoshī",
+        "thầy/cô giáo"
+      ]
+    ]
+  },
+  {
+    "zh": "灯谜",
+    "pinyin": "dēngmí",
+    "vi": "câu đố đèn lồng",
+    "words": [
+      [
+        "灯",
+        "dēng",
+        "đèn"
+      ],
+      [
+        "谜",
+        "mí",
+        "câu đố"
+      ]
+    ]
   }
 ]
