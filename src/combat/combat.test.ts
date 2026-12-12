@@ -155,3 +155,14 @@ describe('rừng đảo E', () => {
     expect(Math.hypot(p.x - target.x, p.z - target.z)).toBeLessThan(0.3);
   });
 });
+
+describe('冰冻', () => {
+  it('quái bị đóng băng không đi, không đánh', () => {
+    const t = def('tiger');
+    const m = spawnMonster(t, 0);
+    m.frozenUntil = 3;
+    const { events } = run(m, 2.5, t.spawn[0].x + 1.5, t.spawn[0].z);
+    expect(events).toEqual([]);
+    expect(m.x).toBe(t.spawn[0].x);
+  });
+});

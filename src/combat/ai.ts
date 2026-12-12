@@ -30,13 +30,15 @@ export interface Monster {
   hitAt: number;
   /** Pha boss */
   phase: 1 | 2;
-  /** Đang ra đòn: tới cuối windup thì đánh */
+  /** Tốc độ đang đi (để hoạt ảnh chân) */
   speedNow: number;
+  /** Bị 冰冻 tới mốc này */
+  frozenUntil: number;
 }
 
 export function spawnMonster(def: MonsterDef, i: number): Monster {
   const home = def.spawn[i] ?? def.spawn[0] ?? { x: 0, z: 0 };
-  return { uid: `${def.id}#${i}`, def, home, x: home.x, z: home.z, heading: 0, hp: def.hp, state: 'idle', t: 1, target: null, provoked: -100, respawnAt: 0, hitAt: -10, phase: 1, speedNow: 0 };
+  return { uid: `${def.id}#${i}`, def, home, x: home.x, z: home.z, heading: 0, hp: def.hp, state: 'idle', t: 1, target: null, provoked: -100, respawnAt: 0, hitAt: -10, phase: 1, speedNow: 0, frozenUntil: -1 };
 }
 
 export interface AiCtx {
@@ -108,6 +110,7 @@ export function stepMonster(m: Monster, ctx: AiCtx): AiEvent[] {
     }
     return ev;
   }
+  if (ctx.now < m.frozenUntil) return ev;
   const boss2 = d.behavior === 'boss' && m.hp <= d.hp / 2;
   if (boss2) m.phase = 2;
   const speedMul = m.phase === 2 ? 1.3 : 1;

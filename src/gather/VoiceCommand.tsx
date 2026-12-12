@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { decideVoice } from './command';
+import { skillFromSpeech } from '../combat/skills';
+import { commands } from '../combat/runtime';
 import { pinyinMarks } from '../nlu/display';
 import { speak } from '../speech/tts';
 import { useRecognizer } from '../speech/useRecognizer';
@@ -8,7 +10,7 @@ import { appendLog } from '../game/log';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
 import type { Reply } from '../game/stall';
-import { GATHERS, ITEMS, useGame } from '../store/gameStore';
+import { GATHERS, ITEMS, SKILL_DEFS, useGame } from '../store/gameStore';
 
 /**
  * Giữ T ngoài hội thoại: một micro chung cho cả thế giới.
@@ -33,6 +35,15 @@ export function VoiceCommand() {
     if (alts.length === 0) {
       const reply: Reply = { zh: '你说什么？', vi: 'Máy không nghe được gì. Giữ T lâu hơn và nói to hơn.', mood: 'confused' };
       setMsg({ heard: '', reply, id: Date.now() });
+      return;
+    }
+    // Gọi tên kỹ năng đã học: 火球！
+    const sk = alts.map((a) => skillFromSpeech(a, SKILL_DEFS.filter((x) => g.skills.includes(x.id)))).find(Boolean);
+    if (sk) {
+      commands.push(`skill:${sk.id}`);
+      setMsg({ heard: alts[0], reply: { zh: `${sk.zh}！`, vi: `Dùng kỹ năng ${sk.zh} (${sk.vi})`, mood: 'happy' }, id: Date.now() });
+      appendLog({ time: new Date().toISOString(), scene: 'world:voice', source: 'voice', heard: alts[0], alternatives: alts,
+        pinyin: pinyinMarks(alts[0]), intent: `skill:${sk.id}`, understood: true, questId: null });
       return;
     }
     const where = g.askWhere(alts[0]);

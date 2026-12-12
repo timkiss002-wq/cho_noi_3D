@@ -55,9 +55,16 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Menu Esc: trang bị (bật/tắt), đồ nhiệm vụ, chiến lợi phẩm, chỉ số công/thủ
 - [ ] 商人 riêng (bán thuốc hồi máu) và giới hạn ô túi: để Phase 6
 
-## Phase 5–11 (chưa làm)
+## Phase 5: kỹ năng (xong bản đầu)
 
-- Phase 5: sách kỹ năng 火球, 治疗, 快跑, 保护, 冰冻, 雷电 (đọc đúng tên để học, phím 1–6)
+- [x] `src/data/skills.json`: 火球 (cầu lửa bay, ×2), 治疗 (hồi 35% máu), 快跑 (tốc độ ×1,6 trong 6 giây), 保护 (khiên giảm 50% sát thương 6 giây), 冰冻 (đóng băng quái trong 4,5 m, 3 giây), 雷电 (sét đánh quái gần nhất trong 8 m, ×2,6); hồi chiêu và thể lực
+- [x] Học ở 赵老师: 我要学火球 → trả xu → cô đọc mẫu → người chơi nói lại đúng tên thì mới học được
+- [x] Dùng bằng phím 1–6, bấm ô trên thanh kỹ năng, hoặc giữ T nói tên kỹ năng (火球！); khi dùng, tên kỹ năng hiện và được đọc to
+- [x] Hiệu ứng thật: cầu lửa có va chạm, quái đóng băng chuyển xanh và đứng yên, tia sét, khiên trong suốt, vòng hồi máu, vòng chạy nhanh
+- [ ] "Sách kỹ năng" rơi từ quái / tìm trong 藏书阁 (Phase 7)
+
+## Phase 6–11 (chưa làm)
+
 - Phase 6: NPC 村长, 商人, 铁匠, 药师, 老师, 猎人, 守卫 có lịch đi lại
 - Phase 7: 新手村, 发光森林, 森林深处 (thả 狼), 山谷, 天空之城, 竞技场, 藏书阁
 - Phase 8: nội dung HSK 3–6

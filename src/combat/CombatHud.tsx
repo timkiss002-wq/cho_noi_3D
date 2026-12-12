@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { clock, fighter } from './runtime';
+import { clock, commands, fighter, skillReady } from './runtime';
+import { SKILL_DEFS } from '../store/gameStore';
 import { STAMINA_MAX } from './combat';
 import { selectReveal, useGame } from '../store/gameStore';
 
@@ -7,6 +8,7 @@ import { selectReveal, useGame } from '../store/gameStore';
 export function CombatHud() {
   const [, tick] = useState(0);
   const reveal = useGame(selectReveal);
+  const learned = useGame((s) => s.skills);
   useEffect(() => {
     const id = window.setInterval(() => tick((n) => n + 1), 100);
     return () => window.clearInterval(id);
@@ -20,6 +22,22 @@ export function CombatHud() {
         <div className="bar st" title="Thể lực: đánh mạnh, né, đỡ"><i style={{ width: `${(fighter.stamina / STAMINA_MAX) * 100}%` }} /></div>
         {fighter.blocking && <div className="stance">🛡 挡</div>}
       </div>
+      {learned.length > 0 && (
+        <div className="skillbar">
+          {SKILL_DEFS.map((sk) => {
+            const has = learned.includes(sk.id);
+            const left = Math.max(0, (skillReady[sk.id] ?? 0) - clock.now);
+            return (
+              <button key={sk.id} className={`skill${has ? '' : ' locked'}${left > 0 ? ' cd' : ''}`} disabled={!has} onMouseDown={(e) => { e.stopPropagation(); commands.push(`skill:${sk.id}`); }} title={`${sk.vi}: ${sk.desc}`}>
+                <kbd>{sk.key}</kbd>
+                <span lang="zh-CN">{has ? sk.zh : '？'}</span>
+                {reveal && has && <small>{sk.pinyin}</small>}
+                {left > 0 && <i style={{ height: `${(left / sk.cooldown) * 100}%` }}><b>{Math.ceil(left)}</b></i>}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {hurt && <div className="hurt-flash" />}
       {fighter.dead && (
         <div className="dead-screen">

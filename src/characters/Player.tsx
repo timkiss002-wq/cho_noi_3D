@@ -94,8 +94,8 @@ export function Player() {
     const moving = len > 0.01;
     if (moving) { dx /= len; dz /= len; }
     const hungry = speedFactor(useGame.getState().hunger);
-    const slow = fighter.blocking ? 0.4 : fighter.swing ? 0.3 : 1;
-    const targetSpeed = moving ? (keys.run && hungry >= 1 && slow === 1 ? RUN : WALK) * hungry * slow : 0;
+    const slow = (fighter.blocking ? 0.4 : fighter.swing ? 0.3 : 1) * (clock.now < fighter.hasteUntil ? 1.6 : 1);
+    const targetSpeed = moving ? (keys.run && hungry >= 1 && slow >= 1 ? RUN : WALK) * hungry * slow : 0;
     player.speed += (targetSpeed - player.speed) * Math.min(1, dt * 10);
 
     const w = physics.world;

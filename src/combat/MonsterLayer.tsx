@@ -6,7 +6,7 @@ import { physics } from '../physics/current';
 import { groundHeight } from '../physics/world';
 import { player } from '../characters/playerState';
 import { NameTag, makeTextTexture } from '../components/TextSprite';
-import { clock, drops, floats, monsters } from './runtime';
+import { bolts, clock, drops, fighter, floats, monsters, projectiles } from './runtime';
 import type { Monster } from './ai';
 
 interface Look { body: string; belly: string; stripe?: string; ears: 'round' | 'long' | 'pointy'; len: number; tall: number; tail: number }
@@ -36,6 +36,7 @@ function Beast({ m }: { m: Monster }) {
   const walk = useRef(0);
   const red = useMemo(() => new Color('#ff2222'), []);
   const black = useMemo(() => new Color('#000000'), []);
+  const ice = useMemo(() => new Color('#2a7fb0'), []);
 
   useFrame((_, dt) => {
     const r = root.current;
@@ -64,8 +65,9 @@ function Beast({ m }: { m: Monster }) {
     }
     // Nháy đỏ khi trúng đòn
     const hit = clock.now - m.hitAt < 0.14;
-    mats.body.emissive.copy(hit ? red : black);
-    mats.belly.emissive.copy(hit ? red : black);
+    const frozen = clock.now < m.frozenUntil;
+    mats.body.emissive.copy(hit ? red : frozen ? ice : black);
+    mats.belly.emissive.copy(hit ? red : frozen ? ice : black);
     // Thanh máu
     const near = Math.hypot(m.x - player.pos.x, m.z - player.pos.z) < 9;
     if (hpGroup.current) hpGroup.current.visible = deadFor < 0 && (near || m.hp < m.def.hp);
@@ -229,9 +231,73 @@ function DropLayer() {
   );
 }
 
+/** Hiệu ứng kỹ năng: cầu lửa, tia sét, khiên, vòng hồi máu, vệt chạy nhanh. */
+function SkillFx() {
+  const balls = useRef<(Group | null)[]>([]);
+  const boltRefs = useRef<(Mesh | null)[]>([]);
+  const shield = useRef<Mesh>(null);
+  const heal = useRef<Mesh>(null);
+  const haste = useRef<Mesh>(null);
+  useFrame(() => {
+    for (let i = 0; i < 4; i++) {
+      const b = balls.current[i];
+      if (!b) continue;
+      const p = projectiles[i];
+      b.visible = !!p;
+      if (p) { b.position.set(p.x, p.y, p.z); b.rotation.y += 0.3; }
+    }
+    for (let i = 0; i < 2; i++) {
+      const b = boltRefs.current[i];
+      if (!b) continue;
+      const bo = bolts[bolts.length - 1 - i];
+      const age = bo ? clock.now - bo.born : 9;
+      b.visible = !!bo && age < 0.5;
+      if (bo) { b.position.set(bo.x, bo.y + 4, bo.z); b.scale.set(1 + Math.random() * 0.6, 1, 1 + Math.random() * 0.6); }
+    }
+    const pp = player.pos;
+    if (shield.current) { shield.current.visible = clock.now < fighter.shieldUntil; shield.current.position.set(pp.x, pp.y + 0.9, pp.z); }
+    if (heal.current) {
+      const age = clock.now - fighter.healAt;
+      heal.current.visible = age < 1;
+      heal.current.position.set(pp.x, pp.y + 0.1 + age * 1.6, pp.z);
+      heal.current.scale.setScalar(0.6 + age);
+    }
+    if (haste.current) { haste.current.visible = clock.now < fighter.hasteUntil; haste.current.position.set(pp.x, pp.y + 0.05, pp.z); haste.current.rotation.z += 0.2; }
+  });
+  return (
+    <>
+      {Array.from({ length: 4 }, (_, i) => (
+        <group key={i} ref={(el) => { balls.current[i] = el; }} visible={false}>
+          <mesh><icosahedronGeometry args={[0.28, 1]} /><meshStandardMaterial color="#ff7a1a" emissive="#ff5500" emissiveIntensity={3} toneMapped={false} /></mesh>
+          <pointLight color="#ff8a3d" intensity={4} distance={5} />
+        </group>
+      ))}
+      {Array.from({ length: 2 }, (_, i) => (
+        <mesh key={i} ref={(el) => { boltRefs.current[i] = el; }} visible={false}>
+          <cylinderGeometry args={[0.08, 0.2, 8, 5]} />
+          <meshBasicMaterial color="#d9ccff" toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh ref={shield} visible={false}>
+        <sphereGeometry args={[1.05, 20, 14]} />
+        <meshBasicMaterial color="#7fc8ff" transparent opacity={0.22} depthWrite={false} />
+      </mesh>
+      <mesh ref={heal} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.7, 0.05, 6, 24]} />
+        <meshBasicMaterial color="#7dff8a" toneMapped={false} />
+      </mesh>
+      <mesh ref={haste} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.55, 0.7, 6]} />
+        <meshBasicMaterial color="#ffe27a" transparent opacity={0.6} toneMapped={false} />
+      </mesh>
+    </>
+  );
+}
+
 export function MonsterLayer() {
   return (
     <>
+      <SkillFx />
       {monsters.map((m) => <Beast key={m.uid} m={m} />)}
       <FloatLayer />
       <DropLayer />

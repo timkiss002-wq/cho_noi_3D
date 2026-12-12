@@ -20,7 +20,19 @@ export const fighter = {
   dead: false,
   respawnAt: 0,
   hurtAt: -10,
+  hasteUntil: -1,
+  shieldUntil: -1,
+  healAt: -10,
 };
+
+/** Mốc hết hồi chiêu của từng kỹ năng (đồng hồ game) */
+export const skillReady: Record<string, number> = {};
+export interface Projectile { id: number; x: number; y: number; z: number; dx: number; dz: number; left: number; power: number }
+export const projectiles: Projectile[] = [];
+let pid = 0;
+export function addProjectile(p: Omit<Projectile, 'id'>) { projectiles.push({ ...p, id: ++pid }); }
+export interface Bolt { x: number; y: number; z: number; born: number }
+export const bolts: Bolt[] = [];
 
 export const clock = { now: 0 };
 
@@ -40,7 +52,7 @@ let did = 0;
 export function addDrop(d: Omit<Drop, 'id' | 'born'>) { drops.push({ ...d, id: ++did, born: clock.now }); }
 
 /** Hàng đợi lệnh từ bàn phím/chuột, xử lý trong vòng lặp khung hình. */
-export const commands: ('light' | 'heavy' | 'dodge')[] = [];
+export const commands: ('light' | 'heavy' | 'dodge' | `skill:${string}`)[] = [];
 
 export function resetFighter(maxHp: number) {
   fighter.maxHp = maxHp;

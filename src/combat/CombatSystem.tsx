@@ -8,11 +8,17 @@ import { groundHeight, pushOut } from '../physics/world';
 import { selectLevel, useGame } from '../store/gameStore';
 import { stepMonster, damageMonster } from './ai';
 import { ATTACKS, BLOCK_ARC, DODGE, STAMINA_REGEN, STAMINA_MAX, angleTo, calcDamage, inArc, playerStats, resolveHitOnPlayer, rollLoot } from './combat';
-import { addDrop, addFloat, clock, commands, drops, fighter, monsters, resetFighter } from './runtime';
+import { addDrop, addFloat, addProjectile, bolts, clock, commands, drops, fighter, monsters, projectiles, resetFighter, skillReady } from './runtime';
+import skillsJson from '../data/skills.json';
+import { canCast, type SkillDef } from './skills';
+import { speak } from '../speech/tts';
+import type { Monster } from './ai';
 import { GEAR, KEY_ITEMS } from '../store/gameStore';
 import { gearBonus } from '../economy/smith';
 
 const RESPAWN_DELAY = 4;
+export const SKILLS = skillsJson as SkillDef[];
+const PROJ_SPEED = 14;
 const PICK_R = 1.3;
 let blockKey = false;
 let blockMouse = false;
@@ -32,6 +38,10 @@ export function useCombatInput() {
       else if (e.code === 'KeyG') commands.push('heavy');
       else if (e.code === 'KeyQ') commands.push('dodge');
       else if (e.code === 'KeyV') blockKey = true;
+      else if (/^Digit[1-6]$/.test(e.code)) {
+        const sk = SKILLS.find((x) => x.key === Number(e.code.slice(5)));
+        if (sk) commands.push(`skill:${sk.id}`);
+      }
     };
     const up = (e: KeyboardEvent) => { if (e.code === 'KeyV') blockKey = false; };
     const mdown = (e: MouseEvent) => {
@@ -67,6 +77,89 @@ function monsterMove(x: number, z: number, nx: number, nz: number) {
   const y0 = groundHeight(x, z, w);
   if (y0 !== null && Math.abs(y - y0) > 0.4) return null;
   return pushOut(nx, nz, 0.5, y, w);
+}
+
+/** Gây sát thương lên quái, hiện số, rơi đồ khi chết. */
+function hitMonster(m: Monster, dmg: number, color: string, big: boolean) {
+  const g = useGame.getState();
+  const now = clock.now;
+  const died = damageMonster(m, dmg, now);
+  const y = (groundHeight(m.x, m.z, physics.world) ?? 0) + 1.2 * m.def.size + 0.6;
+  addFloat({ x: m.x, y, z: m.z, text: `${dmg}`, color, big });
+  if (died) {
+    const loot = rollLoot(m.def);
+    const label = [m.def.zh, ...Object.keys(loot.items).map((k) => KEY_ITEMS[k]?.hanzi ?? k)].join(' · ');
+    addDrop({ x: m.x, y: y - 1.1 * m.def.size - 0.4, z: m.z, loot, label: `${m.def.zh}|${label}` });
+    addFloat({ x: m.x, y: y + 0.4, z: m.z, text: `打败了${m.def.zh}！`, color: '#ffe066', big: true });
+    g.recordKill(m.def.id);
+  }
+  return died;
+}
+
+/** Dùng kỹ năng; trả false nếu chưa dùng được. */
+function castSkill(id: string, stats: { attack: number; maxHp: number }) {
+  const s = SKILLS.find((x) => x.id === id);
+  const g = useGame.getState();
+  if (!s) return false;
+  const now = clock.now;
+  const py = player.pos.y + 2.2;
+  const why = canCast(s, g.skills, skillReady, now, fighter.stamina);
+  if (why !== 'ok') {
+    const msg = why === 'unlearned' ? `Chưa học ${s.zh}` : why === 'cooldown' ? `${s.zh} ${Math.ceil(skillReady[s.id] - now)}s` : 'Hết sức!';
+    addFloat({ x: player.pos.x, y: py, z: player.pos.z, text: msg, color: '#9fd3ff' });
+    return false;
+  }
+  skillReady[s.id] = now + s.cooldown;
+  fighter.stamina -= s.stamina;
+  addFloat({ x: player.pos.x, y: py + 0.3, z: player.pos.z, text: s.zh, color: '#ffd9a0', big: true });
+  void speak(s.zh, 1);
+  const hx = Math.sin(player.heading); const hz = Math.cos(player.heading);
+  switch (s.effect) {
+    case 'projectile': {
+      // Ngắm con quái gần nhất trước mặt nếu có
+      let tx = hx; let tz = hz;
+      let best = s.range;
+      for (const m of monsters) {
+        if (m.state === 'dead') continue;
+        const d = Math.hypot(m.x - player.pos.x, m.z - player.pos.z);
+        if (d < best && angleTo(player.pos.x, player.pos.z, player.heading, m.x, m.z) < 45) { best = d; tx = (m.x - player.pos.x) / d; tz = (m.z - player.pos.z) / d; }
+      }
+      player.heading = Math.atan2(tx, tz);
+      addProjectile({ x: player.pos.x + tx * 0.6, y: player.pos.y + 1.1, z: player.pos.z + tz * 0.6, dx: tx, dz: tz, left: s.range, power: s.power });
+      break;
+    }
+    case 'heal': {
+      const n = Math.round(stats.maxHp * s.power);
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + n);
+      fighter.healAt = now;
+      addFloat({ x: player.pos.x, y: py, z: player.pos.z, text: `+${n}`, color: '#7dff8a' });
+      break;
+    }
+    case 'haste': fighter.hasteUntil = now + s.range; break;
+    case 'shield': fighter.shieldUntil = now + s.range; break;
+    case 'freeze':
+      for (const m of monsters) {
+        if (m.state === 'dead' || Math.hypot(m.x - player.pos.x, m.z - player.pos.z) > s.range) continue;
+        m.frozenUntil = now + s.power;
+        m.provoked = now;
+        addFloat({ x: m.x, y: py, z: m.z, text: '冻', color: '#9fe8ff' });
+      }
+      break;
+    case 'lightning': {
+      let target: Monster | null = null;
+      let best = s.range;
+      for (const m of monsters) {
+        if (m.state === 'dead') continue;
+        const d = Math.hypot(m.x - player.pos.x, m.z - player.pos.z);
+        if (d < best) { best = d; target = m; }
+      }
+      if (!target) { addFloat({ x: player.pos.x, y: py, z: player.pos.z, text: 'Không có mục tiêu', color: '#9fd3ff' }); break; }
+      bolts.push({ x: target.x, y: groundHeight(target.x, target.z, physics.world) ?? 0, z: target.z, born: now });
+      hitMonster(target, calcDamage(stats.attack, target.def.defense, s.power, Math.random()), '#c9b8ff', true);
+      break;
+    }
+  }
+  return true;
 }
 
 /** Vòng lặp chiến đấu: lệnh người chơi, AI quái, sát thương, chết/hồi sinh, nhặt đồ. */
@@ -107,6 +200,7 @@ export function CombatSystem() {
     // Lệnh người chơi
     while (commands.length && !fighter.dead) {
       const c = commands.shift()!;
+      if (c.startsWith('skill:')) { castSkill(c.slice(6), stats); continue; }
       if (c === 'dodge') {
         if (fighter.dodgeCd > 0 || fighter.stamina < DODGE.stamina || dodging) continue;
         let ix = 0; let iz = 0;
@@ -125,12 +219,12 @@ export function CombatSystem() {
         fighter.swing = null;
         continue;
       }
-      const a = ATTACKS[c];
+      const a = ATTACKS[c as 'light' | 'heavy'];
       if (fighter.attackCd > 0 || fighter.swing || dodging) continue;
       if (fighter.stamina < a.stamina) { addFloat({ x: player.pos.x, y: player.pos.y + 2.1, z: player.pos.z, text: 'Hết sức!', color: '#9fd3ff' }); continue; }
       fighter.stamina -= a.stamina;
       fighter.attackCd = a.cooldown;
-      fighter.swing = { kind: c, at: now + a.windup, started: now };
+      fighter.swing = { kind: c as 'light' | 'heavy', at: now + a.windup, started: now };
       // Tự quay về con quái gần nhất trước mặt
       let best: (typeof monsters)[number] | null = null;
       let bestD = 3.8;
@@ -151,23 +245,30 @@ export function CombatSystem() {
         if (m.state === 'dead') continue;
         if (!inArc(player.pos.x, player.pos.z, player.heading, m.x, m.z, a.range, a.arc, m.def.size * 0.6)) continue;
         const dmg = calcDamage(stats.attack, m.def.defense, a.mult, Math.random());
-        const died = damageMonster(m, dmg, now);
-        const y = (groundHeight(m.x, m.z, physics.world) ?? 0) + 1.2 * m.def.size + 0.6;
-        addFloat({ x: m.x, y, z: m.z, text: `${dmg}`, color: heavy ? '#ffb02e' : '#ffffff', big: heavy });
+        const died = hitMonster(m, dmg, heavy ? '#ffb02e' : '#ffffff', heavy);
         // Đẩy lùi nhẹ
         const kb = heavy ? 0.6 : 0.25;
         const dx = m.x - player.pos.x; const dz = m.z - player.pos.z; const l = Math.hypot(dx, dz) || 1;
-        const p = monsterMove(m.x, m.z, m.x + dx / l * kb, m.z + dz / l * kb);
+        const p = died ? null : monsterMove(m.x, m.z, m.x + dx / l * kb, m.z + dz / l * kb);
         if (p) { m.x = p.x; m.z = p.z; }
-        if (died) {
-          const loot = rollLoot(m.def);
-          const label = [m.def.zh, ...Object.keys(loot.items).map((k) => KEY_ITEMS[k]?.hanzi ?? k)].join(' · ');
-          addDrop({ x: m.x, y: y - 1.1 * m.def.size - 0.4, z: m.z, loot, label: `${m.def.zh}|${label}` });
-          addFloat({ x: m.x, y: y + 0.4, z: m.z, text: `打败了${m.def.zh}！`, color: '#ffe066', big: true });
-          g.recordKill(m.def.id);
-        }
       }
     }
+
+    // Cầu lửa bay
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      const step = PROJ_SPEED * dt;
+      pr.x += pr.dx * step; pr.z += pr.dz * step; pr.left -= step;
+      let hit = false;
+      for (const m of monsters) {
+        if (m.state === 'dead' || Math.hypot(m.x - pr.x, m.z - pr.z) > 0.5 + m.def.size * 0.6) continue;
+        hitMonster(m, calcDamage(stats.attack, m.def.defense, pr.power, Math.random()), '#ff8a3d', true);
+        hit = true;
+        break;
+      }
+      if (hit || pr.left <= 0) projectiles.splice(i, 1);
+    }
+    while (bolts.length && now - bolts[0].born > 0.5) bolts.shift();
 
     // AI quái
     for (const m of monsters) {
@@ -176,7 +277,8 @@ export function CombatSystem() {
         if (e.kind !== 'attack' || fighter.dead) continue;
         const reach = Math.hypot(m.x - player.pos.x, m.z - player.pos.z);
         if (reach > m.def.attackRange + 0.6) continue; // người chơi đã tránh ra
-        const raw = calcDamage(m.def.attack * (m.phase === 2 ? 1.3 : 1), stats.defense, 1, Math.random());
+        const shielded = now < fighter.shieldUntil;
+        const raw = Math.max(1, Math.round(calcDamage(m.def.attack * (m.phase === 2 ? 1.3 : 1), stats.defense, 1, Math.random()) * (shielded ? 0.5 : 1)));
         const facingHit = angleTo(player.pos.x, player.pos.z, player.heading, m.x, m.z) <= BLOCK_ARC / 2;
         const r = resolveHitOnPlayer(raw, { dodging: now < fighter.dodgeUntil, blocking: fighter.blocking, facingHit, stamina: fighter.stamina });
         fighter.stamina = r.stamina;

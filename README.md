@@ -29,6 +29,7 @@ npm run preview    # chạy thử bản build
 | G | Đánh mạnh (tốn thể lực, chậm hơn, sát thương ×2.2) |
 | Q | Lướt né (không mất máu trong 0,35 giây) |
 | Giữ V / chuột phải | Đỡ đòn (quay mặt về phía quái: chỉ chịu 25% sát thương, tốn thể lực) |
+| 1–6 | Kỹ năng đã học (火球, 治疗, 快跑, 保护, 冰冻, 雷电) |
 | Esc | Menu (tiếp tục, túi đồ, đồ họa cao/thấp, độ nhạy chuột, thử giọng, tải nhật ký CSV, chơi lại) |
 
 ## Kiểm thử thủ công (5 phút)
@@ -119,6 +120,11 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 - 铁匠 đứng cạnh 客栈, bên đe và lò đỏ. Nói 我要买一把木剑, 铁剑多少钱, 我要一件衣服, 我要卖老虎的牙齿.
 - Mỗi món có lượng từ riêng (把, 顶, 件, 双). Nói sai, thợ rèn sửa lại rồi vẫn bán.
 - Trang bị cộng công/thủ; xem và đổi trong menu Esc.
+
+## Kỹ năng (Phase 5)
+
+- Gặp 赵老师, nói 我要学火球 (hoặc 治疗, 快跑, 保护, 冰冻, 雷电). Trả xu, cô đọc mẫu, bạn nói lại đúng tên là học được.
+- Dùng: phím 1–6, bấm ô trên thanh kỹ năng, hoặc giữ T nói tên kỹ năng.
 
 ## Chuẩn từ vựng
 

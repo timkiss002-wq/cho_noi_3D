@@ -11,7 +11,7 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { GATHERS, GEAR, ITEMS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
+import { GATHERS, GEAR, ITEMS, SKILL_DEFS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
 import { missionFor, missionHsk, progressOf as missionProgress } from '../quest/missions';
 import { unintroduced, wordOf, levelLabel } from '../language/vocab';
 import { saysAny } from '../nlu/phrase';
@@ -36,7 +36,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const myStep = step && step.npc === npc.id ? step : null;
   const parrot = npc.role === 'parrot';
   // Ôn tập: dân làng (60%) hoặc vẹt hỏi lại một từ đã gặp đến hạn ôn.
-  const [quiz, setQuiz] = useState<VocabEntry | null>(() => {
+  const [quizNow, setQuiz] = useState<VocabEntry | null>(() => {
     if (myStep || !(parrot || npc.role === 'villager')) return null;
     if (missionFor(MISSIONS, useGame.getState().missions, npc.id)) return null;
     if (!parrot && Math.random() > 0.6) return null;
@@ -57,7 +57,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     : mission ? (mission.active ? (missionProgress(mission.def, missionsSt[mission.def.id], kills, { ...useGame.getState().bag, ...useGame.getState().keyItems }, thingName).every((p) => p.ok)
       ? { zh: '你回来了！完成了吗？', vi: 'Cháu về rồi! Xong việc chưa?', mood: 'asking', tip: mission.def.turnInHint }
       : { ...mission.def.remind, mood: 'asking' }) : { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint })
-    : quiz ? reviewQuestion(quiz, parrot ? 'parrot' : 'npc')
+    : quizNow ? reviewQuestion(quizNow, parrot ? 'parrot' : 'npc')
     : { ...npc.greeting, mood: 'happy' };
   const [bubble, setBubble] = useState<Reply>(opening);
   const [last, setLast] = useState<MatchResult | null>(null);
@@ -68,6 +68,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const jobs = useGame((s) => s.jobs);
   const bag = useGame((s) => s.bag);
   const gearOwned = useGame((s) => s.gear.owned);
+  const learned = useGame((s) => s.skills);
+  const [skillPending, setSkillPending] = useState<string | null>(null);
   const herb = npc.role === 'herbalist';
   const job = herb ? JOBS.find((j) => j.id === (jobs.active ?? jobs.offer)) ?? null : null;
   const jobG = job ? GATHERS.find((g) => g.id === job.item)! : null;
@@ -111,9 +113,14 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       }
       return;
     }
+    // Xin học kỹ năng thì bỏ câu đố ôn tập đang chờ
+    let quiz = quizNow;
+    if (quiz && npc.id === 'zhaolaoshi' && (skillPending || alternatives.some((a) => /学|教|技能/.test(a)))) { quiz = null; setQuiz(null); }
     const where = quiz || parrot ? null : g.askWhere(r.heard);
     const mis = where || quiz || parrot ? null : g.missionTalk(npc.id, r.heard, intent);
-    const story = where || mis || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
+    const teach = where || mis || quiz || parrot || npc.id !== 'zhaolaoshi' ? null : g.teachSkill(r.heard || alternatives[0] || '', skillPending);
+    if (teach) setSkillPending(teach.pending);
+    const story = where || mis || teach || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
     if (quiz) {
       const ok = g.reviewAnswer(quiz, alternatives.find((a) => answers(a, quiz)) ?? alternatives[0] ?? '');
       reply = ok
@@ -129,6 +136,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = where;
     } else if (mis) {
       reply = mis;
+    } else if (teach) {
+      reply = teach.reply;
     } else if (story) {
       reply = story;
     } else if (intent.type === 'ask_meaning') {
@@ -273,6 +282,17 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
                 <span className="mz" lang="zh-CN">{it.hanzi}</span>
                 <span className="mp">{it.pinyin}</span>
                 <span className="mv">{it.vi} · {it.price} xu/{it.measure} · trong giỏ: {bag[it.id] ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {npc.id === 'zhaolaoshi' && (
+          <div className="menu">
+            {SKILL_DEFS.map((it) => (
+              <button key={it.id} className="menu-item" onClick={() => speak(it.zh)} title="Nghe mẫu">
+                <span className="mz" lang="zh-CN">{it.zh}</span>
+                <span className="mp">{it.pinyin} · phím {it.key}</span>
+                <span className="mv">{it.desc} · {learned.includes(it.id) ? 'đã học' : `${it.price} xu · nói 我要学${it.zh}`}</span>
               </button>
             ))}
           </div>

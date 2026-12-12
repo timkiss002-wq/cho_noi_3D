@@ -250,3 +250,10 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .dl-quest .q-prog li.done { color: #9be38f; text-decoration: line-through; }
 .hsk-tag { margin-left: 6px; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #2f6f9f; color: #fff; vertical-align: middle; }
 .hud-stats .level.lang { min-width: 120px; }
+.skillbar { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 5; }
+.skillbar .skill { position: relative; width: 52px; height: 52px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: rgba(20,14,34,.75); color: #ffe9a8; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; padding: 0; overflow: hidden; cursor: pointer; }
+.skillbar .skill.locked { opacity: .35; cursor: default; }
+.skillbar .skill kbd { position: absolute; top: 2px; left: 4px; font-size: 9px; padding: 0 3px; }
+.skillbar .skill small { font-size: 9px; color: #bfe8ff; font-weight: 600; }
+.skillbar .skill i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.42); display: flex; align-items: center; justify-content: center; }
+.skillbar .skill i b { color: #fff; font-size: 14px; }

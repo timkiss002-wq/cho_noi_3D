@@ -22,3 +22,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-12 | Master prompt Phase 2 | Hệ nhiệm vụ dữ liệu hóa (`missions.json`, `src/quest/`): dạy từ trước khi giao việc, nhiệm vụ săn 消灭老虎 và thu thập 找三朵蓝色的花 của NPC mới 村长; tiến độ trên HUD, dấu vàng |
 | 2026-12-12 | Master prompt Phase 3 | Cấp tiếng Trung (HSK) tách khỏi cấp nhân vật; bảng tin hằng ngày thêm việc nói cụm số lượng đúng lượng từ và săn 兔子, ưu tiên từ HSK 1–2 |
 | 2026-12-12 | Master prompt Phase 4 | Lò rèn 铁匠: mua trang bị bằng câu nói có lượng từ (一把木剑, 一件衣服), sửa lượng từ sai, bán 老虎的牙齿; 4 ô trang bị cộng công/thủ; menu trang bị |
+| 2026-12-12 | Master prompt Phase 5 | 6 kỹ năng có hiệu ứng thật, học ở 赵老师 bằng cách nói lại tên; dùng bằng phím 1–6 hoặc giọng nói (giữ T) |

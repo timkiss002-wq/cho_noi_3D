@@ -8,6 +8,8 @@ import vocabJson from '../data/vocab.json';
 import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import gearJson from '../data/gear.json';
+import skillsJson from '../data/skills.json';
+import { teachTalk as teachStep, type SkillDef } from '../combat/skills';
 import { emptyGear, smithTalk as smithStep, BUYBACK, type GearDef, type GearState } from '../economy/smith';
 import { missionTalk as missionStep, type MissionDef, type Missions } from '../quest/missions';
 import { addToInventory, type Inventory } from '../inventory/inventory';
@@ -53,6 +55,7 @@ export const VOCAB: VocabEntry[] = (() => {
 export const RESPAWN_MS = 45_000;
 export const MISSIONS = missionsJson as MissionDef[];
 export const GEAR = gearJson as GearDef[];
+export const SKILL_DEFS = skillsJson as SkillDef[];
 /** Mọi từ người chơi có thể gặp trong game (để tính cấp HSK của người chơi) */
 export const CURRICULUM: string[] = [...new Set([...VOCAB.map((v) => v.zh), ...(vocabJson as { zh: string }[]).map((w) => w.zh), ...COUNT_NOUNS.map(([n]) => n)])];
 /** Tên hiển thị của quái / đồ theo id (cho nhiệm vụ) */
@@ -100,9 +103,9 @@ function saveJson(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
 }
 
-interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState }
-const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear };
-const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear });
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[] }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [] };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills });
 
 export interface GameState extends Progress {
   settings: Settings;
@@ -165,6 +168,8 @@ export interface GameState extends Progress {
   /** Số quái đã hạ theo id (cho nhiệm vụ săn) */
   kills: Record<string, number>;
   recordKill(monsterId: string): void;
+  /** 赵老师 dạy kỹ năng; trả câu đáp và kỹ năng đang chờ nói lại (null = câu không liên quan) */
+  teachSkill(text: string, pending: string | null): { reply: Reply; pending: string | null } | null;
   /** Mua bán ở lò rèn 铁匠 */
   smithTalk(text: string): Reply;
   /** Mặc / cầm một món đã có */
@@ -335,6 +340,18 @@ export const useGame = create<GameState>((set, get) => ({
     set(progress);
     get().boardEvent({ kind: 'kill', monster: monsterId });
   },
+  teachSkill(text, pending) {
+    const s = get();
+    const out = teachStep(text, s.stall.coins, s.skills, pending, SKILL_DEFS);
+    if (!out) return null;
+    const progress = { ...progressOf(s), stall: { ...s.stall, coins: s.stall.coins + out.coins }, skills: out.learned };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    const newly = out.learned.find((id) => !s.skills.includes(id));
+    if (newly) { const d = SKILL_DEFS.find((x) => x.id === newly)!; get().meetWord(d.zh); s.showToast(`Học được kỹ năng ${d.zh} (${d.vi}) · phím ${d.key} hoặc giữ T nói ${d.zh}`); }
+    return { reply: out.reply, pending: out.pending };
+  },
+
   smithTalk(text) {
     const s = get();
     const out = smithStep(text, s.stall.coins, s.gear, GEAR, { ...s.bag, ...s.keyItems });

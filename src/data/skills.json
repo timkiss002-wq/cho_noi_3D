@@ -1,0 +1,8 @@
+[
+  { "id": "huoqiu", "zh": "火球", "pinyin": "huǒqiú", "vi": "quả cầu lửa", "key": 1, "cooldown": 4, "stamina": 15, "price": 20, "effect": "projectile", "power": 2.0, "range": 11, "desc": "Bắn cầu lửa thẳng phía trước, sát thương ×2" },
+  { "id": "zhiliao", "zh": "治疗", "pinyin": "zhìliáo", "vi": "chữa trị", "key": 2, "cooldown": 12, "stamina": 10, "price": 20, "effect": "heal", "power": 0.35, "range": 0, "desc": "Hồi 35% máu" },
+  { "id": "kuaipao", "zh": "快跑", "pinyin": "kuàipǎo", "vi": "chạy nhanh", "key": 3, "cooldown": 15, "stamina": 0, "price": 15, "effect": "haste", "power": 1.6, "range": 6, "desc": "Tốc độ ×1,6 trong 6 giây" },
+  { "id": "baohu", "zh": "保护", "pinyin": "bǎohù", "vi": "bảo vệ", "key": 4, "cooldown": 18, "stamina": 10, "price": 25, "effect": "shield", "power": 0.5, "range": 6, "desc": "Khiên giảm 50% sát thương trong 6 giây" },
+  { "id": "bingdong", "zh": "冰冻", "pinyin": "bīngdòng", "vi": "đóng băng", "key": 5, "cooldown": 14, "stamina": 20, "price": 30, "effect": "freeze", "power": 3, "range": 4.5, "desc": "Đóng băng quái trong bán kính 4,5 m, 3 giây" },
+  { "id": "leidian", "zh": "雷电", "pinyin": "léidiàn", "vi": "sấm sét", "key": 6, "cooldown": 10, "stamina": 25, "price": 40, "effect": "lightning", "power": 2.6, "range": 8, "desc": "Sét đánh con quái gần nhất trong 8 m, sát thương ×2,6" }
+]
