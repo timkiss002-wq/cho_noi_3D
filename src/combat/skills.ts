@@ -1,3 +1,4 @@
+import { wantsLesson } from '../language/lesson';
 import type { Reply } from '../game/stall';
 import { numZh } from '../game/stall';
 import { saysAny } from '../nlu/phrase';
@@ -44,7 +45,8 @@ export function teachTalk(text: string, coins: number, learned: string[], pendin
   const wantsLearn = /学|教|书|技能/.test(text) || saysAny(text, ['学', '技能']);
   const s = skillFromSpeech(text, skills);
   if (!s) {
-    if (!wantsLearn) return null;
+    // Xin học từ mới (新词, 读书, 学习) là bài đọc HSK, không phải kỹ năng
+    if (!wantsLearn || wantsLesson(text)) return null;
     return keep({ zh: '你想学什么？火球、治疗、快跑、保护、冰冻、雷电。', vi: 'Em muốn học gì? Ví dụ: 我要学火球.', mood: 'asking' });
   }
   if (!wantsLearn && !/要|买/.test(text)) return null;

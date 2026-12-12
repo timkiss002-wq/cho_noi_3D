@@ -620,5 +620,554 @@
    "zh": "山谷里有一只狼王。",
    "vi": "Trong thung lũng có một con sói chúa."
   }
+ },
+ {
+  "zh": "武器",
+  "pinyin": "wǔqì",
+  "vi": "vũ khí",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "measure": "把",
+  "example": {
+   "zh": "铁匠卖很多武器。",
+   "vi": "Thợ rèn bán nhiều vũ khí."
+  }
+ },
+ {
+  "zh": "力量",
+  "pinyin": "lìliàng",
+  "vi": "sức mạnh",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "example": {
+   "zh": "老虎的力量很大。",
+   "vi": "Sức mạnh của con hổ rất lớn."
+  }
+ },
+ {
+  "zh": "速度",
+  "pinyin": "sùdù",
+  "vi": "tốc độ",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 4,
+  "example": {
+   "zh": "快跑可以提高速度。",
+   "vi": "Chạy nhanh có thể tăng tốc độ."
+  }
+ },
+ {
+  "zh": "比赛",
+  "pinyin": "bǐsài",
+  "vi": "cuộc thi đấu",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 3,
+  "measure": "场",
+  "example": {
+   "zh": "明天有一场比赛。",
+   "vi": "Ngày mai có một trận thi đấu."
+  }
+ },
+ {
+  "zh": "胜利",
+  "pinyin": "shènglì",
+  "vi": "chiến thắng",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "example": {
+   "zh": "我们一定会胜利！",
+   "vi": "Chúng ta nhất định sẽ chiến thắng!"
+  }
+ },
+ {
+  "zh": "天空",
+  "pinyin": "tiānkōng",
+  "vi": "bầu trời",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "example": {
+   "zh": "天空中有一座城。",
+   "vi": "Trên bầu trời có một tòa thành."
+  }
+ },
+ {
+  "zh": "城市",
+  "pinyin": "chéngshì",
+  "vi": "thành phố",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 3,
+  "measure": "座",
+  "example": {
+   "zh": "这座城市很漂亮。",
+   "vi": "Thành phố này rất đẹp."
+  }
+ },
+ {
+  "zh": "传说",
+  "pinyin": "chuánshuō",
+  "vi": "truyền thuyết",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "这是一个古老的传说。",
+   "vi": "Đây là một truyền thuyết cổ."
+  }
+ },
+ {
+  "zh": "桥",
+  "pinyin": "qiáo",
+  "vi": "cây cầu",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 4,
+  "measure": "座",
+  "example": {
+   "zh": "过了这座桥就是森林。",
+   "vi": "Qua cây cầu này là tới rừng."
+  }
+ },
+ {
+  "zh": "害怕",
+  "pinyin": "hàipà",
+  "vi": "sợ",
+  "pos": "v",
+  "hsk": 3,
+  "hsk2": 3,
+  "example": {
+   "zh": "别害怕，我来帮你。",
+   "vi": "Đừng sợ, tôi tới giúp bạn."
+  }
+ },
+ {
+  "zh": "注意",
+  "pinyin": "zhùyì",
+  "vi": "chú ý",
+  "pos": "v",
+  "hsk": 3,
+  "hsk2": 3,
+  "example": {
+   "zh": "晚上要注意安全。",
+   "vi": "Buổi tối phải chú ý an toàn."
+  }
+ },
+ {
+  "zh": "对手",
+  "pinyin": "duìshǒu",
+  "vi": "đối thủ",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "他是一个很强的对手。",
+   "vi": "Anh ấy là một đối thủ rất mạnh."
+  }
+ },
+ {
+  "zh": "勇敢",
+  "pinyin": "yǒnggǎn",
+  "vi": "dũng cảm",
+  "pos": "adj",
+  "hsk": 4,
+  "hsk2": 4,
+  "example": {
+   "zh": "你真勇敢！",
+   "vi": "Bạn thật dũng cảm!"
+  }
+ },
+ {
+  "zh": "历史",
+  "pinyin": "lìshǐ",
+  "vi": "lịch sử",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 3,
+  "example": {
+   "zh": "书生很喜欢历史。",
+   "vi": "Thư sinh rất thích lịch sử."
+  }
+ },
+ {
+  "zh": "战斗",
+  "pinyin": "zhàndòu",
+  "vi": "chiến đấu",
+  "pos": "v",
+  "hsk": 4,
+  "hsk2": 6,
+  "example": {
+   "zh": "准备战斗！",
+   "vi": "Chuẩn bị chiến đấu!"
+  }
+ },
+ {
+  "zh": "敌人",
+  "pinyin": "dírén",
+  "vi": "kẻ thù",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "前面有三个敌人。",
+   "vi": "Phía trước có ba kẻ thù."
+  }
+ },
+ {
+  "zh": "挑战",
+  "pinyin": "tiǎozhàn",
+  "vi": "thách đấu",
+  "pos": "v",
+  "hsk": 4,
+  "hsk2": 5,
+  "example": {
+   "zh": "我想挑战你。",
+   "vi": "Tôi muốn thách đấu bạn."
+  }
+ },
+ {
+  "zh": "秘密",
+  "pinyin": "mìmì",
+  "vi": "bí mật",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "这本书里有一个秘密。",
+   "vi": "Trong cuốn sách này có một bí mật."
+  }
+ },
+ {
+  "zh": "宝石",
+  "pinyin": "bǎoshí",
+  "vi": "đá quý",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": null,
+  "measure": "颗",
+  "example": {
+   "zh": "山谷里有一颗宝石。",
+   "vi": "Trong thung lũng có một viên đá quý."
+  }
+ },
+ {
+  "zh": "闪电",
+  "pinyin": "shǎndiàn",
+  "vi": "tia chớp",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 5,
+  "measure": "道",
+  "example": {
+   "zh": "天上有一道闪电。",
+   "vi": "Trên trời có một tia chớp."
+  }
+ },
+ {
+  "zh": "巨大",
+  "pinyin": "jùdà",
+  "vi": "khổng lồ",
+  "pos": "adj",
+  "hsk": 4,
+  "hsk2": 5,
+  "example": {
+   "zh": "那棵树非常巨大。",
+   "vi": "Cái cây đó cực kỳ to lớn."
+  }
+ },
+ {
+  "zh": "黑暗",
+  "pinyin": "hēiàn",
+  "vi": "tối tăm",
+  "pos": "adj",
+  "hsk": 4,
+  "hsk2": null,
+  "example": {
+   "zh": "森林深处很黑暗。",
+   "vi": "Sâu trong rừng rất tối."
+  }
+ },
+ {
+  "zh": "寻找",
+  "pinyin": "xúnzhǎo",
+  "vi": "tìm kiếm",
+  "pos": "v",
+  "hsk": 4,
+  "hsk2": 5,
+  "example": {
+   "zh": "我在寻找狼王。",
+   "vi": "Tôi đang tìm sói chúa."
+  }
+ },
+ {
+  "zh": "士兵",
+  "pinyin": "shìbīng",
+  "vi": "người lính",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "守卫以前是一个士兵。",
+   "vi": "Người gác trước đây là một người lính."
+  }
+ },
+ {
+  "zh": "冠军",
+  "pinyin": "guànjūn",
+  "vi": "nhà vô địch",
+  "pos": "n",
+  "hsk": 5,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "谁是今天的冠军？",
+   "vi": "Ai là nhà vô địch hôm nay?"
+  }
+ },
+ {
+  "zh": "建筑",
+  "pinyin": "jiànzhù",
+  "vi": "công trình kiến trúc",
+  "pos": "n",
+  "hsk": 5,
+  "hsk2": 5,
+  "measure": "座",
+  "example": {
+   "zh": "藏书阁是一座古老的建筑。",
+   "vi": "Tàng Thư Các là một công trình cổ."
+  }
+ },
+ {
+  "zh": "恢复",
+  "pinyin": "huīfù",
+  "vi": "hồi phục",
+  "pos": "v",
+  "hsk": 5,
+  "hsk2": 5,
+  "example": {
+   "zh": "喝药水可以恢复力量。",
+   "vi": "Uống thuốc có thể hồi phục sức lực."
+  }
+ },
+ {
+  "zh": "熊",
+  "pinyin": "xióng",
+  "vi": "con gấu",
+  "pos": "n",
+  "hsk": 5,
+  "hsk2": null,
+  "measure": "只",
+  "example": {
+   "zh": "山上有一只熊。",
+   "vi": "Trên núi có một con gấu."
+  }
+ },
+ {
+  "zh": "古老",
+  "pinyin": "gǔlǎo",
+  "vi": "cổ xưa",
+  "pos": "adj",
+  "hsk": 5,
+  "hsk2": 5,
+  "example": {
+   "zh": "这是一本古老的书。",
+   "vi": "Đây là một cuốn sách cổ."
+  }
+ },
+ {
+  "zh": "逃跑",
+  "pinyin": "táopǎo",
+  "vi": "bỏ chạy",
+  "pos": "v",
+  "hsk": 5,
+  "hsk2": null,
+  "example": {
+   "zh": "兔子看见你就逃跑了。",
+   "vi": "Con thỏ thấy bạn là bỏ chạy."
+  }
+ },
+ {
+  "zh": "收集",
+  "pinyin": "shōují",
+  "vi": "thu thập",
+  "pos": "v",
+  "hsk": 5,
+  "hsk2": null,
+  "example": {
+   "zh": "请帮我收集草药。",
+   "vi": "Hãy giúp tôi thu thập thảo dược."
+  }
+ },
+ {
+  "zh": "奖励",
+  "pinyin": "jiǎnglì",
+  "vi": "phần thưởng",
+  "pos": "n",
+  "hsk": 5,
+  "hsk2": 6,
+  "measure": "个",
+  "example": {
+   "zh": "完成任务有奖励。",
+   "vi": "Hoàn thành nhiệm vụ có phần thưởng."
+  }
+ },
+ {
+  "zh": "警告",
+  "pinyin": "jǐnggào",
+  "vi": "cảnh báo",
+  "pos": "v",
+  "hsk": 5,
+  "hsk2": 6,
+  "example": {
+   "zh": "守卫警告我们：小心狼！",
+   "vi": "Người gác cảnh báo: coi chừng sói!"
+  }
+ },
+ {
+  "zh": "尊重",
+  "pinyin": "zūnzhòng",
+  "vi": "tôn trọng",
+  "pos": "v",
+  "hsk": 5,
+  "hsk2": 4,
+  "example": {
+   "zh": "我们要尊重对手。",
+   "vi": "Chúng ta phải tôn trọng đối thủ."
+  }
+ },
+ {
+  "zh": "山谷",
+  "pinyin": "shāngǔ",
+  "vi": "thung lũng",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "狼王住在山谷里。",
+   "vi": "Sói chúa sống trong thung lũng."
+  }
+ },
+ {
+  "zh": "英雄",
+  "pinyin": "yīngxióng",
+  "vi": "anh hùng",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "你是我们村的英雄！",
+   "vi": "Bạn là anh hùng của làng ta!"
+  }
+ },
+ {
+  "zh": "智慧",
+  "pinyin": "zhìhuì",
+  "vi": "trí tuệ",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": 5,
+  "example": {
+   "zh": "书里有很多智慧。",
+   "vi": "Trong sách có nhiều trí tuệ."
+  }
+ },
+ {
+  "zh": "攻击",
+  "pinyin": "gōngjī",
+  "vi": "tấn công",
+  "pos": "v",
+  "hsk": 6,
+  "hsk2": 6,
+  "example": {
+   "zh": "狼开始攻击了！",
+   "vi": "Sói bắt đầu tấn công rồi!"
+  }
+ },
+ {
+  "zh": "防守",
+  "pinyin": "fángshǒu",
+  "vi": "phòng thủ",
+  "pos": "v",
+  "hsk": 6,
+  "hsk2": 6,
+  "example": {
+   "zh": "用保护来防守。",
+   "vi": "Dùng khiên bảo vệ để phòng thủ."
+  }
+ },
+ {
+  "zh": "探索",
+  "pinyin": "tànsuǒ",
+  "vi": "khám phá",
+  "pos": "v",
+  "hsk": 6,
+  "hsk2": 6,
+  "example": {
+   "zh": "我们一起去探索森林吧。",
+   "vi": "Chúng ta cùng đi khám phá khu rừng nhé."
+  }
+ },
+ {
+  "zh": "岛",
+  "pinyin": "dǎo",
+  "vi": "hòn đảo",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": 5,
+  "measure": "座",
+  "example": {
+   "zh": "这座岛飞在天上。",
+   "vi": "Hòn đảo này bay trên trời."
+  }
+ },
+ {
+  "zh": "塔",
+  "pinyin": "tǎ",
+  "vi": "tòa tháp",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": 5,
+  "measure": "座",
+  "example": {
+   "zh": "藏书阁里有一座塔。",
+   "vi": "Trong Tàng Thư Các có một tòa tháp."
+  }
+ },
+ {
+  "zh": "伤口",
+  "pinyin": "shāngkǒu",
+  "vi": "vết thương",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "医生帮我看伤口。",
+   "vi": "Bác sĩ xem vết thương cho tôi."
+  }
+ },
+ {
+  "zh": "队伍",
+  "pinyin": "duìwu",
+  "vi": "đội ngũ",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": 6,
+  "measure": "支",
+  "example": {
+   "zh": "我们的队伍很强。",
+   "vi": "Đội của chúng ta rất mạnh."
+  }
  }
 ]

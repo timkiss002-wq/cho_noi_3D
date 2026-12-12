@@ -5,6 +5,7 @@ import { levelFromXp } from '../economy/level';
 import type { Loot } from '../combat/combat';
 import missionsJson from '../data/missions.json';
 import vocabJson from '../data/vocab.json';
+import { languageLevel } from '../language/level';
 import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import gearJson from '../data/gear.json';
@@ -55,6 +56,8 @@ export const VOCAB: VocabEntry[] = (() => {
   for (const s of signsJson as { zh: string; pinyin: string; vi: string }[]) if (s.vi) m.set(s.zh, { zh: s.zh, pinyin: s.pinyin, vi: s.vi });
   for (const it of itemsJson as { hanzi: string; pinyin: string; vi: string }[]) m.set(it.hanzi, { zh: it.hanzi, pinyin: it.pinyin, vi: it.vi });
   for (const g of gathersJson as { hanzi: string; pinyin: string; vi: string }[]) m.set(g.hanzi, { zh: g.hanzi, pinyin: g.pinyin, vi: g.vi });
+  // Từ điển HSK của game (bài đọc ở 藏书阁, nhiệm vụ) cũng được ôn
+  for (const w of vocabJson as { zh: string; pinyin: string; vi: string }[]) if (!m.has(w.zh)) m.set(w.zh, { zh: w.zh, pinyin: w.pinyin, vi: w.vi });
   return [...m.values()];
 })();
 export const RESPAWN_MS = 45_000;
@@ -227,8 +230,9 @@ export const useGame = create<GameState>((set, get) => ({
     const s = get();
     if (s.board && s.board.date === today()) return s.board;
     const all = candidates(s.wordbook, VOCAB);
-    // Việc hằng ngày ưu tiên từ HSK 1–2
-    const easy = all.filter((w) => (hskLevel(w.zh) ?? 9) <= 2);
+    // Việc hằng ngày ưu tiên từ HSK 1–2, mở rộng theo cấp tiếng Trung (cấp L → tới HSK L+1)
+    const top = Math.max(2, languageLevel(s.wordbook, CURRICULUM).level + 1);
+    const easy = all.filter((w) => (hskLevel(w.zh) ?? 9) <= top);
     const words = easy.length ? easy : all;
     const npcs = (npcsJson as { id: string; name: string; role: string }[]).filter((n) => n.role !== 'parrot');
     const prey = (monstersJson as { id: string; zh: string; level: number; spawn: unknown[] }[]).filter((m) => m.level <= 1 && m.spawn.length > 0);

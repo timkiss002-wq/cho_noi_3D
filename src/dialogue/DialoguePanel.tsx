@@ -11,10 +11,12 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { GATHERS, GEAR, ITEMS, SKILL_DEFS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
+import { CURRICULUM, GATHERS, GEAR, ITEMS, SKILL_DEFS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
 import { missionFor, missionHsk, progressOf as missionProgress } from '../quest/missions';
 import { unintroduced, wordOf, levelLabel } from '../language/vocab';
 import { saysAny } from '../nlu/phrase';
+import { readingReply, wantsLesson } from '../language/lesson';
+import { languageLevel } from '../language/level';
 import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '../review/review';
 import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
@@ -48,6 +50,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const mission = myStep ? null : missionFor(MISSIONS, missionsSt, npc.id);
   // Từ mới phải học trước khi nhận nhiệm vụ
   const [lesson, setLesson] = useState<string[]>(() => mission && !mission.active ? unintroduced(mission.def.teach, useGame.getState().wordbook) : []);
+  const [reading, setReading] = useState(false);
   const lessonLine = (zh: string): Reply => {
     const w = wordOf(zh);
     return { zh: `先学一个新词：${zh}。请你说：${zh}。`, vi: `Học từ mới trước: ${zh} (${w?.pinyin ?? ''}) = ${w?.vi ?? ''}. Hãy nói: ${zh}`, mood: 'asking' };
@@ -106,7 +109,9 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
         setLesson(rest);
         const w = wordOf(word);
         const next: Reply = rest.length ? lessonLine(rest[0])
-          : mission ? { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint } : { zh: '很好！', vi: 'Tốt lắm!', mood: 'happy' };
+          : mission ? { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint }
+          : reading ? { zh: '很好！还想学吗？请说：新词。', vi: 'Tốt lắm! Muốn học tiếp thì nói: 新词 (xīncí).', mood: 'happy', tip: '新词' }
+          : { zh: '很好！', vi: 'Tốt lắm!', mood: 'happy' };
         void say({ ...next, zh: `对！${word}。${next.zh}`, vi: `Đúng: ${word} = ${w?.vi ?? ''}. ${next.vi}` });
       } else {
         void say({ zh: `再说一次：${word}。`, vi: `Nói lại nhé: ${word} (${wordOf(word)?.pinyin ?? ''}). Bấm 🔊 ở thẻ từ để nghe mẫu.`, mood: 'confused' });
@@ -121,7 +126,10 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     const mis = where || quiz || parrot ? null : g.missionTalk(npc.id, r.heard, intent);
     const teach = where || mis || quiz || parrot || !teacher ? null : g.teachSkill(r.heard || alternatives[0] || '', skillPending, npc.role === 'librarian');
     if (teach) setSkillPending(teach.pending);
-    const story = where || mis || teach || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
+    // Bài đọc HSK: 我想学习新词 / 我要读书 ở 赵老师 và 书生
+    const read = where || mis || teach || quiz || parrot || !teacher || !alternatives.some(wantsLesson) ? null : (() => { const o = readingReply(g.wordbook, languageLevel(g.wordbook, CURRICULUM).level); return { word: o.word, reply: o.reply as Reply }; })();
+    if (read?.word) { setLesson([read.word]); setReading(true); }
+    const story = where || mis || teach || read || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
     if (quiz) {
       const ok = g.reviewAnswer(quiz, alternatives.find((a) => answers(a, quiz)) ?? alternatives[0] ?? '');
       reply = ok
@@ -139,6 +147,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = mis;
     } else if (teach) {
       reply = teach.reply;
+    } else if (read) {
+      reply = read.reply;
     } else if (story) {
       reply = story;
     } else if (intent.type === 'ask_meaning') {
@@ -212,7 +222,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
           const w = wordOf(lesson[0]);
           return w ? (
             <div className="dl-quest lesson">
-              <b>Từ mới</b> ({mission?.def.teach.length ? `${mission.def.teach.length - lesson.length + 1}/${mission.def.teach.length}` : ''}) · {levelLabel(w)}
+              <b>Từ mới</b>{mission?.def.teach.length ? ` (${mission.def.teach.length - lesson.length + 1}/${mission.def.teach.length})` : ''} · {levelLabel(w)}
               <div className="lesson-word"><span lang="zh-CN">{w.zh}</span> <span className="py">{w.pinyin}</span> <span>{w.vi}</span>
                 <button className="small" onClick={() => speak(w.zh)}>🔊</button></div>
               {showHint && <div className="q-hint">Ví dụ: <b lang="zh-CN">{w.example.zh}</b> <span className="py">{pinyinMarks(w.example.zh)}</span> · {w.example.vi}</div>}
@@ -291,6 +301,11 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
         )}
         {(npc.id === 'zhaolaoshi' || npc.role === 'librarian') && (
           <div className="menu">
+            <button className="menu-item" onClick={() => speak('新词')} title="Nghe mẫu">
+              <span className="mz" lang="zh-CN">新词</span>
+              <span className="mp">xīncí</span>
+              <span className="mv">Bài đọc HSK: học một từ mới của cấp kế tiếp · nói 我想学新词</span>
+            </button>
             {SKILL_DEFS.map((it) => (
               <button key={it.id} className="menu-item" onClick={() => speak(it.zh)} title="Nghe mẫu">
                 <span className="mz" lang="zh-CN">{it.zh}</span>

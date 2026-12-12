@@ -25,3 +25,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-12 | Master prompt Phase 5 | 6 kỹ năng có hiệu ứng thật, học ở 赵老师 bằng cách nói lại tên; dùng bằng phím 1–6 hoặc giọng nói (giữ T) |
 | 2026-12-12 | Master prompt Phase 6 | Giờ trong game, NPC có lịch đi lại (商人, 猎人, 守卫); 商人 bán 药水 theo lượng từ 瓶; 猎人 giao 打两只兔子 |
 | 2026-12-12 | Master prompt Phase 7 | Thế giới mở rộng: đảo 森林深处 có bầy 狼, boss 狼王 ở 山谷, 藏书阁 với kệ sách kỹ năng và 书生 dạy miễn phí; quái không vượt cầu |
+| 2026-12-12 | Master prompt Phase 8 | 44 từ HSK 3–6 (HSK 3.0) gắn với thế giới; bài đọc HSK ở 赵老师 / 书生 (我想学新词), học lần lượt theo cấp; bảng tin và ôn tập dùng từ cấp cao hơn khi người chơi lên cấp |

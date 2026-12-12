@@ -138,6 +138,10 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 - 山谷 (cấp 3) có boss 狼王. 天空之城 (cấp 4) để dành cho đấu trường.
 - 藏书阁 (cấp 2): chỉ vào kệ sách, hỏi 这个汉字是什么意思, rồi nói với 书生 我要学冰冻 để học miễn phí.
 
+## Bài đọc HSK (Phase 8)
+
+- Nói với 赵老师 hoặc 书生: 我想学新词 (hoặc 我要读书). Thầy dạy một từ mới kèm câu ví dụ; nói lại đúng là từ vào sổ. Từ HSK 3–6 mở dần theo cấp tiếng Trung.
+
 ## Chuẩn từ vựng
 
 HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.

@@ -81,9 +81,15 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Biển báo mới cho các vùng, 狼王, 书生
 - [ ] 竞技场: để Phase 9, đặt trên 天空之城
 
-## Phase 8–11 (chưa làm)
+## Phase 8: nội dung HSK 3–6 (xong bản đầu)
 
-- Phase 8: nội dung HSK 3–6
+- [x] Thêm 44 từ HSK 3.0 cấp 3–6 gắn với thế giới game (武器, 胜利, 敌人, 宝石, 冠军, 熊, 英雄, 探索…), mỗi từ có pinyin, nghĩa, lượng từ, câu ví dụ; cấp HSK lấy từ danh sách nguồn, kiểm thử đối chiếu (không tự gán cấp)
+- [x] Bài đọc HSK ở 赵老师 và 书生: nói 我想学新词 / 我要读书 → thầy dạy một từ mới kèm câu ví dụ, người chơi nói lại → vào sổ từ. Học lần lượt: từ HSK L chỉ mở khi cấp tiếng Trung ≥ L − 1
+- [x] Từ HSK mới được ôn (hộp Leitner, vẹt) và bảng tin hằng ngày chọn từ tới cấp HSK (cấp tiếng Trung + 1)
+- [ ] Nhiệm vụ riêng cho từng cấp HSK 3–6 (đối thoại dài hơn, câu ghép): để sau
+
+## Phase 9–11 (chưa làm)
+
 - Phase 9: đấu trường (đánh NPC, đấu từ vựng)
 - Phase 10: nhiều người chơi thật: **cần máy chủ và chi phí, sẽ hỏi trước khi làm**
 - Phase 11: đánh bóng, âm thanh, mức đồ họa trung bình
