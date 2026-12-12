@@ -9,6 +9,8 @@ export const ISLANDS: (Island & { depth: number; grass: string })[] = [
   { id: 'B', x: -25, y: 3, z: -7, r: 7, depth: 11, grass: '#4f7a5e' },
   { id: 'C', x: 23, y: -2, z: -11, r: 6.5, depth: 10, grass: '#567c4c' },
   { id: 'D', x: 0, y: 6, z: -31, r: 7, depth: 12, grass: '#5c8550' },
+  // Rừng phía nam (bên kia sông), nơi có 老虎: mở từ đầu.
+  { id: 'E', x: -2, y: -0.6, z: 27, r: 8.5, depth: 13, grass: '#3f6b46' },
 ];
 
 /** Cầu đá nối đảo A với các đảo khác (đầu a ở đảo A). */
@@ -16,6 +18,7 @@ export const BRIDGES: Bridge[] = [
   { id: 'AB', ax: -11.6, ay: 0, az: -2.95, bx: -19.2, by: 3, bz: -5.4, w: 2.2 },
   { id: 'AC', ax: 10.9, ay: 0, az: -5, bx: 17.8, by: -2, bz: -8.8, w: 2.2 },
   { id: 'AD', ax: 0, ay: 0, az: -12, bx: 0, by: 6, bz: -24.6, w: 2.2 },
+  { id: 'AE', ax: -1, ay: 0, az: 12.3, bx: -1.6, by: -0.6, bz: 19.4, w: 2.2 },
 ];
 
 export const STREET = { minX: -11.5, maxX: 8.5, minZ: 0.6, maxZ: 3.4 };
@@ -44,10 +47,15 @@ export const SMALL_TREES: [number, number, number][] = [
   // x, z, scale
   [-11, -1.8, 1.1], [9.2, -2.5, 1], [10.2, 3.8, 0.9], [-10.5, 5.5, 1.2], [1.9, -10.6, 0.9], [8.6, -9.2, 1],
   [-25, -2, 1], [-29, -9.5, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-4, -31, 1.1], [3.5, -28.4, 1],
+  // Rừng đảo E
+  [-8.5, 27.5, 1.3], [-6.5, 31.5, 1.2], [-1.5, 33.5, 1.4], [3.5, 31, 1.2], [5, 26.5, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
 ];
 
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
+
+/** Biển rừng ở đầu cầu đảo E */
+export const FOREST_SIGN = { x: 0.4, z: 20.6, rot: Math.PI };
 
 export const LANTERN_POSTS = [-8.5, -3.5, 1.5, 6.5];
 export const TABLES: [number, number][] = [[-6.5, 5.4], [-2.6, 5.4], [2.4, 5.4]];
@@ -93,6 +101,7 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
     circles.push({ x, z, r: 0.35 * s, minY: isl?.y ?? 0, maxY: (isl?.y ?? 0) + 5 });
   }
   for (const [x, z] of TABLES) circles.push({ x, z, r: 1.05, minY: 0, maxY: 0.8 });
+  circles.push({ id: 'forest-sign', x: FOREST_SIGN.x, z: FOREST_SIGN.z, r: 0.2, minY: -1, maxY: 2.4 });
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
   circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });

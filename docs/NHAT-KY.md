@@ -17,3 +17,5 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-12 | Nhóm 2 | Mini-game 你当老板 (nghe khách gọi món, nói tổng tiền) và 猜灯谜 (ghép chữ 日+月=明, `src/data/riddles.json`); NPC 赵老师; câu chuyện thêm Q7, Q13 |
 | 2026-12-12 | Nhóm 3 | Ôn tập ngầm: bảng tin 公告栏 (3 việc/ngày), vẹt 鹦鹉 (dạy từ, nhại, đố), NPC hỏi lại từ cũ theo hộp Leitner (`src/review/`) |
 | 2026-12-12 | Giao diện gọn | Bảng nhiệm vụ và dòng phím có nút ☰ thu gọn (J, H); biển hiệu, tên chỉ hiện chữ Hán, giữ Tab để xem pinyin, nghĩa, thẻ đọc |
+| 2026-12-12 | Master prompt Phase 0 | Kiểm tra dự án, chọn chuẩn HSK 3.0 (nguồn MIT, `docs/HSK.md`), từ điển game `vocab.json` có cấp HSK + câu ví dụ, kiểm thử ngôn ngữ, hệ lượng từ, `docs/BACKLOG.md` |
+| 2026-12-12 | Master prompt Phase 1 | Chiến đấu: đánh thường/mạnh, né, đỡ, thể lực, máu; `monsters.json`; AI 老虎 giữ lãnh thổ, 兔子 chạy trốn; đảo rừng 森林 phía nam; đồ rơi 老虎的牙齿; gục và hồi sinh |

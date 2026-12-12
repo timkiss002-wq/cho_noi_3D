@@ -10,6 +10,8 @@ import { physics } from '../physics/current';
 import { groundHeight, resolveMove } from '../physics/world';
 import { useGame } from '../store/gameStore';
 import { speedFactor } from '../game/hunger';
+import { clock, fighter } from '../combat/runtime';
+import { DODGE } from '../combat/combat';
 
 
 const WALK = 2.6;
@@ -34,7 +36,7 @@ export function naturalHeight(o: Object3D): number {
   return h;
 }
 
-type Anim = 'Idle' | 'Walking' | 'Running' | 'Jump' | 'Wave';
+type Anim = 'Idle' | 'Walking' | 'Running' | 'Jump' | 'Wave' | 'Punch' | 'Death';
 
 /** Nhân vật người chơi: mô hình RobotExpressive (CC0) với AnimationMixer. */
 export function Player() {
@@ -50,13 +52,17 @@ export function Player() {
     scene.traverse((o) => { o.castShadow = true; });
     const j = actions.Jump;
     if (j) { j.setLoop(LoopOnce, 1); j.clampWhenFinished = true; }
-    const w = actions.Wave;
-    if (w) { w.setLoop(LoopOnce, 1); w.clampWhenFinished = true; }
+    for (const n of ['Wave', 'Punch', 'Death'] as const) {
+      const a = actions[n];
+      if (a) { a.setLoop(LoopOnce, 1); a.clampWhenFinished = true; }
+    }
     actions.Idle?.play();
   }, [actions, scene]);
 
-  function play(name: Anim) {
-    if (current.current === name) return;
+  const lastSwing = useRef(-1);
+  function play(name: Anim, restart = false) {
+    if (current.current === name && !restart) return;
+    if (current.current === name) { actions[name]?.reset().play(); return; }
     const prev = actions[current.current];
     const next = actions[name];
     if (!next) return;
@@ -68,7 +74,8 @@ export function Player() {
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = useGame.getState();
-    const canMove = g.started && !g.paused && !g.dialogueNpc && !g.cinematic && !g.minigame;
+    const canMove = g.started && !g.paused && !g.dialogueNpc && !g.cinematic && !g.minigame && !fighter.dead;
+    const dodging = canMove && clock.now < fighter.dodgeUntil;
 
     // Hướng đi theo góc camera.
     let ix = 0;
@@ -87,11 +94,20 @@ export function Player() {
     const moving = len > 0.01;
     if (moving) { dx /= len; dz /= len; }
     const hungry = speedFactor(useGame.getState().hunger);
-    const targetSpeed = moving ? (keys.run && hungry >= 1 ? RUN : WALK) * hungry : 0;
+    const slow = fighter.blocking ? 0.4 : fighter.swing ? 0.3 : 1;
+    const targetSpeed = moving ? (keys.run && hungry >= 1 && slow === 1 ? RUN : WALK) * hungry * slow : 0;
     player.speed += (targetSpeed - player.speed) * Math.min(1, dt * 10);
 
     const w = physics.world;
-    if (player.speed > 0.01 && moving) {
+    if (dodging) {
+      // Lướt né: đi nhanh theo hướng đã chọn
+      const next = resolveMove(
+        { x: player.pos.x, z: player.pos.z },
+        { x: player.pos.x + fighter.dodgeDir.x * DODGE.speed * dt, z: player.pos.z + fighter.dodgeDir.z * DODGE.speed * dt },
+        player.pos.y, RADIUS, w,
+      );
+      if (groundHeight(next.x, next.z, w) !== null) { player.pos.x = next.x; player.pos.z = next.z; }
+    } else if (player.speed > 0.01 && moving) {
       const next = resolveMove(
         { x: player.pos.x, z: player.pos.z },
         { x: player.pos.x + dx * player.speed * dt, z: player.pos.z + dz * player.speed * dt },
@@ -129,7 +145,13 @@ export function Player() {
 
     // Chọn hoạt ảnh.
     const waving = performance.now() - g.interactAt < 1600;
-    if (!player.grounded) play('Jump');
+    const sw = fighter.swing;
+    if (sw && sw.started !== lastSwing.current) { lastSwing.current = sw.started; play('Punch', true); }
+    const punching = clock.now - lastSwing.current < 0.5;
+    if (fighter.dead) play('Death');
+    else if (dodging) play('Running');
+    else if (punching) { /* để đòn đánh chạy hết */ }
+    else if (!player.grounded) play('Jump');
     else if (waving && !moving) play('Wave');
     else if (player.speed > 4) play('Running');
     else if (player.speed > 0.4) play('Walking');

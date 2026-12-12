@@ -1,6 +1,7 @@
 [
-  { "id": "market", "name": "Chợ ăn sáng", "zh": "早市", "island": "A", "requiredLevel": 1 },
-  { "id": "commerce", "name": "Phố thương mại", "zh": "商业街", "island": "B", "requiredLevel": 2, "bridge": "AB" },
-  { "id": "residential", "name": "Khu dân cư", "zh": "住宅区", "island": "C", "requiredLevel": 3, "bridge": "AC" },
-  { "id": "farm", "name": "Nông trại", "zh": "农场", "island": "D", "requiredLevel": 4, "bridge": "AD" }
+  {"id": "market", "name": "Chợ ăn sáng", "zh": "早市", "island": "A", "requiredLevel": 1},
+  {"id": "forest", "name": "Rừng phía nam", "zh": "森林", "island": "E", "requiredLevel": 1, "bridge": "AE"},
+  {"id": "commerce", "name": "Phố thương mại", "zh": "商业街", "island": "B", "requiredLevel": 2, "bridge": "AB"},
+  {"id": "residential", "name": "Khu dân cư", "zh": "住宅区", "island": "C", "requiredLevel": 3, "bridge": "AC"},
+  {"id": "farm", "name": "Nông trại", "zh": "农场", "island": "D", "requiredLevel": 4, "bridge": "AD"}
 ]

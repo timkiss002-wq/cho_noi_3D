@@ -1,0 +1,35 @@
+[
+  {
+    "id": "tiger", "zh": "老虎", "pinyin": "lǎohǔ", "vi": "con hổ",
+    "level": 3, "hp": 140, "attack": 16, "defense": 4,
+    "speed": 2.2, "runSpeed": 5.2, "detectRadius": 6.5, "attackRange": 1.9,
+    "windup": 0.6, "attackCooldown": 1.5, "respawnSec": 45,
+    "drops": [{ "item": "laohu_yachi", "chance": 1, "min": 1, "max": 1 }],
+    "gold": [8, 12], "xp": 40,
+    "behavior": "territorial", "territory": 6.5,
+    "spawn": [{ "x": -2.5, "z": 28.5 }],
+    "size": 1.0
+  },
+  {
+    "id": "rabbit", "zh": "兔子", "pinyin": "tùzi", "vi": "con thỏ",
+    "level": 1, "hp": 24, "attack": 0, "defense": 0,
+    "speed": 1.2, "runSpeed": 4.6, "detectRadius": 4.5, "attackRange": 0,
+    "windup": 0, "attackCooldown": 0, "respawnSec": 25,
+    "drops": [],
+    "gold": [1, 2], "xp": 6,
+    "behavior": "flee", "territory": 4,
+    "spawn": [{ "x": -7.5, "z": 23.5 }, { "x": 3.5, "z": 25 }],
+    "size": 0.5
+  },
+  {
+    "id": "wolf", "zh": "狼", "pinyin": "láng", "vi": "con sói",
+    "level": 2, "hp": 60, "attack": 9, "defense": 2,
+    "speed": 2.0, "runSpeed": 4.8, "detectRadius": 7, "attackRange": 1.6,
+    "windup": 0.4, "attackCooldown": 1.2, "respawnSec": 35,
+    "drops": [],
+    "gold": [3, 5], "xp": 15,
+    "behavior": "chase", "territory": 5,
+    "spawn": [],
+    "size": 0.75
+  }
+]

@@ -228,3 +228,18 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .controls-help > .hud-burger { pointer-events: auto; }
 .hud kbd { text-shadow: none; }
 .hud-quest { pointer-events: auto; }
+
+/* ===== Chiến đấu ===== */
+.combat-bars { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(340px, 60vw); display: flex; flex-direction: column; gap: 4px; pointer-events: none; z-index: 5; }
+.combat-bars .bar { position: relative; height: 14px; background: rgba(10, 8, 16, .65); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; overflow: hidden; }
+.combat-bars .bar.st { height: 7px; }
+.combat-bars .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #c93a2e, #f2684f); transition: width .12s; }
+.combat-bars .bar.st i { background: linear-gradient(90deg, #d9b23a, #ffe27a); }
+.combat-bars .bar span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 14px; color: #fff; text-shadow: 0 1px 2px #000; }
+.combat-bars.hurt .bar.hp { box-shadow: 0 0 10px #ff3b3b; }
+.combat-bars .stance { align-self: center; font-size: 13px; color: #cfd8ff; text-shadow: 0 1px 2px #000; }
+.hurt-flash { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px rgba(255, 30, 30, .45); z-index: 4; }
+.dead-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(40, 0, 0, .45); color: #fff; z-index: 8; pointer-events: none; }
+.dead-screen .big { font-size: 54px; font-weight: 800; letter-spacing: 6px; text-shadow: 0 3px 12px #000; }
+.dead-screen .py { color: #bfe8ff; }
+.dead-screen .small { font-size: 14px; opacity: .85; }

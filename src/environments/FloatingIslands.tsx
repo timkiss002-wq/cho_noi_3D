@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ConeGeometry, CylinderGeometry, type Group } from 'three';
-import { ISLANDS, STREET, RIVER } from './layout';
+import { BRIDGES, ISLANDS, STREET, RIVER } from './layout';
 import { flat, rng } from './shared';
 
 /** Khối đá treo dưới đảo: hình nón úp ngược, đỉnh được làm méo để trông như đá tự nhiên. */
@@ -29,6 +29,15 @@ function topGeometry(r: number) {
   return g;
 }
 
+/** Đá vụn ở gần cầu sẽ che camera khi đi qua: bỏ đi. */
+function nearBridge(px: number, pz: number) {
+  return BRIDGES.some((b) => {
+    const dx = b.bx - b.ax; const dz = b.bz - b.az;
+    const t = Math.max(0, Math.min(1, ((px - b.ax) * dx + (pz - b.az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(px - (b.ax + dx * t), pz - (b.az + dz * t)) < 6;
+  });
+}
+
 export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; x: number; y: number; z: number; r: number; depth: number; grass: string; bob?: number }) {
   const seed = id.charCodeAt(0) * 97 + Math.round(r * 13);
   const rock = useMemo(() => rockGeometry(r, depth, seed), [r, depth, seed]);
@@ -44,8 +53,8 @@ export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; 
       const a = rand() * Math.PI * 2;
       const d = r * (1.05 + rand() * 0.35);
       return { x: Math.cos(a) * d, y: -2 - rand() * 4, z: Math.sin(a) * d, s: 0.4 + rand() * 0.9, rot: rand() * 3 };
-    });
-  }, [r, seed]);
+    }).filter((s) => !nearBridge(x + s.x, z + s.z));
+  }, [r, seed, x, z]);
   return (
     <group ref={ref} position={[x, y, z]}>
       <mesh geometry={top} material={flat(grass)} receiveShadow />

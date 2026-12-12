@@ -24,10 +24,14 @@ import { DialoguePanel } from '../dialogue/DialoguePanel';
 import { clearKeys, installKeyboard } from '../controls/keyboard';
 import { useGame } from '../store/gameStore';
 import { player } from '../characters/playerState';
+import { CombatSystem } from '../combat/CombatSystem';
+import { MonsterLayer } from '../combat/MonsterLayer';
+import { CombatHud } from '../combat/CombatHud';
+import * as combatRuntime from '../combat/runtime';
 
 // Móc kiểm thử tự động: chỉ bật khi URL có ?debug
 if (typeof location !== 'undefined' && location.search.includes('debug')) {
-  (window as unknown as Record<string, unknown>).__cn = { player, useGame };
+  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime };
 }
 
 export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => void; hidden?: boolean }) {
@@ -133,12 +137,15 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <GatherSystem />
           <Beacon />
           <NoticeBoard />
+          <MonsterLayer />
+          <CombatSystem />
           <ThirdPersonCamera />
           <CinematicCamera />
           {!low && <PostFX />}
         </Suspense>
       </Canvas>
       {started && <Hud />}
+      {started && !cinematic && <CombatHud />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && <VoiceCommand />}
       {started && minigame === 'shop' && <ShopGame />}

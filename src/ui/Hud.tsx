@@ -154,6 +154,7 @@ export function Hud() {
             <span><kbd>Space</kbd> nhảy</span>
             <span>🖱 xoay camera · lăn: gần/xa</span>
             <span><kbd>E</kbd> tương tác</span>
+            <span><kbd>F</kbd>/chuột trái đánh · <kbd>G</kbd> đánh mạnh · <kbd>Q</kbd> né · giữ <kbd>V</kbd>/chuột phải đỡ</span>
             <span>Giữ <kbd>Tab</kbd> xem pinyin, nghĩa, thẻ đọc</span>
             <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển · hỏi đường (药店在哪儿？)</span>
             <span><kbd>R</kbd> nghe biển đang nhìn</span>

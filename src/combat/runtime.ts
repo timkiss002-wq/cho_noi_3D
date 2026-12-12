@@ -1,0 +1,52 @@
+import monstersJson from '../data/monsters.json';
+import { spawnMonster, type Monster } from './ai';
+import { STAMINA_MAX, type AttackKind, type Loot, type MonsterDef } from './combat';
+
+/** Trạng thái chiến đấu đổi theo khung hình (không qua React, như `player`). */
+export const MONSTER_DEFS = monstersJson as MonsterDef[];
+
+export const fighter = {
+  hp: 90,
+  maxHp: 90,
+  stamina: STAMINA_MAX,
+  blocking: false,
+  /** Đồng hồ game (s) khi hết né */
+  dodgeUntil: -1,
+  dodgeCd: 0,
+  dodgeDir: { x: 0, z: 1 },
+  attackCd: 0,
+  /** Đòn đang vung: trúng khi tới `at` */
+  swing: null as null | { kind: AttackKind; at: number; started: number },
+  dead: false,
+  respawnAt: 0,
+  hurtAt: -10,
+};
+
+export const clock = { now: 0 };
+
+export const monsters: Monster[] = MONSTER_DEFS.flatMap((d) => d.spawn.map((_, i) => spawnMonster(d, i)));
+
+export interface FloatText { id: number; x: number; y: number; z: number; text: string; color: string; born: number; big?: boolean }
+export const floats: FloatText[] = [];
+let fid = 0;
+export function addFloat(f: Omit<FloatText, 'id' | 'born'>) {
+  floats.push({ ...f, id: ++fid, born: clock.now });
+  if (floats.length > 30) floats.shift();
+}
+
+export interface Drop { id: number; x: number; y: number; z: number; loot: Loot; label: string; born: number }
+export const drops: Drop[] = [];
+let did = 0;
+export function addDrop(d: Omit<Drop, 'id' | 'born'>) { drops.push({ ...d, id: ++did, born: clock.now }); }
+
+/** Hàng đợi lệnh từ bàn phím/chuột, xử lý trong vòng lặp khung hình. */
+export const commands: ('light' | 'heavy' | 'dodge')[] = [];
+
+export function resetFighter(maxHp: number) {
+  fighter.maxHp = maxHp;
+  fighter.hp = maxHp;
+  fighter.stamina = STAMINA_MAX;
+  fighter.dead = false;
+  fighter.swing = null;
+  fighter.blocking = false;
+}

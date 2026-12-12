@@ -1,0 +1,376 @@
+[
+ {
+  "zh": "老虎",
+  "pinyin": "lǎohǔ",
+  "vi": "con hổ",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": 4,
+  "measure": "只",
+  "example": {
+   "zh": "村子附近有一只老虎。",
+   "vi": "Gần làng có một con hổ."
+  }
+ },
+ {
+  "zh": "牙齿",
+  "pinyin": "yáchǐ",
+  "vi": "răng",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "颗",
+  "example": {
+   "zh": "老虎的牙齿很大。",
+   "vi": "Răng của con hổ rất to."
+  }
+ },
+ {
+  "zh": "兔子",
+  "pinyin": "tùzi",
+  "vi": "con thỏ",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": 5,
+  "measure": "只",
+  "example": {
+   "zh": "兔子跑得很快。",
+   "vi": "Con thỏ chạy rất nhanh."
+  }
+ },
+ {
+  "zh": "狼",
+  "pinyin": "láng",
+  "vi": "con sói",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": 5,
+  "measure": "只",
+  "example": {
+   "zh": "晚上森林里有狼。",
+   "vi": "Ban đêm trong rừng có sói."
+  }
+ },
+ {
+  "zh": "森林",
+  "pinyin": "sēnlín",
+  "vi": "khu rừng",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": 4,
+  "example": {
+   "zh": "森林里有很多树。",
+   "vi": "Trong rừng có rất nhiều cây."
+  }
+ },
+ {
+  "zh": "村子",
+  "pinyin": "cūnzi",
+  "vi": "ngôi làng",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "我们的村子很漂亮。",
+   "vi": "Làng của chúng ta rất đẹp."
+  }
+ },
+ {
+  "zh": "附近",
+  "pinyin": "fùjìn",
+  "vi": "gần đây, lân cận",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 3,
+  "example": {
+   "zh": "附近有药店吗？",
+   "vi": "Gần đây có tiệm thuốc không?"
+  }
+ },
+ {
+  "zh": "打",
+  "pinyin": "dǎ",
+  "vi": "đánh",
+  "pos": "v",
+  "hsk": 1,
+  "hsk2": null,
+  "example": {
+   "zh": "我去打老虎。",
+   "vi": "Tôi đi đánh hổ."
+  }
+ },
+ {
+  "zh": "小心",
+  "pinyin": "xiǎoxīn",
+  "vi": "cẩn thận",
+  "pos": "v",
+  "hsk": 2,
+  "hsk2": 3,
+  "example": {
+   "zh": "小心！老虎来了！",
+   "vi": "Cẩn thận! Hổ đến rồi!"
+  }
+ },
+ {
+  "zh": "危险",
+  "pinyin": "wēixiǎn",
+  "vi": "nguy hiểm",
+  "pos": "adj",
+  "hsk": 3,
+  "hsk2": 4,
+  "example": {
+   "zh": "森林里很危险。",
+   "vi": "Trong rừng rất nguy hiểm."
+  }
+ },
+ {
+  "zh": "消灭",
+  "pinyin": "xiāomiè",
+  "vi": "tiêu diệt",
+  "pos": "v",
+  "hsk": 6,
+  "hsk2": 5,
+  "example": {
+   "zh": "请你去消灭它！",
+   "vi": "Mời bạn đi tiêu diệt nó!"
+  }
+ },
+ {
+  "zh": "帮助",
+  "pinyin": "bāngzhù",
+  "vi": "giúp đỡ",
+  "pos": "v",
+  "hsk": 2,
+  "hsk2": 2,
+  "example": {
+   "zh": "谢谢你的帮助。",
+   "vi": "Cảm ơn sự giúp đỡ của bạn."
+  }
+ },
+ {
+  "zh": "草",
+  "pinyin": "cǎo",
+  "vi": "cỏ",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": 3,
+  "measure": "棵",
+  "example": {
+   "zh": "这里有很多草。",
+   "vi": "Ở đây có nhiều cỏ."
+  }
+ },
+ {
+  "zh": "花",
+  "pinyin": "huā",
+  "vi": "hoa",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 3,
+  "measure": "朵",
+  "example": {
+   "zh": "这朵花很漂亮。",
+   "vi": "Bông hoa này rất đẹp."
+  }
+ },
+ {
+  "zh": "树",
+  "pinyin": "shù",
+  "vi": "cây",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 3,
+  "measure": "棵",
+  "example": {
+   "zh": "那棵树很高。",
+   "vi": "Cái cây kia rất cao."
+  }
+ },
+ {
+  "zh": "茶",
+  "pinyin": "chá",
+  "vi": "trà",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": "杯",
+  "example": {
+   "zh": "我想喝一杯茶。",
+   "vi": "Tôi muốn uống một cốc trà."
+  }
+ },
+ {
+  "zh": "水",
+  "pinyin": "shuǐ",
+  "vi": "nước",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": "杯",
+  "example": {
+   "zh": "请给我一杯水。",
+   "vi": "Cho tôi một cốc nước."
+  }
+ },
+ {
+  "zh": "包子",
+  "pinyin": "bāozi",
+  "vi": "bánh bao",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 5,
+  "measure": "个",
+  "example": {
+   "zh": "我要两个包子。",
+   "vi": "Tôi muốn hai cái bánh bao."
+  }
+ },
+ {
+  "zh": "药",
+  "pinyin": "yào",
+  "vi": "thuốc",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": 2,
+  "example": {
+   "zh": "这是你的药。",
+   "vi": "Đây là thuốc của bạn."
+  }
+ },
+ {
+  "zh": "火",
+  "pinyin": "huǒ",
+  "vi": "lửa",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 4,
+  "example": {
+   "zh": "火很热。",
+   "vi": "Lửa rất nóng."
+  }
+ },
+ {
+  "zh": "治疗",
+  "pinyin": "zhìliáo",
+  "vi": "chữa trị",
+  "pos": "v",
+  "hsk": 4,
+  "hsk2": 5,
+  "example": {
+   "zh": "医生在治疗病人。",
+   "vi": "Bác sĩ đang chữa trị cho bệnh nhân."
+  }
+ },
+ {
+  "zh": "快",
+  "pinyin": "kuài",
+  "vi": "nhanh",
+  "pos": "adj",
+  "hsk": 1,
+  "hsk2": 2,
+  "example": {
+   "zh": "快跑！",
+   "vi": "Chạy nhanh lên!"
+  }
+ },
+ {
+  "zh": "跑",
+  "pinyin": "pǎo",
+  "vi": "chạy",
+  "pos": "v",
+  "hsk": 1,
+  "hsk2": null,
+  "example": {
+   "zh": "兔子跑了。",
+   "vi": "Con thỏ chạy mất rồi."
+  }
+ },
+ {
+  "zh": "保护",
+  "pinyin": "bǎohù",
+  "vi": "bảo vệ",
+  "pos": "v",
+  "hsk": 3,
+  "hsk2": 4,
+  "example": {
+   "zh": "我来保护你。",
+   "vi": "Tôi sẽ bảo vệ bạn."
+  }
+ },
+ {
+  "zh": "钱",
+  "pinyin": "qián",
+  "vi": "tiền",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "example": {
+   "zh": "这是你的钱。",
+   "vi": "Đây là tiền của bạn."
+  }
+ },
+ {
+  "zh": "书",
+  "pinyin": "shū",
+  "vi": "sách",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": "本",
+  "example": {
+   "zh": "这本书很好。",
+   "vi": "Cuốn sách này rất hay."
+  }
+ },
+ {
+  "zh": "老师",
+  "pinyin": "lǎoshī",
+  "vi": "thầy cô giáo",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": "位",
+  "example": {
+   "zh": "老师在教汉字。",
+   "vi": "Thầy giáo đang dạy chữ Hán."
+  }
+ },
+ {
+  "zh": "医生",
+  "pinyin": "yīshēng",
+  "vi": "bác sĩ",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": "位",
+  "example": {
+   "zh": "我去看医生。",
+   "vi": "Tôi đi khám bác sĩ."
+  }
+ },
+ {
+  "zh": "一",
+  "pinyin": "yī",
+  "vi": "một",
+  "pos": "num",
+  "hsk": 1,
+  "hsk2": 1,
+  "example": {
+   "zh": "一只老虎。",
+   "vi": "Một con hổ."
+  }
+ },
+ {
+  "zh": "两",
+  "pinyin": "liǎng",
+  "vi": "hai",
+  "pos": "num",
+  "hsk": 1,
+  "hsk2": 2,
+  "example": {
+   "zh": "两棵草。",
+   "vi": "Hai cây cỏ."
+  }
+ }
+]

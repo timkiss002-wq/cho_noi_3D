@@ -416,5 +416,102 @@
         "bảng, cột"
       ]
     ]
+  },
+  {
+    "zh": "老虎",
+    "pinyin": "lǎohǔ",
+    "vi": "con hổ",
+    "words": [
+      [
+        "老虎",
+        "lǎohǔ",
+        "con hổ (老 ở đây không có nghĩa là già)"
+      ]
+    ]
+  },
+  {
+    "zh": "兔子",
+    "pinyin": "tùzi",
+    "vi": "con thỏ",
+    "words": [
+      [
+        "兔",
+        "tù",
+        "thỏ"
+      ],
+      [
+        "子",
+        "zi",
+        "hậu tố danh từ"
+      ]
+    ]
+  },
+  {
+    "zh": "狼",
+    "pinyin": "láng",
+    "vi": "con sói",
+    "words": [
+      [
+        "狼",
+        "láng",
+        "sói"
+      ]
+    ]
+  },
+  {
+    "zh": "森林",
+    "pinyin": "sēnlín",
+    "vi": "khu rừng",
+    "words": [
+      [
+        "森",
+        "sēn",
+        "rừng rậm (3 chữ 木)"
+      ],
+      [
+        "林",
+        "lín",
+        "rừng (2 chữ 木)"
+      ]
+    ]
+  },
+  {
+    "zh": "小心老虎",
+    "pinyin": "xiǎoxīn lǎohǔ",
+    "vi": "Cẩn thận có hổ",
+    "words": [
+      [
+        "小心",
+        "xiǎoxīn",
+        "cẩn thận"
+      ],
+      [
+        "老虎",
+        "lǎohǔ",
+        "con hổ"
+      ]
+    ]
+  },
+  {
+    "zh": "老虎的牙齿",
+    "pinyin": "lǎohǔ de yáchǐ",
+    "vi": "răng hổ",
+    "words": [
+      [
+        "老虎",
+        "lǎohǔ",
+        "con hổ"
+      ],
+      [
+        "的",
+        "de",
+        "của"
+      ],
+      [
+        "牙齿",
+        "yáchǐ",
+        "răng"
+      ]
+    ]
   }
 ]

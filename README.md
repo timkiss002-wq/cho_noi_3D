@@ -25,6 +25,10 @@ npm run preview    # chạy thử bản build
 | C | Bật/tắt camera điện ảnh (bay quanh các đảo) |
 | R | Khi nhìn vào biển hiệu/tên ở gần: nghe đọc mẫu |
 | Giữ T | Micro chung ngoài hội thoại: đứng cạnh cây thì nói tên cây để hái (草, 黄色的草药, 蓝色的花); 我要吃包子 để ăn; 这个汉字是什么意思？ để hỏi nghĩa biển đang nhìn |
+| F / chuột trái (khi đã khóa chuột) | Đánh thường |
+| G | Đánh mạnh (tốn thể lực, chậm hơn, sát thương ×2.2) |
+| Q | Lướt né (không mất máu trong 0,35 giây) |
+| Giữ V / chuột phải | Đỡ đòn (quay mặt về phía quái: chỉ chịu 25% sát thương, tốn thể lực) |
 | Esc | Menu (tiếp tục, túi đồ, đồ họa cao/thấp, độ nhạy chuột, thử giọng, tải nhật ký CSV, chơi lại) |
 
 ## Kiểm thử thủ công (5 phút)
@@ -92,6 +96,20 @@ src/
 ## Mô hình 3D và giấy phép
 
 Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng **RobotExpressive** (Quaternius, CC0 1.0). Mọi thứ khác dựng bằng hình khối Three.js trong mã, không dùng tài sản của GTA hay Avatar.
+
+## Chiến đấu (Phase 1)
+
+- Qua cầu nhỏ trên sông rồi đi tiếp cầu đá phía nam để tới **森林** (rừng, đảo E). Biển 小心老虎 ở đầu cầu.
+- **老虎** giữ lãnh thổ: đi tuần quanh hang, chỉ vồ khi bạn bước vào lãnh thổ hoặc đánh nó, đuổi tới mép lãnh thổ rồi quay về và hồi máu. Trước khi vồ nó chồm thấp xuống (0,6 giây): đó là lúc né (Q) hoặc đỡ (V).
+- **兔子** thấy người là chạy. Dữ liệu **狼** (đuổi theo) đã có, chưa thả vào bản đồ.
+- Hạ quái rơi viên sáng: đi qua để nhặt (老虎的牙齿, xu, XP). Quái hồi sinh sau `respawnSec` giây.
+- Máu về 0 thì gục, sau 4 giây tỉnh lại ở làng (không mất đồ). Máu tự hồi khi 6 giây không bị đánh.
+- Dữ liệu quái: `src/data/monsters.json` (cấp, máu, công, thủ, tốc độ, tầm phát hiện, tầm đánh, hồi sinh, đồ rơi, xu, XP, kiểu hành vi, điểm sinh). Luật thuần: `src/combat/combat.ts`, `src/combat/ai.ts` (có kiểm thử).
+- Cấp nhân vật (XP, mở khu, chỉ số chiến đấu) tách khỏi cấp HSK của từ vựng.
+
+## Chuẩn từ vựng
+
+HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.
 
 ## Giới hạn hiện tại
 
