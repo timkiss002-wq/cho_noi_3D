@@ -14,6 +14,9 @@ const LOOKS = {
   teacher: { cloth: '#3a4a6b', apron: '#5b6c8f', skin: '#f0c8a0', scale: 1 },
   chief: { cloth: '#7a2424', apron: '#d4a63a', skin: '#e8be98', scale: 1.04 },
   smith: { cloth: '#4a4038', apron: '#2a221c', skin: '#d49c74', scale: 1.08 },
+  merchant: { cloth: '#2f7a5a', apron: '#e6c35c', skin: '#f0c8a0', scale: 1 },
+  hunter: { cloth: '#5d6b34', apron: '#7a5a3a', skin: '#d9ad85', scale: 1.02 },
+  guard: { cloth: '#3a3f6b', apron: '#a33b2b', skin: '#e8be98', scale: 1.06 },
 };
 export type NpcLook = keyof typeof LOOKS;
 
@@ -117,6 +120,22 @@ function Headwear({ variant }: { variant: NpcLook }) {
           <mesh position={[0, 0.07, -0.03]} scale={[1.05, 0.9, 1.05]} castShadow><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#d8d6d2" flatShading /></mesh>
           <mesh position={[0, 0.2, -0.14]} castShadow><icosahedronGeometry args={[0.1, 1]} /><meshStandardMaterial color="#d8d6d2" flatShading /></mesh>
           <mesh position={[0.04, 0.24, -0.15]} rotation={[0, 0, 1.1]}><cylinderGeometry args={[0.012, 0.012, 0.26, 5]} /><meshStandardMaterial color="#3fae7a" emissive="#1d6b47" /></mesh>
+        </>
+      );
+    case 'merchant':
+      return <mesh position={[0, 0.2, 0]} castShadow><coneGeometry args={[0.36, 0.2, 10]} /><meshStandardMaterial color="#c9a45a" flatShading /></mesh>;
+    case 'hunter':
+      return (
+        <>
+          <mesh position={[0, 0.16, 0]} scale={[1, 0.5, 1]}><sphereGeometry args={[0.21, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#6b4a2a" flatShading /></mesh>
+          <mesh position={[0.08, 0.3, -0.08]} rotation={[0.3, 0, -0.4]}><coneGeometry args={[0.03, 0.3, 4]} /><meshStandardMaterial color="#d84a2a" /></mesh>
+        </>
+      );
+    case 'guard':
+      return (
+        <>
+          <mesh position={[0, 0.17, 0]} castShadow><cylinderGeometry args={[0.2, 0.22, 0.2, 8]} /><meshStandardMaterial color="#8a8f99" metalness={0.5} roughness={0.4} flatShading /></mesh>
+          <mesh position={[0, 0.34, 0]}><coneGeometry args={[0.05, 0.16, 6]} /><meshStandardMaterial color="#c0392b" /></mesh>
         </>
       );
     case 'smith':

@@ -38,6 +38,7 @@ export function useCombatInput() {
       else if (e.code === 'KeyG') commands.push('heavy');
       else if (e.code === 'KeyQ') commands.push('dodge');
       else if (e.code === 'KeyV') blockKey = true;
+      else if (e.code === 'KeyX') useGame.getState().drinkPotion();
       else if (/^Digit[1-6]$/.test(e.code)) {
         const sk = SKILLS.find((x) => x.key === Number(e.code.slice(5)));
         if (sk) commands.push(`skill:${sk.id}`);

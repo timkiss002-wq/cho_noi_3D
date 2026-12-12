@@ -23,6 +23,7 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
   const gear = useGame((s) => s.gear);
   const keyItems = useGame((s) => s.keyItems);
   const equipGear = useGame((s) => s.equipGear);
+  const drinkPotion = useGame((s) => s.drinkPotion);
   const bag = Object.entries(useGame((s) => s.bag)).filter(([, n]) => n > 0);
   const jobsDone = useGame((s) => s.jobs.done);
   const activeJob = JOBS.find((j) => j.id === useGame.getState().jobs.active);
@@ -81,7 +82,7 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
             <>
               <h4>Đồ nhiệm vụ, chiến lợi phẩm</h4>
               <ul className="inv">
-                {Object.entries(keyItems).map(([id, n]) => <li key={id}><b lang="zh-CN">{KEY_ITEMS[id]?.hanzi ?? id}</b> <span className="py">{KEY_ITEMS[id]?.pinyin}</span> {KEY_ITEMS[id]?.vi} × {n}</li>)}
+                {Object.entries(keyItems).map(([id, n]) => <li key={id}>{id === 'yaoshui' && <button className="small" onClick={() => drinkPotion()}>Uống (X)</button>} <b lang="zh-CN">{KEY_ITEMS[id]?.hanzi ?? id}</b> <span className="py">{KEY_ITEMS[id]?.pinyin}</span> {KEY_ITEMS[id]?.vi} × {n}</li>)}
               </ul>
             </>
           )}

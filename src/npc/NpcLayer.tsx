@@ -14,10 +14,14 @@ import { useGame, QUESTS, JOBS, STORY, MISSIONS, thingName } from '../store/game
 import { missionFor, progressOf as missionProgress } from '../quest/missions';
 import { currentStep } from '../story/story';
 import npcsJson from '../data/npcs.json';
+import { startWalker, stepWalker, worldHour, type ScheduleEntry, type Walker } from './schedule';
+import { clock } from '../combat/runtime';
+import { physics } from '../physics/current';
+import { groundHeight } from '../physics/world';
 
 export interface NpcDef {
-  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot' | 'smith'; model: 'robot' | 'parrot' | NpcLook;
-  position?: number[]; facing?: number; path?: number[][]; speed?: number; tint?: string; talkRadius: number;
+  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot' | 'smith' | 'merchant'; model: 'robot' | 'parrot' | NpcLook;
+  position?: number[]; facing?: number; path?: number[][]; schedule?: ScheduleEntry[]; speed?: number; tint?: string; talkRadius: number;
   greeting: { zh: string; vi: string };
   lines?: Record<string, { zh: string; vi: string }>;
 }
@@ -40,11 +44,8 @@ function QuestMarker({ y }: { y: number }) {
   );
 }
 
-function BossNpc({ def }: { def: NpcDef }) {
-  const mood = useGame((s) => s.npcMood[def.id] ?? 'neutral');
-  const talking = useGame((s) => s.talkingNpc === def.id);
-  const near = useGame((s) => s.nearNpc === def.id);
-  const hasQuest = useGame((s) => {
+function useHasQuest(def: NpcDef) {
+  return useGame((s) => {
     if (currentStep(s.story, STORY, s.jobs.done)?.npc === def.id) return true;
     if (def.role === 'vendor') return s.stall.questIndex < QUESTS.length;
     const m = missionFor(MISSIONS, s.missions, def.id);
@@ -55,6 +56,13 @@ function BossNpc({ def }: { def: NpcDef }) {
     // 王奶奶: dấu vàng khi có việc mới để nhận, hoặc khi đã hái đủ
     return !job || (s.bag[job.item] ?? 0) >= job.count;
   });
+}
+
+function BossNpc({ def }: { def: NpcDef }) {
+  const mood = useGame((s) => s.npcMood[def.id] ?? 'neutral');
+  const talking = useGame((s) => s.talkingNpc === def.id);
+  const near = useGame((s) => s.nearNpc === def.id);
+  const hasQuest = useHasQuest(def);
   const pos = def.position as [number, number, number];
   useEffect(() => { npcPositions.set(def.id, new Vector3(pos[0], pos[1], pos[2])); }, [def.id, pos]);
   return (
@@ -141,10 +149,47 @@ function WalkerNpc({ def }: { def: NpcDef }) {
   );
 }
 
+/** NPC có lịch: đi theo giờ trong game, dừng lại và quay về phía người chơi khi ở gần. */
+function ScheduledNpc({ def }: { def: NpcDef }) {
+  const mood = useGame((s) => s.npcMood[def.id] ?? 'neutral');
+  const talking = useGame((s) => s.talkingNpc === def.id);
+  const near = useGame((s) => s.nearNpc === def.id);
+  const hasQuest = useHasQuest(def);
+  const sch = def.schedule!;
+  const walker = useRef<Walker>(startWalker(sch, worldHour(clock.now)));
+  const pos = useMemo(() => new Vector3(walker.current.x, 0, walker.current.z), []);
+  const root = useRef<Group>(null);
+  const body = useRef<Group>(null);
+  useEffect(() => { npcPositions.set(def.id, pos); }, [def.id, pos]);
+  useFrame((st, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    const g = useGame.getState();
+    const close = Math.hypot(player.pos.x - pos.x, player.pos.z - pos.z) < 2.6;
+    const w = stepWalker(walker.current, sch, worldHour(clock.now), dt, def.speed ?? 1.3, close || g.dialogueNpc === def.id);
+    walker.current = w;
+    pos.set(w.x, groundHeight(w.x, w.z, physics.world) ?? 0, w.z);
+    const r = root.current;
+    if (!r) return;
+    r.position.copy(pos);
+    const want = close ? Math.atan2(player.pos.x - pos.x, player.pos.z - pos.z) : w.moving ? w.heading : r.rotation.y;
+    const d = Math.atan2(Math.sin(want - r.rotation.y), Math.cos(want - r.rotation.y));
+    r.rotation.y += d * Math.min(1, dt * 6);
+    // Nhún nhẹ khi bước
+    if (body.current) body.current.position.y = w.moving ? Math.abs(Math.sin(st.clock.elapsedTime * 8)) * 0.05 : 0;
+  });
+  return (
+    <group ref={root}>
+      <group ref={body}><Boss mood={mood} talking={talking} position={[0, 0, 0]} variant={def.model as NpcLook} facing={0} /></group>
+      <NameTag title={def.name} subtitle={def.nameVi} position={[0, 2.35, 0]} highlight={near} />
+      {hasQuest && <QuestMarker y={2.85} />}
+    </group>
+  );
+}
+
 export function NpcLayer() {
   return (
     <>
-      {NPCS.map((n) => (n.model === 'parrot' ? <ParrotNpc key={n.id} def={n} /> : n.model !== 'robot' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
+      {NPCS.map((n) => (n.model === 'parrot' ? <ParrotNpc key={n.id} def={n} /> : n.schedule ? <ScheduledNpc key={n.id} def={n} /> : n.model !== 'robot' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
     </>
   );
 }

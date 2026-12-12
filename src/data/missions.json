@@ -5,16 +5,40 @@
     "category": "hunt",
     "title": "Diệt hổ gần làng",
     "titleZh": "消灭老虎",
-    "teach": ["老虎", "附近", "消灭"],
-    "offer": { "zh": "村子附近有一只老虎，请你去消灭它！", "vi": "Gần làng có một con hổ, mời cháu đi tiêu diệt nó!" },
+    "teach": [
+      "老虎",
+      "附近",
+      "消灭"
+    ],
+    "offer": {
+      "zh": "村子附近有一只老虎，请你去消灭它！",
+      "vi": "Gần làng có một con hổ, mời cháu đi tiêu diệt nó!"
+    },
     "objectives": [
-      { "kind": "kill", "monster": "tiger", "count": 1 },
-      { "kind": "collect", "item": "laohu_yachi", "count": 1 }
+      {
+        "kind": "kill",
+        "monster": "tiger",
+        "count": 1
+      },
+      {
+        "kind": "collect",
+        "item": "laohu_yachi",
+        "count": 1
+      }
     ],
     "consume": true,
-    "remind": { "zh": "老虎在森林里。过了小桥往南走。小心！", "vi": "Hổ ở trong rừng. Qua cầu nhỏ rồi đi về phía nam. Cẩn thận!" },
-    "done": { "zh": "这是老虎的牙齿！你真勇敢！谢谢你！", "vi": "Đây là răng hổ! Cháu thật dũng cảm! Cảm ơn cháu!" },
-    "reward": { "coins": 30, "xp": 60 },
+    "remind": {
+      "zh": "老虎在森林里。过了小桥往南走。小心！",
+      "vi": "Hổ ở trong rừng. Qua cầu nhỏ rồi đi về phía nam. Cẩn thận!"
+    },
+    "done": {
+      "zh": "这是老虎的牙齿！你真勇敢！谢谢你！",
+      "vi": "Đây là răng hổ! Cháu thật dũng cảm! Cảm ơn cháu!"
+    },
+    "reward": {
+      "coins": 30,
+      "xp": 60
+    },
     "acceptHint": "Nhận việc: nói 好的 hoặc 可以",
     "turnInHint": "Hạ hổ, nhặt 老虎的牙齿 rồi quay lại nói 给你 (gěi nǐ) hoặc 我打败了老虎"
   },
@@ -22,17 +46,79 @@
     "id": "cun_flowers",
     "giver": "cunzhang",
     "category": "collect",
-    "requires": ["cun_tiger"],
+    "requires": [
+      "cun_tiger"
+    ],
     "title": "Tìm ba bông hoa xanh",
     "titleZh": "找三朵蓝色的花",
-    "teach": ["蓝色", "花", "朵", "找"],
-    "offer": { "zh": "晚上有灯笼节。请你找三朵蓝色的花，好吗？", "vi": "Tối nay có hội đèn lồng. Cháu tìm giúp ông ba bông hoa xanh lam nhé?" },
-    "objectives": [{ "kind": "collect", "item": "lanhua", "count": 3 }],
+    "teach": [
+      "蓝色",
+      "花",
+      "朵",
+      "找"
+    ],
+    "offer": {
+      "zh": "晚上有灯笼节。请你找三朵蓝色的花，好吗？",
+      "vi": "Tối nay có hội đèn lồng. Cháu tìm giúp ông ba bông hoa xanh lam nhé?"
+    },
+    "objectives": [
+      {
+        "kind": "collect",
+        "item": "lanhua",
+        "count": 3
+      }
+    ],
     "consume": true,
-    "remind": { "zh": "蓝色的花在村子里。站在花旁边，说“蓝色的花”。", "vi": "Hoa xanh lam ở trong làng. Đứng cạnh hoa, giữ T nói 蓝色的花." },
-    "done": { "zh": "三朵蓝色的花，真漂亮！谢谢！", "vi": "Ba bông hoa xanh lam, đẹp quá! Cảm ơn!" },
-    "reward": { "coins": 15, "xp": 25 },
+    "remind": {
+      "zh": "蓝色的花在村子里。站在花旁边，说“蓝色的花”。",
+      "vi": "Hoa xanh lam ở trong làng. Đứng cạnh hoa, giữ T nói 蓝色的花."
+    },
+    "done": {
+      "zh": "三朵蓝色的花，真漂亮！谢谢！",
+      "vi": "Ba bông hoa xanh lam, đẹp quá! Cảm ơn!"
+    },
+    "reward": {
+      "coins": 15,
+      "xp": 25
+    },
     "acceptHint": "Nhận việc: nói 好的 hoặc 可以",
     "turnInHint": "Có đủ 3 bông thì nói 给你 (gěi nǐ)"
+  },
+  {
+    "id": "lie_rabbit",
+    "giver": "lieren",
+    "category": "hunt",
+    "title": "Bắt hai con thỏ",
+    "titleZh": "打两只兔子",
+    "teach": [
+      "兔子",
+      "只",
+      "打"
+    ],
+    "offer": {
+      "zh": "森林里有很多兔子。请你打两只兔子，好吗？",
+      "vi": "Trong rừng nhiều thỏ lắm. Bạn bắt giúp hai con nhé?"
+    },
+    "objectives": [
+      {
+        "kind": "kill",
+        "monster": "rabbit",
+        "count": 2
+      }
+    ],
+    "remind": {
+      "zh": "兔子跑得很快。用“快跑”！",
+      "vi": "Thỏ chạy nhanh lắm. Dùng kỹ năng 快跑 hoặc 冰冻!"
+    },
+    "done": {
+      "zh": "两只兔子！你是好猎人！",
+      "vi": "Hai con thỏ! Bạn là thợ săn giỏi!"
+    },
+    "reward": {
+      "coins": 12,
+      "xp": 20
+    },
+    "acceptHint": "Nhận việc: nói 好的 hoặc 可以",
+    "turnInHint": "Hạ 2 兔子 rồi quay lại nói 我打了两只兔子 hoặc 给你"
   }
 ]

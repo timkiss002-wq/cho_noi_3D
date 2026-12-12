@@ -155,6 +155,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = g.stallIntent(intent);
     } else if (npc.role === 'herbalist') {
       reply = g.jobIntent(intent);
+    } else if (npc.role === 'merchant') {
+      reply = g.merchantTalk(r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
     } else if (npc.role === 'smith') {
       reply = g.smithTalk(r.heard || alternatives[0] || '');
     } else {

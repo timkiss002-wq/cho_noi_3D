@@ -28,10 +28,11 @@ import { CombatSystem } from '../combat/CombatSystem';
 import { MonsterLayer } from '../combat/MonsterLayer';
 import { CombatHud } from '../combat/CombatHud';
 import * as combatRuntime from '../combat/runtime';
+import { npcPositions } from '../npc/registry';
 
 // Móc kiểm thử tự động: chỉ bật khi URL có ?debug
 if (typeof location !== 'undefined' && location.search.includes('debug')) {
-  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime };
+  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions };
 }
 
 export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => void; hidden?: boolean }) {

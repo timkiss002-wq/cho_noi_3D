@@ -83,7 +83,7 @@ export interface MissionOut {
   event: 'accepted' | 'progress' | 'completed';
 }
 
-const TURN_IN = ['给你', '打败', '消灭', '完成', '我回来了'];
+const TURN_IN = ['给你', '打败', '消灭', '完成', '打了', '我回来了'];
 
 /** Người chơi nói với NPC giao việc. null = câu không liên quan tới nhiệm vụ. */
 export function missionTalk(

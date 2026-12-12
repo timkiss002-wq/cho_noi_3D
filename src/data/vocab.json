@@ -557,5 +557,55 @@
    "zh": "铁剑太贵了！",
    "vi": "Kiếm sắt đắt quá!"
   }
+ },
+ {
+  "zh": "只",
+  "pinyin": "zhī",
+  "vi": "con (lượng từ cho con vật)",
+  "pos": "m",
+  "hsk": 2,
+  "hsk2": 3,
+  "example": {
+   "zh": "两只兔子。",
+   "vi": "Hai con thỏ."
+  }
+ },
+ {
+  "zh": "药水",
+  "pinyin": "yàoshuǐ",
+  "vi": "thuốc nước",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": null,
+  "measure": "瓶",
+  "example": {
+   "zh": "我要买两瓶药水。",
+   "vi": "Tôi muốn mua hai bình thuốc."
+  }
+ },
+ {
+  "zh": "瓶",
+  "pinyin": "píng",
+  "vi": "bình, chai (lượng từ)",
+  "pos": "m",
+  "hsk": 2,
+  "hsk2": null,
+  "example": {
+   "zh": "一瓶水。",
+   "vi": "Một chai nước."
+  }
+ },
+ {
+  "zh": "商人",
+  "pinyin": "shāngrén",
+  "vi": "người buôn",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "商人在卖药水。",
+   "vi": "Người buôn đang bán thuốc."
+  }
  }
 ]

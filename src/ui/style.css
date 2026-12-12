@@ -257,3 +257,5 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .skillbar .skill small { font-size: 9px; color: #bfe8ff; font-weight: 600; }
 .skillbar .skill i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.42); display: flex; align-items: center; justify-content: center; }
 .skillbar .skill i b { color: #fff; font-size: 14px; }
+.world-clock { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); background: rgba(18,14,32,.6); color: #ffe9a8; padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; pointer-events: none; z-index: 5; }
+.world-clock small { color: #cfd8ff; font-weight: 500; }

@@ -8,6 +8,9 @@ import vocabJson from '../data/vocab.json';
 import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import gearJson from '../data/gear.json';
+import { merchantTalk as merchantStep, POTION } from '../economy/merchant';
+import { addFloat, clock, fighter } from '../combat/runtime';
+import { npcPositions } from '../npc/registry';
 import skillsJson from '../data/skills.json';
 import { teachTalk as teachStep, type SkillDef } from '../combat/skills';
 import { emptyGear, smithTalk as smithStep, BUYBACK, type GearDef, type GearState } from '../economy/smith';
@@ -43,6 +46,7 @@ export const PLACES = placesJson as Place[];
 export const KEY_ITEMS: Record<string, { hanzi: string; pinyin: string; vi: string }> = {
   yao: { hanzi: '药', pinyin: 'yào', vi: 'thuốc' },
   laohu_yachi: { hanzi: '老虎的牙齿', pinyin: 'lǎohǔ de yáchǐ', vi: 'răng hổ' },
+  yaoshui: { hanzi: '药水', pinyin: 'yàoshuǐ', vi: 'thuốc hồi máu' },
 };
 /** Từ vựng ôn được: món ăn, cây hái, biển hiệu/tên (có nghĩa). */
 export const VOCAB: VocabEntry[] = (() => {
@@ -170,6 +174,10 @@ export interface GameState extends Progress {
   recordKill(monsterId: string): void;
   /** 赵老师 dạy kỹ năng; trả câu đáp và kỹ năng đang chờ nói lại (null = câu không liên quan) */
   teachSkill(text: string, pending: string | null): { reply: Reply; pending: string | null } | null;
+  /** Mua 药水 ở 商人; null nếu câu không nói tới thuốc */
+  merchantTalk(text: string): Reply | null;
+  /** Uống một bình 药水: hồi máu */
+  drinkPotion(): boolean;
   /** Mua bán ở lò rèn 铁匠 */
   smithTalk(text: string): Reply;
   /** Mặc / cầm một món đã có */
@@ -352,6 +360,34 @@ export const useGame = create<GameState>((set, get) => ({
     return { reply: out.reply, pending: out.pending };
   },
 
+  merchantTalk(text) {
+    const s = get();
+    const out = merchantStep(text, s.stall.coins);
+    if (!out) return null;
+    if (out.potions) {
+      const keyItems = { ...s.keyItems, yaoshui: (s.keyItems.yaoshui ?? 0) + out.potions };
+      const progress = { ...progressOf(s), stall: { ...s.stall, coins: s.stall.coins + out.coins }, keyItems };
+      saveJson(SAVE_KEY, progress);
+      set(progress);
+      get().meetWord('药水');
+    }
+    return out.reply;
+  },
+  drinkPotion() {
+    const s = get();
+    if (!(s.keyItems.yaoshui > 0) || fighter.dead) { s.showToast('Không có 药水. Mua ở 商人 (đi dọc phố ban ngày): 我要两瓶药水'); return false; }
+    const keyItems: Record<string, number> = { ...s.keyItems, yaoshui: s.keyItems.yaoshui - 1 };
+    if (keyItems.yaoshui <= 0) delete keyItems.yaoshui;
+    const progress = { ...progressOf(s), keyItems };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    const n = Math.round(fighter.maxHp * POTION.heal);
+    fighter.hp = Math.min(fighter.maxHp, fighter.hp + n);
+    fighter.healAt = clock.now;
+    addFloat({ x: player.pos.x, y: player.pos.y + 2.2, z: player.pos.z, text: `喝药水 +${n}`, color: '#7dff8a' });
+    return true;
+  },
+
   smithTalk(text) {
     const s = get();
     const out = smithStep(text, s.stall.coins, s.gear, GEAR, { ...s.bag, ...s.keyItems });
@@ -523,7 +559,9 @@ export const useGame = create<GameState>((set, get) => ({
       // Hỏi người: tìm NPC theo tên
       const npcs = npcsForWhere();
       const n = npcs.find((x) => text.includes(x.name));
-      if (n?.position) place = { id: n.id, names: [n.name], zh: n.name, vi: n.nameVi, x: n.position[0], z: n.position[2] };
+      const live = n ? npcPositions.get(n.id) : undefined;
+      if (n && live) place = { id: n.id, names: [n.name], zh: n.name, vi: n.nameVi, x: live.x, z: live.z };
+      else if (n?.position) place = { id: n.id, names: [n.name], zh: n.name, vi: n.nameVi, x: n.position[0], z: n.position[2] };
     }
     if (!place) return { zh: '你找哪儿？', vi: 'Bạn tìm chỗ nào? Ví dụ: 药店在哪儿？ 茶馆在哪儿？ 孙爷爷在哪儿？', mood: 'asking' };
     set({ guide: { x: place.x, z: place.z, until: Date.now() + 25_000 } });

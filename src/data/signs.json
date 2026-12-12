@@ -581,5 +581,73 @@
         "kiếm"
       ]
     ]
+  },
+  {
+    "zh": "商人",
+    "pinyin": "shāngrén",
+    "vi": "người buôn",
+    "words": [
+      [
+        "商",
+        "shāng",
+        "buôn bán"
+      ],
+      [
+        "人",
+        "rén",
+        "người"
+      ]
+    ]
+  },
+  {
+    "zh": "猎人",
+    "pinyin": "lièrén",
+    "vi": "thợ săn",
+    "words": [
+      [
+        "猎",
+        "liè",
+        "săn"
+      ],
+      [
+        "人",
+        "rén",
+        "người"
+      ]
+    ]
+  },
+  {
+    "zh": "守卫",
+    "pinyin": "shǒuwèi",
+    "vi": "lính gác",
+    "words": [
+      [
+        "守",
+        "shǒu",
+        "giữ"
+      ],
+      [
+        "卫",
+        "wèi",
+        "bảo vệ"
+      ]
+    ]
+  },
+  {
+    "zh": "药水",
+    "pinyin": "yàoshuǐ",
+    "vi": "thuốc nước (hồi máu)",
+    "words": [
+      [
+        "药",
+        "yào",
+        "thuốc"
+      ],
+      [
+        "水",
+        "shuǐ",
+        "nước"
+      ]
+    ]
   }
 ]

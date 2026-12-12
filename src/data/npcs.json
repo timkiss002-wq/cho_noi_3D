@@ -354,5 +354,216 @@
         "vi": "Bạn muốn mua gì?"
       }
     }
+  },
+  {
+    "id": "shangren",
+    "name": "商人",
+    "nameVi": "Người buôn",
+    "role": "merchant",
+    "model": "merchant",
+    "position": [
+      -4.5,
+      0,
+      2.0
+    ],
+    "facing": 0,
+    "talkRadius": 2.3,
+    "schedule": [
+      {
+        "from": 7,
+        "to": 19,
+        "route": [
+          [
+            -3.2,
+            -3.0
+          ],
+          [
+            -3.2,
+            1.6
+          ],
+          [
+            -4.5,
+            2.0
+          ],
+          [
+            3.0,
+            2.0
+          ]
+        ],
+        "patrol": true,
+        "loopFrom": 2
+      },
+      {
+        "from": 19,
+        "to": 7,
+        "route": [
+          [
+            -3.2,
+            1.6
+          ],
+          [
+            -3.2,
+            -3.0
+          ],
+          [
+            -6.8,
+            -3.4
+          ]
+        ]
+      }
+    ],
+    "greeting": {
+      "zh": "药水！药水！一瓶五块钱！",
+      "vi": "Thuốc đây! Một bình 5 xu!"
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！要不要药水？",
+        "vi": "Chào! Mua thuốc không?"
+      },
+      "thanks": {
+        "zh": "不客气！",
+        "vi": "Không có gì!"
+      },
+      "unknown": {
+        "zh": "你要买几瓶药水？",
+        "vi": "Bạn mua mấy bình thuốc?"
+      }
+    }
+  },
+  {
+    "id": "lieren",
+    "name": "猎人",
+    "nameVi": "Thợ săn",
+    "role": "villager",
+    "model": "hunter",
+    "position": [
+      3.6,
+      -0.6,
+      24.0
+    ],
+    "facing": 3.6,
+    "talkRadius": 2.3,
+    "schedule": [
+      {
+        "from": 6,
+        "to": 18,
+        "route": [
+          [
+            -1.0,
+            7.2
+          ],
+          [
+            -1.0,
+            12.2
+          ],
+          [
+            -1.5,
+            19.5
+          ],
+          [
+            -0.8,
+            22.4
+          ],
+          [
+            3.6,
+            24.0
+          ]
+        ]
+      },
+      {
+        "from": 18,
+        "to": 6,
+        "route": [
+          [
+            -0.8,
+            22.4
+          ],
+          [
+            -1.5,
+            19.5
+          ],
+          [
+            -1.0,
+            12.2
+          ],
+          [
+            -1.0,
+            7.2
+          ],
+          [
+            0.2,
+            6.6
+          ]
+        ]
+      }
+    ],
+    "greeting": {
+      "zh": "你好！森林里有很多兔子。",
+      "vi": "Chào! Trong rừng có nhiều thỏ."
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！",
+        "vi": "Chào!"
+      },
+      "thanks": {
+        "zh": "不客气。",
+        "vi": "Không có gì."
+      },
+      "unknown": {
+        "zh": "嘘……兔子会跑的。",
+        "vi": "Suỵt... thỏ chạy mất bây giờ."
+      }
+    }
+  },
+  {
+    "id": "shouwei",
+    "name": "守卫",
+    "nameVi": "Lính gác",
+    "role": "villager",
+    "model": "guard",
+    "position": [
+      -4.2,
+      -0.6,
+      21.6
+    ],
+    "facing": 0,
+    "talkRadius": 2.3,
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "route": [
+          [
+            -4.2,
+            21.6
+          ],
+          [
+            1.4,
+            21.6
+          ]
+        ],
+        "patrol": true
+      }
+    ],
+    "greeting": {
+      "zh": "站住！前面有老虎，小心！",
+      "vi": "Đứng lại! Phía trước có hổ, cẩn thận!"
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！小心老虎！",
+        "vi": "Chào! Cẩn thận con hổ!"
+      },
+      "thanks": {
+        "zh": "不客气。",
+        "vi": "Không có gì."
+      },
+      "unknown": {
+        "zh": "我在工作，别打扰我。",
+        "vi": "Tôi đang làm việc, đừng làm phiền."
+      }
+    }
   }
 ]

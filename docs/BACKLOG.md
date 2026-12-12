@@ -63,9 +63,17 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Hiệu ứng thật: cầu lửa có va chạm, quái đóng băng chuyển xanh và đứng yên, tia sét, khiên trong suốt, vòng hồi máu, vòng chạy nhanh
 - [ ] "Sách kỹ năng" rơi từ quái / tìm trong 藏书阁 (Phase 7)
 
-## Phase 6–11 (chưa làm)
+## Phase 6: thêm NPC, lịch sinh hoạt (xong bản đầu)
 
-- Phase 6: NPC 村长, 商人, 铁匠, 药师, 老师, 猎人, 守卫 có lịch đi lại
+- [x] Giờ trong game (1 phút thật = 1 giờ, bắt đầu 早上八点), đồng hồ chữ Hán trên HUD
+- [x] Lịch NPC (`schedule` trong `npcs.json`, `src/npc/schedule.ts`): 商人 đi dọc phố ban ngày rao 药水, tối về 客栈; 猎人 ban ngày ở rừng, tối về làng qua hai cây cầu; 守卫 tuần tra đầu rừng cả ngày. NPC dừng lại và quay về phía người chơi khi tới gần. Kiểm thử: mọi đoạn đường NPC đi đều trên mặt đất và không xuyên vật cản
+- [x] 商人 bán 药水 (一瓶 5 xu, 我要两瓶药水, sửa lượng từ sai); uống bằng X, giữ T nói 喝药水, hoặc nút trong menu
+- [x] 猎人 giao nhiệm vụ 打两只兔子 (dạy 兔子, 只, 打 trước)
+- [x] Hỏi đường tới NPC đang đi (商人在哪儿？) chỉ vị trí hiện tại
+- Đã có từ trước: 村长, 铁匠, 老师 (赵老师), 药师 (陈医生 trong chuỗi truyện)
+
+## Phase 7–11 (chưa làm)
+
 - Phase 7: 新手村, 发光森林, 森林深处 (thả 狼), 山谷, 天空之城, 竞技场, 藏书阁
 - Phase 8: nội dung HSK 3–6
 - Phase 9: đấu trường (đánh NPC, đấu từ vựng)

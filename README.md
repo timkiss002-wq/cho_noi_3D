@@ -30,6 +30,7 @@ npm run preview    # chạy thử bản build
 | Q | Lướt né (không mất máu trong 0,35 giây) |
 | Giữ V / chuột phải | Đỡ đòn (quay mặt về phía quái: chỉ chịu 25% sát thương, tốn thể lực) |
 | 1–6 | Kỹ năng đã học (火球, 治疗, 快跑, 保护, 冰冻, 雷电) |
+| X | Uống 药水 (hồi 40% máu) |
 | Esc | Menu (tiếp tục, túi đồ, đồ họa cao/thấp, độ nhạy chuột, thử giọng, tải nhật ký CSV, chơi lại) |
 
 ## Kiểm thử thủ công (5 phút)
@@ -125,6 +126,11 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 
 - Gặp 赵老师, nói 我要学火球 (hoặc 治疗, 快跑, 保护, 冰冻, 雷电). Trả xu, cô đọc mẫu, bạn nói lại đúng tên là học được.
 - Dùng: phím 1–6, bấm ô trên thanh kỹ năng, hoặc giữ T nói tên kỹ năng.
+
+## NPC có lịch sinh hoạt (Phase 6)
+
+- Đồng hồ giữa màn hình: 1 phút chơi = 1 giờ trong game. 商人 rao 药水 dọc phố ban ngày, tối về 客栈. 猎人 ở rừng ban ngày, tối về làng. 守卫 tuần tra đầu rừng.
+- Mua thuốc: 我要两瓶药水. Uống: phím X hoặc giữ T nói 喝药水.
 
 ## Chuẩn từ vựng
 

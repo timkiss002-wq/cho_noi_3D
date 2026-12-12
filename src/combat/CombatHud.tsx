@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { clock, commands, fighter, skillReady } from './runtime';
 import { SKILL_DEFS } from '../store/gameStore';
+import { hourZh, worldHour } from '../npc/schedule';
 import { STAMINA_MAX } from './combat';
 import { selectReveal, useGame } from '../store/gameStore';
 
@@ -38,6 +39,7 @@ export function CombatHud() {
           })}
         </div>
       )}
+      <div className="world-clock" lang="zh-CN" title="Giờ trong game: 1 phút = 1 giờ. NPC đi lại theo giờ.">🕗 {hourZh(worldHour(clock.now))}{reveal && <small> · {Math.floor(worldHour(clock.now))} giờ</small>}</div>
       {hurt && <div className="hurt-flash" />}
       {fighter.dead && (
         <div className="dead-screen">

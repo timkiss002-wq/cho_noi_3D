@@ -37,6 +37,12 @@ export function VoiceCommand() {
       setMsg({ heard: '', reply, id: Date.now() });
       return;
     }
+    // Uống thuốc: 喝药水
+    if (alts.some((a) => a.includes('药水') && /喝|吃|用/.test(a))) {
+      const ok = g.drinkPotion();
+      setMsg({ heard: alts[0], reply: ok ? { zh: '喝药水！', vi: 'Uống thuốc, hồi máu.', mood: 'happy' } : { zh: '没有药水。', vi: 'Không còn thuốc.', mood: 'confused' }, id: Date.now() });
+      return;
+    }
     // Gọi tên kỹ năng đã học: 火球！
     const sk = alts.map((a) => skillFromSpeech(a, SKILL_DEFS.filter((x) => g.skills.includes(x.id)))).find(Boolean);
     if (sk) {
