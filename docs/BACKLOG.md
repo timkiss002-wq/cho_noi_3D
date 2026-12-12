@@ -41,9 +41,14 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Bảng nhiệm vụ HUD (J) và dấu vàng trên đầu NPC khi có việc mới hoặc đủ điều kiện nộp
 - [ ] Gộp chuỗi truyện cũ (`story.json`) và việc 王奶奶 vào cùng hệ nhiệm vụ (để sau, đang chạy tốt riêng)
 
-## Phase 3–11 (chưa làm)
+## Phase 3: nhiệm vụ hằng ngày HSK 1–2, cấp tiếng Trung (xong bản đầu)
 
-- Phase 3: nhiệm vụ hằng ngày HSK1/HSK2, cấp ngôn ngữ (đếm từ đã biết theo cấp HSK)
+- [x] Cấp tiếng Trung tách khỏi cấp nhân vật: đạt HSK L khi biết ≥ 60% từ HSK 1…L có trong game (`src/language/level.ts`), hiện ở góc phải HUD (汉语 HSK …)
+- [x] Bảng tin hằng ngày có 5 việc: nói một từ (ưu tiên HSK 1–2, có nhãn HSK), hái 2 cây, hỏi nghĩa biển, **nói cụm số lượng đúng lượng từ** (两杯水, 三朵花…; nói sai lượng từ không tính; máy nghe 3朵花 vẫn được), **hạ 2 兔子** ở rừng
+- [ ] Chuỗi nhiệm vụ hằng ngày theo cấp HSK 2 trở lên (khi có thêm nội dung HSK 2–3)
+
+## Phase 4–11 (chưa làm)
+
 - Phase 4: cửa hàng 商人, trang bị 铁匠, túi đồ có số ô
 - Phase 5: sách kỹ năng 火球, 治疗, 快跑, 保护, 冰冻, 雷电 (đọc đúng tên để học, phím 1–6)
 - Phase 6: NPC 村长, 商人, 铁匠, 药师, 老师, 猎人, 守卫 có lịch đi lại

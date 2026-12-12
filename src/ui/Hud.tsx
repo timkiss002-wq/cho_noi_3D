@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
-import { AREAS, GATHERS, JOBS, KEY_ITEMS, MISSIONS, QUESTS, STORY, selectLevel, selectReveal, thingName, useGame } from '../store/gameStore';
+import { languageLevel } from '../language/level';
+import { hskLevel } from '../language/hsk';
+import { AREAS, CURRICULUM, GATHERS, JOBS, KEY_ITEMS, MISSIONS, QUESTS, STORY, selectLevel, selectReveal, thingName, useGame } from '../store/gameStore';
 import { missionFor, progressOf as missionProgress } from '../quest/missions';
 import { currentStep } from '../story/story';
 import { NPCS as ALL_NPCS } from '../npc/NpcLayer';
@@ -12,6 +14,8 @@ export function Hud() {
   const coins = useGame((s) => s.stall.coins);
   const xp = useGame((s) => s.xp);
   const level = useGame(selectLevel);
+  const wordbook = useGame((s) => s.wordbook);
+  const lang = useMemo(() => languageLevel(wordbook, CURRICULUM), [wordbook]);
   const questIndex = useGame((s) => s.stall.questIndex);
   const nearNpc = useGame((s) => s.nearNpc);
   const nearGate = useGame((s) => s.nearGate);
@@ -112,12 +116,14 @@ export function Hud() {
         {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện: đã xong phần hiện có ✔ (còn tiếp)</div>}
         {board && (
           <>
-            <div className="hq-label job">📜 Bảng tin hôm nay <span lang="zh-CN">公告栏</span> · {board.tasks.filter((t) => t.done).length}/3</div>
+            <div className="hq-label job">📜 Bảng tin hôm nay <span lang="zh-CN">公告栏</span> · {board.tasks.filter((t) => t.done).length}/{board.tasks.length}</div>
             <ul className="board">
               {board.tasks.map((t) => (
                 <li key={t.id} className={t.done ? 'done' : ''}>
-                  {t.kind === 'say' && <>Nói <b lang="zh-CN">{t.word.zh}</b> <span className="py">{t.word.pinyin}</span> ({t.word.vi}) với <b lang="zh-CN">{t.npcName}</b></>}
+                  {t.kind === 'say' && <>Nói <b lang="zh-CN">{t.word.zh}</b> <span className="py">{t.word.pinyin}</span> ({t.word.vi}) với <b lang="zh-CN">{t.npcName}</b>{hskLevel(t.word.zh) ? <span className="hsk-tag">HSK {hskLevel(t.word.zh)}</span> : null}</>}
                   {t.kind === 'pick' && <>Hái {t.need} <b lang="zh-CN">{t.itemZh}</b> ({Math.min(t.have, t.need)}/{t.need})</>}
+                  {t.kind === 'hunt' && <>Hạ {t.need} <b lang="zh-CN">{t.monsterZh}</b> ở rừng 森林 ({Math.min(t.have, t.need)}/{t.need})</>}
+                  {t.kind === 'count' && <>Nói với ai đó: <b lang="zh-CN">{t.phrase}</b> ({t.vi}) · nhớ lượng từ</>}
                   {t.kind === 'ask' && <>Hỏi nghĩa một biển: <b lang="zh-CN">这个汉字是什么意思？</b></>}
                 </li>
               ))}
@@ -152,6 +158,13 @@ export function Hud() {
           <span>Cấp {level}</span>
           <div className="xpbar"><div style={{ width: `${Math.round(levelProgress(xp) * 100)}%` }} /></div>
           <small>{xp} XP</small>
+        </div>
+        <div className="level lang" title={lang.per.filter((p) => p.total).map((p) => `HSK ${p.level}: ${p.known}/${p.total} từ`).join(' · ')}>
+          <span>汉语 {lang.level ? `HSK ${lang.level}` : 'HSK 1…'}</span>
+          {(() => { const p = lang.per.find((x) => x.level === lang.level + 1 && x.total) ?? lang.per[lang.level - 1]; return p ? <>
+            <div className="xpbar"><div style={{ width: `${Math.round((p.known / p.total) * 100)}%` }} /></div>
+            <small>HSK {p.level}: {p.known}/{p.total} từ</small>
+          </> : null; })()}
         </div>
       </div>
 

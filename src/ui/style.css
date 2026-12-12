@@ -248,3 +248,5 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .dl-quest .lesson-word [lang="zh-CN"] { font-size: 30px; font-weight: 800; color: #ffe9a8; }
 .dl-quest .q-prog { margin: 4px 0 0 18px; padding: 0; }
 .dl-quest .q-prog li.done { color: #9be38f; text-decoration: line-through; }
+.hsk-tag { margin-left: 6px; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #2f6f9f; color: #fff; vertical-align: middle; }
+.hud-stats .level.lang { min-width: 120px; }

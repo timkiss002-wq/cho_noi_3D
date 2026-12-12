@@ -57,3 +57,17 @@ describe('lượng từ', () => {
     expect(countPhrase(3, '花')).toBe('三朵花');
   });
 });
+
+describe('cấp tiếng Trung', async () => {
+  const { languageLevel } = await import('./level');
+  const words = ['你好', '茶', '水', '书', '钱', '草', '药', '帮助', '消灭'];
+  it('chưa biết gì là đang học HSK 1', () => {
+    expect(languageLevel({}, words).level).toBe(0);
+  });
+  it('biết ≥60% từ HSK 1 thì đạt HSK 1, chưa đủ HSK 2 thì dừng', () => {
+    const l = languageLevel({ 茶: 1, 水: 1, 书: 1 }, words);
+    expect(l.level).toBe(1);
+    expect(l.per[0]).toEqual({ level: 1, known: 3, total: 4 });
+    expect(languageLevel({ 茶: 1, 水: 1, 书: 1, 草: 1, 药: 1 }, words).level).toBe(2);
+  });
+});

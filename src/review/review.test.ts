@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { candidates, pickDue, grade, answers, INTERVALS, type VocabEntry } from './review';
-import { makeBoard, onSay, onPick, onAsk, boardReward, TASK_COINS, ALL_BONUS } from './board';
+import { makeBoard, onSay, onPick, onAsk, onKill, boardReward, normCount, TASK_COINS, ALL_BONUS } from './board';
 
 const vocab: VocabEntry[] = [
   { zh: '草', pinyin: 'cǎo', vi: 'cỏ' },
@@ -42,8 +42,8 @@ describe('bảng tin làng', () => {
   it('cùng ngày ra cùng bảng', () => {
     expect(makeBoard('2026-12-12', vocab, npcs, gathers)).toEqual(makeBoard('2026-12-12', vocab, npcs, gathers));
   });
-  it('xong từng việc được xu, xong cả ba thêm thưởng một lần', () => {
-    const b0 = makeBoard('2026-12-12', vocab.slice(0, 1), npcs, gathers);
+  it('xong từng việc được xu, xong cả bảng thêm thưởng một lần', () => {
+    const b0 = makeBoard('2026-12-12', vocab.slice(0, 1), npcs, gathers, [{ id: 'rabbit', zh: '兔子' }]);
     const say = b0.tasks[0];
     const pick = b0.tasks[1];
     if (say.kind !== 'say' || pick.kind !== 'pick') throw new Error();
@@ -55,7 +55,20 @@ describe('bảng tin làng', () => {
     const b1 = onPick(onPick(r.board, pick.item), pick.item);
     const b2 = onAsk(b1);
     r = boardReward(r.board, b2);
+    expect(r.coins).toBe(2 * TASK_COINS);
+    const count = r.board.tasks.find((t) => t.kind === 'count');
+    if (count?.kind !== 'count') throw new Error();
+    // Sai lượng từ thì chưa tính
+    const wrong = onSay(r.board, 'zhangayi', () => false, count.phrase.replace(/[杯朵棵本只]/, '个'));
+    expect(wrong.tasks.find((t) => t.kind === 'count')!.done).toBe(count.phrase.includes('个'));
+    const b3 = onSay(r.board, 'zhangayi', () => false, `我要${count.phrase}。`);
+    const b4 = onKill(onKill(b3, 'rabbit'), 'rabbit');
+    r = boardReward(r.board, b4);
     expect(r.coins).toBe(2 * TASK_COINS + ALL_BONUS);
     expect(boardReward(r.board, onAsk(r.board)).coins).toBe(0);
+  });
+  it('chữ số máy nghe được đổi thành chữ Hán, 2 thành 两', () => {
+    expect(normCount('我要3朵花！')).toBe('我要三朵花');
+    expect(normCount('2杯茶')).toBe('两杯茶');
   });
 });

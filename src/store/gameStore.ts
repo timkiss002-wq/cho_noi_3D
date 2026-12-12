@@ -4,6 +4,8 @@ import type { Intent, ItemDef } from '../nlu/matcher';
 import { levelFromXp } from '../economy/level';
 import type { Loot } from '../combat/combat';
 import missionsJson from '../data/missions.json';
+import vocabJson from '../data/vocab.json';
+import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import { missionTalk as missionStep, type MissionDef, type Missions } from '../quest/missions';
 import { addToInventory, type Inventory } from '../inventory/inventory';
@@ -24,7 +26,7 @@ import { directionReply, findPlace, isAskWhere, type Place } from '../story/dire
 import { player } from '../characters/playerState';
 import signsJson from '../data/signs.json';
 import { answers, candidates, grade, type ReviewState, type VocabEntry } from '../review/review';
-import { boardReward, makeBoard, onAsk, onPick, onSay, today, type Board } from '../review/board';
+import { COUNT_NOUNS, boardReward, makeBoard, onAsk, onKill, onPick, onSay, today, type Board } from '../review/board';
 import { cam } from '../camera/cameraState';
 
 export const ITEMS = itemsJson as (ItemDef & { food?: number })[];
@@ -48,6 +50,8 @@ export const VOCAB: VocabEntry[] = (() => {
 })();
 export const RESPAWN_MS = 45_000;
 export const MISSIONS = missionsJson as MissionDef[];
+/** Mọi từ người chơi có thể gặp trong game (để tính cấp HSK của người chơi) */
+export const CURRICULUM: string[] = [...new Set([...VOCAB.map((v) => v.zh), ...(vocabJson as { zh: string }[]).map((w) => w.zh), ...COUNT_NOUNS.map(([n]) => n)])];
 /** Tên hiển thị của quái / đồ theo id (cho nhiệm vụ) */
 export function thingName(id: string): { zh: string; vi: string } {
   const m = (monstersJson as { id: string; zh: string; vi: string }[]).find((x) => x.id === id);
@@ -161,7 +165,7 @@ export interface GameState extends Progress {
   /** Nói với NPC giao nhiệm vụ (村长…); null nếu không liên quan */
   missionTalk(npcId: string, text: string, intent: Intent): Reply | null;
   /** Báo sự kiện cho bảng tin */
-  boardEvent(e: { kind: 'say'; npc: string; text: string } | { kind: 'pick'; item: string } | { kind: 'ask' }): void;
+  boardEvent(e: { kind: 'say'; npc: string; text: string } | { kind: 'pick'; item: string } | { kind: 'ask' } | { kind: 'kill'; monster: string }): void;
   /** Chấm câu trả lời ôn tập; trả về đúng/sai */
   reviewAnswer(v: VocabEntry, text: string): boolean;
   /** Từ ghi vào sổ khi gặp trong trò chơi (hái, mua…) */
@@ -201,9 +205,13 @@ export const useGame = create<GameState>((set, get) => ({
   ensureBoard() {
     const s = get();
     if (s.board && s.board.date === today()) return s.board;
-    const words = candidates(s.wordbook, VOCAB);
+    const all = candidates(s.wordbook, VOCAB);
+    // Việc hằng ngày ưu tiên từ HSK 1–2
+    const easy = all.filter((w) => (hskLevel(w.zh) ?? 9) <= 2);
+    const words = easy.length ? easy : all;
     const npcs = (npcsJson as { id: string; name: string; role: string }[]).filter((n) => n.role !== 'parrot');
-    const board = makeBoard(today(), words, npcs, GATHERS);
+    const prey = (monstersJson as { id: string; zh: string; level: number; spawn: unknown[] }[]).filter((m) => m.level <= 1 && m.spawn.length > 0);
+    const board = makeBoard(today(), words, npcs, GATHERS, prey);
     const progress = { ...progressOf(s), board };
     saveJson(SAVE_KEY, progress);
     set(progress);
@@ -212,14 +220,14 @@ export const useGame = create<GameState>((set, get) => ({
   boardEvent(e) {
     const s = get();
     const before = s.ensureBoard();
-    const after = e.kind === 'say' ? onSay(before, e.npc, (w) => answers(e.text, w)) : e.kind === 'pick' ? onPick(before, e.item) : onAsk(before);
+    const after = e.kind === 'say' ? onSay(before, e.npc, (w) => answers(e.text, w), e.text) : e.kind === 'pick' ? onPick(before, e.item) : e.kind === 'kill' ? onKill(before, e.monster) : onAsk(before);
     const { coins, board } = boardReward(before, after);
     if (board === before) return;
     const st = get();
     const progress = { ...progressOf(st), board, stall: coins ? { ...st.stall, coins: st.stall.coins + coins } : st.stall };
     saveJson(SAVE_KEY, progress);
     set(progress);
-    if (coins) st.showToast(`📜 Bảng tin: xong việc · +${coins} xu` + (board.claimed && !before.claimed ? ' (xong cả 3 việc hôm nay!)' : ''));
+    if (coins) st.showToast(`📜 Bảng tin: xong việc · +${coins} xu` + (board.claimed && !before.claimed ? ' (xong cả bảng hôm nay!)' : ''));
   },
   reviewAnswer(v, text) {
     const s = get();
@@ -318,6 +326,7 @@ export const useGame = create<GameState>((set, get) => ({
     const progress = { ...progressOf(s), kills };
     saveJson(SAVE_KEY, progress);
     set(progress);
+    get().boardEvent({ kind: 'kill', monster: monsterId });
   },
   missionTalk(npcId, text, intent) {
     const s = get();
