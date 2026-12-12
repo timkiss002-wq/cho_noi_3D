@@ -1,0 +1,32 @@
+/** Ba mức đồ họa. Trung bình: có bóng đổ nhỏ và bloom nhẹ, ít hạt hơn, độ phân giải 1×. */
+export type Quality = 'high' | 'medium' | 'low';
+
+export interface QualityPreset {
+  shadows: boolean;
+  shadowMap: number;
+  dpr: number | [number, number];
+  postfx: 'full' | 'light' | 'none';
+  antialias: boolean;
+  /** Thác nước, cây lớn, sương mù bản nhẹ */
+  lite: boolean;
+  grass: number;
+  glowPlants: number;
+  lanterns: number;
+  fireflies: number;
+  sparkles: number;
+  clouds: number;
+}
+
+export const QUALITY: Record<Quality, QualityPreset> = {
+  high: { shadows: true, shadowMap: 1024, dpr: [1, 1.5], postfx: 'full', antialias: false, lite: false, grass: 2600, glowPlants: 160, lanterns: 36, fireflies: 220, sparkles: 120, clouds: 22 },
+  medium: { shadows: true, shadowMap: 512, dpr: 1, postfx: 'light', antialias: false, lite: false, grass: 1500, glowPlants: 100, lanterns: 24, fireflies: 130, sparkles: 0, clouds: 16 },
+  low: { shadows: false, shadowMap: 512, dpr: 1, postfx: 'none', antialias: true, lite: true, grass: 700, glowPlants: 60, lanterns: 14, fireflies: 70, sparkles: 0, clouds: 10 },
+};
+
+export const QUALITY_LABEL: Record<Quality, string> = {
+  high: 'Cao (bloom, bóng đổ, nhiều hạt)',
+  medium: 'Trung bình (bóng nhẹ, bloom nhẹ)',
+  low: 'Thấp (cho máy yếu)',
+};
+
+export const presetOf = (q: string | undefined): QualityPreset => QUALITY[(q as Quality) in QUALITY ? (q as Quality) : 'high'];

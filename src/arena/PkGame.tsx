@@ -11,6 +11,7 @@ import { answers } from '../review/review';
 import { WORDS } from '../language/vocab';
 import { useGame } from '../store/gameStore';
 import { PK_TIERS } from './arena';
+import { playSfx } from '../audio/sfx';
 import { PK_HP, pkOver, pkTurn, pkWords, type PkState } from './pk';
 
 const MAX_ROUNDS = 10;
@@ -34,6 +35,7 @@ export function PkGame() {
     const next = pkTurn(hp, false);
     setHp(next);
     setPhase('wrong');
+    playSfx('wrong');
     useGame.getState().meetWord(w.zh);
     void speak(`是“${w.zh}”。`);
     setHeard(text);
@@ -57,6 +59,7 @@ export function PkGame() {
     setHp(pkTurn(hp, true));
     setScore((s) => s + 1);
     setPhase('right');
+    playSfx('correct');
     void speak(`对！${w.zh}！`);
   }
 

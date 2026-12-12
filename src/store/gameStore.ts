@@ -6,6 +6,7 @@ import type { Loot } from '../combat/combat';
 import missionsJson from '../data/missions.json';
 import vocabJson from '../data/vocab.json';
 import { languageLevel } from '../language/level';
+import { playSfx, setSfxEnabled } from '../audio/sfx';
 import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import gearJson from '../data/gear.json';
@@ -81,7 +82,8 @@ export const QUESTS = questsJson as Quest[];
 export interface Area { id: string; name: string; zh: string; island: string; requiredLevel: number; bridge?: string }
 export const AREAS = areasJson as Area[];
 
-export type Quality = 'high' | 'low';
+export type { Quality } from '../settings/quality';
+import type { Quality } from '../settings/quality';
 
 export interface Settings {
   quality: Quality;
@@ -93,6 +95,8 @@ export interface Settings {
   hudQuestOpen: boolean;
   /** Dòng hướng dẫn phím đang mở */
   hudHelpOpen: boolean;
+  /** Hiệu ứng âm thanh */
+  sound: boolean;
 }
 
 const SETTINGS_KEY = 'cho-noi.settings';
@@ -218,7 +222,7 @@ export interface GameState extends Progress {
 
 export const useGame = create<GameState>((set, get) => ({
   ...loadJson<Progress>(SAVE_KEY, freshProgress),
-  settings: loadJson<Settings>(SETTINGS_KEY, { quality: 'high', sensitivity: 1, invertY: false, alwaysReveal: false, hudQuestOpen: true, hudHelpOpen: false }),
+  settings: loadJson<Settings>(SETTINGS_KEY, { quality: 'high', sensitivity: 1, invertY: false, alwaysReveal: false, hudQuestOpen: true, hudHelpOpen: false, sound: true }),
   started: false,
   paused: false,
   cinematic: false,
@@ -254,6 +258,7 @@ export const useGame = create<GameState>((set, get) => ({
     const progress = { ...progressOf(s), arena: { ...arena, duels: first ? [...arena.duels, monsterId] : arena.duels }, stall: { ...s.stall, coins: s.stall.coins + bonus } };
     saveJson(SAVE_KEY, progress);
     set(progress);
+    playSfx('win');
     s.showToast(`🏆 胜利！Thắng ${def.zh} (${def.vi})` + (bonus ? ` · thưởng đấu trường +${bonus} xu` : ''));
   },
   finishPk(tier, won, score) {
@@ -298,6 +303,7 @@ export const useGame = create<GameState>((set, get) => ({
   reviewAnswer(v, text) {
     const s = get();
     const ok = answers(text, v);
+    playSfx(ok ? 'correct' : 'wrong');
     const review = grade(s.review, v.zh, ok, Date.now());
     const progress = { ...progressOf(s), review, stall: ok ? { ...s.stall, coins: s.stall.coins + 1 } : s.stall };
     saveJson(SAVE_KEY, progress);
@@ -345,6 +351,7 @@ export const useGame = create<GameState>((set, get) => ({
 
   setSettings(p) {
     const settings = { ...get().settings, ...p };
+    setSfxEnabled(settings.sound !== false);
     saveJson(SETTINGS_KEY, settings);
     set({ settings });
   },
@@ -504,6 +511,7 @@ export const useGame = create<GameState>((set, get) => ({
     get().meetWord(monsterZh);
     for (const id of Object.keys(loot.items)) if (KEY_ITEMS[id]) get().meetWord(KEY_ITEMS[id].hanzi);
     const after = levelFromXp(xp);
+    playSfx(after > before ? 'levelup' : 'coin');
     s.showToast(`Nhặt: ${[...names, `${loot.gold} xu`, `${loot.xp} XP`].join(' · ')}${after > before ? ` · Lên cấp ${after}!` : ''}`);
   },
 
@@ -644,3 +652,4 @@ export function lockedBridges(level: number): string[] {
 
 
 function npcsForWhere() { return npcsJson as { id: string; name: string; nameVi: string; position?: number[] }[]; }
+setSfxEnabled(useGame.getState().settings.sound !== false);

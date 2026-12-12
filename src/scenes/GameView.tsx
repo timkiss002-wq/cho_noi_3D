@@ -1,3 +1,4 @@
+import { presetOf } from '../settings/quality';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { loadRobot } from '../characters/robotModel';
@@ -44,7 +45,8 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   const minigame = useGame((s) => s.minigame);
   const nearSign = useGame((s) => s.nearSign);
   const cinematic = useGame((s) => s.cinematic);
-  const low = useGame((s) => s.settings.quality === 'low');
+  const quality = useGame((s) => s.settings.quality);
+  const q = presetOf(quality);
   const [active, setActive] = useState(true);
   useEffect(() => { loadRobot().then(() => setActive(false), () => setActive(false)); }, []);
   const lastUnlock = useRef(0);
@@ -122,11 +124,11 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   return (
     <div className="gameview" ref={canvasHost} onMouseDown={() => { const g = useGame.getState(); if (g.started && !g.paused && !g.dialogueNpc && !g.minigame) lock(); }}>
       <Canvas
-        key={low ? 'low' : 'high'}
+        key={quality}
         frameloop={hidden ? 'never' : 'always'}
-        shadows={low ? false : { type: PCFShadowMap }}
-        dpr={low ? 1 : [1, 1.5]}
-        gl={{ antialias: low, powerPreference: 'high-performance' }}
+        shadows={q.shadows ? { type: PCFShadowMap } : false}
+        dpr={q.dpr}
+        gl={{ antialias: q.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 55, near: 0.1, far: 900, position: [0, 4, 12] }}
       >
         <Suspense fallback={null}>
@@ -143,7 +145,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <CombatSystem />
           <ThirdPersonCamera />
           <CinematicCamera />
-          {!low && <PostFX />}
+          {q.postfx !== 'none' && <PostFX light={q.postfx === 'light'} />}
         </Suspense>
       </Canvas>
       {started && <Hud />}

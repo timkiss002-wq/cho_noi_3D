@@ -1,7 +1,12 @@
 import { Bloom, EffectComposer, Vignette, SMAA } from '@react-three/postprocessing';
 
 /** Hậu kỳ nhẹ: bloom cho vật phát sáng (ngưỡng cao để không chói), viền tối nhẹ. Tắt ở chế độ đồ họa thấp. */
-export function PostFX() {
+export function PostFX({ light = false }: { light?: boolean }) {
+  if (light) return (
+    <EffectComposer multisampling={0}>
+      <Bloom intensity={0.5} luminanceThreshold={0.9} luminanceSmoothing={0.2} />
+    </EffectComposer>
+  );
   return (
     <EffectComposer multisampling={0}>
       <SMAA />

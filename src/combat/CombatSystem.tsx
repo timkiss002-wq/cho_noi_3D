@@ -11,6 +11,7 @@ import { stepMonster, damageMonster } from './ai';
 import { ATTACKS, BLOCK_ARC, DODGE, STAMINA_REGEN, STAMINA_MAX, angleTo, calcDamage, inArc, playerStats, resolveHitOnPlayer, rollLoot } from './combat';
 import { addDrop, addFloat, addProjectile, bolts, cancelDuel, clock, commands, drops, duel, fighter, monsters, projectiles, resetFighter, skillReady } from './runtime';
 import { ARENA, ARENA_LEAVE } from '../arena/arena';
+import { playSfx } from '../audio/sfx';
 import skillsJson from '../data/skills.json';
 import { canCast, type SkillDef } from './skills';
 import { speak } from '../speech/tts';
@@ -90,6 +91,7 @@ function hitMonster(m: Monster, dmg: number, color: string, big: boolean) {
   const g = useGame.getState();
   const now = clock.now;
   const died = damageMonster(m, dmg, now);
+  playSfx(died ? 'win' : 'hit');
   const y = (groundHeight(m.x, m.z, physics.world) ?? 0) + 1.2 * m.def.size + 0.6;
   addFloat({ x: m.x, y, z: m.z, text: `${dmg}`, color, big });
   if (died) {
@@ -117,6 +119,7 @@ function castSkill(id: string, stats: { attack: number; maxHp: number }) {
     return false;
   }
   skillReady[s.id] = now + s.cooldown;
+  playSfx('skill');
   fighter.stamina -= s.stamina;
   addFloat({ x: player.pos.x, y: py + 0.3, z: player.pos.z, text: s.zh, color: '#ffd9a0', big: true });
   void speak(s.zh, 1);
@@ -302,6 +305,7 @@ export function CombatSystem() {
         const py = player.pos.y + 2;
         if (r.dodged) { addFloat({ x: player.pos.x, y: py, z: player.pos.z, text: '闪开！', color: '#9fd3ff' }); continue; }
         fighter.hp = Math.max(0, fighter.hp - r.damage);
+        playSfx('hurt');
         fighter.hurtAt = now;
         addFloat({ x: player.pos.x, y: py, z: player.pos.z, text: r.blocked ? `挡住 -${r.damage}` : `-${r.damage}`, color: r.blocked ? '#b8c4ff' : '#ff5a5a' });
         if (fighter.hp <= 0) {

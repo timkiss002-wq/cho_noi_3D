@@ -1,3 +1,4 @@
+import { QUALITY_LABEL, type Quality } from '../settings/quality';
 import { useState } from 'react';
 import { ITEMS, QUESTS, AREAS, GATHERS, GEAR, JOBS, KEY_ITEMS, selectLevel, useGame } from '../store/gameStore';
 import { gearBonus } from '../economy/smith';
@@ -117,15 +118,15 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
         <section>
           <h3>Cài đặt</h3>
           <label className="row">Đồ họa
-            <select value={settings.quality} onChange={(e) => setSettings({ quality: e.target.value as 'high' | 'low' })}>
-              <option value="high">Cao (bloom, bóng đổ, nhiều hạt)</option>
-              <option value="low">Thấp (cho máy yếu)</option>
+            <select value={settings.quality} onChange={(e) => setSettings({ quality: e.target.value as Quality })}>
+              {(['high', 'medium', 'low'] as Quality[]).map((k) => <option key={k} value={k}>{QUALITY_LABEL[k]}</option>)}
             </select>
           </label>
           <label className="row">Độ nhạy chuột
             <input type="range" min={0.3} max={2.5} step={0.1} value={settings.sensitivity} onChange={(e) => setSettings({ sensitivity: Number(e.target.value) })} />
             <span>{settings.sensitivity.toFixed(1)}</span>
           </label>
+          <label className="row"><input type="checkbox" checked={settings.sound !== false} onChange={(e) => setSettings({ sound: e.target.checked })} /> Hiệu ứng âm thanh (đánh, nhặt xu, đúng/sai)</label>
           <label className="row"><input type="checkbox" checked={settings.alwaysReveal} onChange={(e) => setSettings({ alwaysReveal: e.target.checked })} /> Luôn hiện pinyin và nghĩa (mặc định tắt: chỉ hiện chữ Hán, giữ <kbd>Tab</kbd> để xem)</label>
           <label className="row"><input type="checkbox" checked={settings.invertY} onChange={(e) => setSettings({ invertY: e.target.checked })} /> Đảo trục dọc chuột</label>
         </section>

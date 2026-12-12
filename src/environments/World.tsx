@@ -1,3 +1,4 @@
+import { presetOf } from '../settings/quality';
 import { Forest } from './Forest';
 import { Smithy } from './Smithy';
 import { Library } from './Library';
@@ -18,16 +19,17 @@ import { lockedBridges, selectLevel, useGame } from '../store/gameStore';
 
 /** Ghép toàn bộ tiểu cảnh; mỗi phần là một component riêng, số lượng hạt/cỏ theo mức đồ họa. */
 export function World() {
-  const low = useGame((s) => s.settings.quality === 'low');
+  const q = presetOf(useGame((s) => s.settings.quality));
+  const low = q.lite;
   const level = useGame(selectLevel);
   useEffect(() => { rebuildPhysics(lockedBridges(level)); }, [level]);
   return (
     <>
       <Sky />
-      <EnvironmentLighting shadows={!low} low={low} />
+      <EnvironmentLighting shadows={q.shadows} low={q.shadowMap < 1024} />
       <AtmosphericFog low={low} />
       <Mountains />
-      <Clouds count={low ? 10 : 22} />
+      <Clouds count={q.clouds} />
       <FloatingIslands />
       <StoneBridges />
       <ChineseBuildings />
@@ -39,11 +41,11 @@ export function World() {
       <Smithy />
       <Library />
       <Arena />
-      <Grass count={low ? 700 : 2600} />
-      <GlowingPlants count={low ? 60 : 160} />
-      <FloatingLanterns count={low ? 14 : 36} />
-      <Fireflies count={low ? 70 : 220} />
-      {!low && <GlowParticles count={120} />}
+      <Grass count={q.grass} />
+      <GlowingPlants count={q.glowPlants} />
+      <FloatingLanterns count={q.lanterns} />
+      <Fireflies count={q.fireflies} />
+      {q.sparkles > 0 && <GlowParticles count={q.sparkles} />}
     </>
   );
 }
