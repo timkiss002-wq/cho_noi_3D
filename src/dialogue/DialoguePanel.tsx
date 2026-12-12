@@ -11,7 +11,9 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { GATHERS, ITEMS, JOBS, QUESTS, STORY, useGame } from '../store/gameStore';
+import { GATHERS, ITEMS, JOBS, QUESTS, STORY, VOCAB, useGame } from '../store/gameStore';
+import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '../review/review';
+import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
 import type { NpcDef } from '../npc/NpcLayer';
 
@@ -29,7 +31,17 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const jobsDoneN = useGame((s) => s.jobs.done);
   const step = currentStep(storyAt, STORY, jobsDoneN);
   const myStep = step && step.npc === npc.id ? step : null;
-  const opening: Reply = myStep ? { ...myStep.intro, mood: 'asking' } : { ...npc.greeting, mood: 'happy' };
+  const parrot = npc.role === 'parrot';
+  // Ôn tập: dân làng (60%) hoặc vẹt hỏi lại một từ đã gặp đến hạn ôn.
+  const [quiz, setQuiz] = useState<VocabEntry | null>(() => {
+    if (myStep || !(parrot || npc.role === 'villager')) return null;
+    if (!parrot && Math.random() > 0.6) return null;
+    const g = useGame.getState();
+    return pickDue(candidates(g.wordbook, VOCAB), g.review, Date.now());
+  });
+  const opening: Reply = myStep ? { ...myStep.intro, mood: 'asking' }
+    : quiz ? reviewQuestion(quiz, parrot ? 'parrot' : 'npc')
+    : { ...npc.greeting, mood: 'happy' };
   const [bubble, setBubble] = useState<Reply>(opening);
   const [last, setLast] = useState<MatchResult | null>(null);
   const [alts, setAlts] = useState<string[]>([]);
@@ -64,13 +76,26 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     const g = useGame.getState();
     let reply: Reply;
     const intent = r.intent;
-    const where = g.askWhere(r.heard);
-    const story = where ? null : g.storyTalk(npc.id, r.heard, intent);
-    if (where) {
+    g.boardEvent({ kind: 'say', npc: npc.id, text: alternatives[0] ?? '' });
+    const where = quiz || parrot ? null : g.askWhere(r.heard);
+    const story = where || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
+    if (quiz) {
+      const ok = g.reviewAnswer(quiz, alternatives.find((a) => answers(a, quiz)) ?? alternatives[0] ?? '');
+      reply = ok
+        ? { zh: parrot ? `对！对！${quiz.zh}！${quiz.zh}！` : `对了！“${quiz.zh}”。你真棒！`, vi: `Đúng rồi: ${quiz.zh} (${quiz.pinyin}) = ${quiz.vi}. +1 xu`, mood: 'happy' }
+        : { zh: `不对，是“${quiz.zh}”。`, vi: `Chưa đúng. “${quiz.vi}” là ${quiz.zh} (${quiz.pinyin}). Lần sau sẽ hỏi lại sớm.`, mood: 'confused' };
+      setQuiz(null);
+    } else if (parrot) {
+      const w = longestMatch(alternatives[0] ?? '', VOCAB.map((v) => ({ ...v, id: v.zh, names: [v.zh] })));
+      if (!w) reply = { zh: '听不懂！听不懂！', vi: '🦜 Không hiểu! Hãy nói một từ bạn đã học (tên món ăn, cây, biển hiệu…).', mood: 'confused' };
+      else if (g.teachParrot(w.zh) === 'new') reply = { zh: `${w.zh}！${w.zh}！谢谢！`, vi: `🦜 Vẹt học được “${w.zh}” (${w.pinyin}: ${w.vi}). +1 xu`, mood: 'happy' };
+      else reply = { zh: `${w.zh}！${w.zh}！我会了！`, vi: `🦜 Vẹt biết từ này rồi. Dạy từ khác đi!`, mood: 'neutral' };
+    } else if (where) {
       reply = where;
     } else if (story) {
       reply = story;
     } else if (intent.type === 'ask_meaning') {
+      g.boardEvent({ kind: 'ask' });
       // Hỏi nghĩa: món được nhắc tới, nếu không thì biển vừa nhìn, nếu không thì tên NPC này.
       const it = intent.itemId ? ITEMS.find((i) => i.id === intent.itemId) : undefined;
       const entry = it ? { zh: it.hanzi, pinyin: it.pinyin, vi: it.vi, words: [] as [string, string, string][] } : lookupSign(g.lastSign ?? npc.name);

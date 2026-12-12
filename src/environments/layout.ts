@@ -46,6 +46,9 @@ export const SMALL_TREES: [number, number, number][] = [
   [-25, -2, 1], [-29, -9.5, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-4, -31, 1.1], [3.5, -28.4, 1],
 ];
 
+/** Bảng tin làng 公告栏 bên đường */
+export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
+
 export const LANTERN_POSTS = [-8.5, -3.5, 1.5, 6.5];
 export const TABLES: [number, number][] = [[-6.5, 5.4], [-2.6, 5.4], [2.4, 5.4]];
 
@@ -90,6 +93,7 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
     circles.push({ x, z, r: 0.35 * s, minY: isl?.y ?? 0, maxY: (isl?.y ?? 0) + 5 });
   }
   for (const [x, z] of TABLES) circles.push({ x, z, r: 1.05, minY: 0, maxY: 0.8 });
+  circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
   circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });
   // Sông: chặn trừ đoạn cầu nhỏ.

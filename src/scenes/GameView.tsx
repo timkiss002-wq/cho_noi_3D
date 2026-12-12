@@ -10,6 +10,7 @@ import { ReadingSystem } from '../reading/ReadingSystem';
 import { Gatherables, GatherSystem } from '../gather/Gatherables';
 import { VoiceCommand } from '../gather/VoiceCommand';
 import { Beacon } from '../story/Beacon';
+import { NoticeBoard } from '../review/NoticeBoard';
 import { ShopGame } from '../minigames/ShopGame';
 import { RiddleGame } from '../minigames/RiddleGame';
 import { ThirdPersonCamera } from '../camera/ThirdPersonCamera';
@@ -116,6 +117,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <Gatherables />
           <GatherSystem />
           <Beacon />
+          <NoticeBoard />
           <ThirdPersonCamera />
           <CinematicCamera />
           {!low && <PostFX />}

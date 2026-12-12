@@ -272,5 +272,23 @@
         "vi": "Em nói lại lần nữa, chậm chút nhé."
       }
     }
+  },
+  {
+    "id": "yingwu",
+    "name": "鹦鹉",
+    "nameVi": "Vẹt quán trà",
+    "role": "parrot",
+    "model": "parrot",
+    "position": [
+      6.0,
+      0,
+      0.4
+    ],
+    "facing": 0,
+    "talkRadius": 1.8,
+    "greeting": {
+      "zh": "你好！你好！教我一个词！",
+      "vi": "🦜 Xin chào! Xin chào! Dạy tôi một từ đi! (Nói một từ bạn đã học.)"
+    }
   }
 ]

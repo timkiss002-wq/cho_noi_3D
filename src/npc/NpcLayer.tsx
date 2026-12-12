@@ -5,6 +5,7 @@ import { loadRobot } from '../characters/robotModel';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Color, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three';
 import { Boss, type NpcLook } from './Boss';
+import { ParrotNpc } from './Parrot';
 import { npcPositions } from './registry';
 import { NameTag } from '../components/TextSprite';
 import { naturalHeight } from '../characters/Player';
@@ -14,7 +15,7 @@ import { currentStep } from '../story/story';
 import npcsJson from '../data/npcs.json';
 
 export interface NpcDef {
-  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist'; model: 'robot' | NpcLook;
+  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot'; model: 'robot' | 'parrot' | NpcLook;
   position?: number[]; facing?: number; path?: number[][]; speed?: number; tint?: string; talkRadius: number;
   greeting: { zh: string; vi: string };
   lines?: Record<string, { zh: string; vi: string }>;
@@ -139,7 +140,7 @@ function WalkerNpc({ def }: { def: NpcDef }) {
 export function NpcLayer() {
   return (
     <>
-      {NPCS.map((n) => (n.model !== 'robot' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
+      {NPCS.map((n) => (n.model === 'parrot' ? <ParrotNpc key={n.id} def={n} /> : n.model !== 'robot' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
     </>
   );
 }

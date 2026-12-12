@@ -52,6 +52,14 @@ npm run preview    # chạy thử bản build
 - Bắt đầu với 10 xu, 80 no. Cây hái xong mọc lại sau 45 giây. Mỗi lần nói được ghi vào nhật ký CSV (`gather:<id>`, ý định `voice_pick` / `voice_partial` / `voice_wrong` / `voice_eat`…).
 - Thêm `?debug` vào URL để lộ `window.__cn` cho kiểm thử tự động.
 
+## Câu chuyện, mini-game, ôn tập
+
+- Câu chuyện “Lễ hội đèn lồng” (`src/data/story.json`): mở sau việc đầu tiên của 王奶奶. 孙爷爷 → 陈医生 → 孙爷爷 → 张阿姨 → 赵老师 (猜灯谜) → 老板 (你当老板). Thêm bước mới chỉ cần sửa JSON (kiểu `accept`, `say`, `give`, `minigame`).
+- Hỏi đường với mọi NPC hoặc giữ T: 药店在哪儿？ / 茶馆怎么走？ → trả lời theo hướng đang nhìn (前面/后面/左边/右边) + cột sáng (`src/data/places.json`).
+- Mini-game: 你当老板 (nói chuyện với 老板 → nút mini-game; nghe khách gọi món, chọn đúng, nói tổng tiền), 猜灯谜 (赵老师; ghép chữ 日+月=明, `src/data/riddles.json`).
+- Ôn tập: bảng tin 公告栏 (3 việc/ngày từ sổ từ), vẹt 鹦鹉 cạnh quán trà (dạy từ, vẹt nhại lại khi bạn đứng gần, vẹt đố lại), dân làng đôi khi hỏi “… 中文怎么说？” theo lịch Leitner (`src/review/`).
+- Tài liệu thiết kế, chấm điểm 55 ý tưởng: https://claude.ai/artifact/8dBWzxhmJqDLNLBGJgpscv
+
 ## Cấu trúc
 
 ```

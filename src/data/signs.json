@@ -393,5 +393,28 @@
         "câu đố"
       ]
     ]
+  },
+  {
+    "zh": "鹦鹉",
+    "pinyin": "yīngwǔ",
+    "vi": "con vẹt",
+    "words": []
+  },
+  {
+    "zh": "公告栏",
+    "pinyin": "gōnggàolán",
+    "vi": "bảng tin",
+    "words": [
+      [
+        "公告",
+        "gōnggào",
+        "thông báo"
+      ],
+      [
+        "栏",
+        "lán",
+        "bảng, cột"
+      ]
+    ]
   }
 ]

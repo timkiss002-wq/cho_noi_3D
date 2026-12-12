@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
 import { AREAS, GATHERS, JOBS, KEY_ITEMS, QUESTS, STORY, selectLevel, useGame } from '../store/gameStore';
@@ -26,6 +27,8 @@ export function Hud() {
   const jobsDone = useGame((s) => s.jobs.done);
   const keyItems = useGame((s) => s.keyItems);
   const step = currentStep(storyAt, STORY, jobsDone);
+  const board = useGame((s) => s.board);
+  useEffect(() => { useGame.getState().ensureBoard(); }, []);
   const stepNpc = step ? ALL_NPCS.find((n) => n.id === step.npc) : undefined;
   const jobG = job ? GATHERS.find((g) => g.id === job.item)! : null;
   const spotG = nearSpot ? GATHERS.find((g) => g.id === nearSpot.split(':')[0]) : undefined;
@@ -69,6 +72,20 @@ export function Hud() {
           </>
         )}
         {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện: đã xong phần hiện có ✔ (còn tiếp)</div>}
+        {board && (
+          <>
+            <div className="hq-label job">📜 Bảng tin hôm nay <span lang="zh-CN">公告栏</span> · {board.tasks.filter((t) => t.done).length}/3</div>
+            <ul className="board">
+              {board.tasks.map((t) => (
+                <li key={t.id} className={t.done ? 'done' : ''}>
+                  {t.kind === 'say' && <>Nói <b lang="zh-CN">{t.word.zh}</b> <span className="py">{t.word.pinyin}</span> ({t.word.vi}) với <b lang="zh-CN">{t.npcName}</b></>}
+                  {t.kind === 'pick' && <>Hái {t.need} <b lang="zh-CN">{t.itemZh}</b> ({Math.min(t.have, t.need)}/{t.need})</>}
+                  {t.kind === 'ask' && <>Hỏi nghĩa một biển: <b lang="zh-CN">这个汉字是什么意思？</b></>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <div className="hq-label job">Việc kiếm xu · <span lang="zh-CN">王奶奶</span></div>
         {job && jobG ? (
           <ul>

@@ -67,6 +67,7 @@ export function VoiceCommand() {
         reply = g.eatItem(action.itemId);
         break;
       case 'meaning': {
+        g.boardEvent({ kind: 'ask' });
         const it = action.itemId ? ITEMS.find((i) => i.id === action.itemId) : undefined;
         const plant = spotId ? G(spotId) : undefined;
         const zh = g.nearSign ?? g.lastSign;
