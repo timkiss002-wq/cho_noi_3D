@@ -114,6 +114,12 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 - Xong việc săn hổ, ông giao tiếp 找三朵蓝色的花 (dạy 蓝色, 花, 朵, 找 trước).
 - Nhiệm vụ mới chỉ cần thêm vào `src/data/missions.json`; kiểm thử kiểm tra NPC, từ cần dạy, quái, đồ có tồn tại.
 
+## Lò rèn 铁匠 (Phase 4)
+
+- 铁匠 đứng cạnh 客栈, bên đe và lò đỏ. Nói 我要买一把木剑, 铁剑多少钱, 我要一件衣服, 我要卖老虎的牙齿.
+- Mỗi món có lượng từ riêng (把, 顶, 件, 双). Nói sai, thợ rèn sửa lại rồi vẫn bán.
+- Trang bị cộng công/thủ; xem và đổi trong menu Esc.
+
 ## Chuẩn từ vựng
 
 HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.

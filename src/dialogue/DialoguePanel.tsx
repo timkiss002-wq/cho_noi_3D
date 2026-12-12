@@ -11,7 +11,7 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { GATHERS, ITEMS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
+import { GATHERS, GEAR, ITEMS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
 import { missionFor, missionHsk, progressOf as missionProgress } from '../quest/missions';
 import { unintroduced, wordOf, levelLabel } from '../language/vocab';
 import { saysAny } from '../nlu/phrase';
@@ -67,6 +67,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const quest = npc.role === 'vendor' ? QUESTS[stall.questIndex] ?? null : null;
   const jobs = useGame((s) => s.jobs);
   const bag = useGame((s) => s.bag);
+  const gearOwned = useGame((s) => s.gear.owned);
   const herb = npc.role === 'herbalist';
   const job = herb ? JOBS.find((j) => j.id === (jobs.active ?? jobs.offer)) ?? null : null;
   const jobG = job ? GATHERS.find((g) => g.id === job.item)! : null;
@@ -145,6 +146,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = g.stallIntent(intent);
     } else if (npc.role === 'herbalist') {
       reply = g.jobIntent(intent);
+    } else if (npc.role === 'smith') {
+      reply = g.smithTalk(r.heard || alternatives[0] || '');
     } else {
       reply = villagerReply(npc.lines, intent);
     }
@@ -270,6 +273,17 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
                 <span className="mz" lang="zh-CN">{it.hanzi}</span>
                 <span className="mp">{it.pinyin}</span>
                 <span className="mv">{it.vi} · {it.price} xu/{it.measure} · trong giỏ: {bag[it.id] ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {npc.role === 'smith' && (
+          <div className="menu">
+            {GEAR.map((it) => (
+              <button key={it.id} className="menu-item" onClick={() => speak(`一${it.measure}${it.zh}`)} title="Nghe mẫu">
+                <span className="mz" lang="zh-CN">{it.zh}</span>
+                <span className="mp">{it.pinyin} · 一{it.measure}</span>
+                <span className="mv">{it.vi} · {it.price} xu · {it.atk ? `công +${it.atk}` : `thủ +${it.def}`}{gearOwned.includes(it.id) ? ' · đã có' : ''}</span>
               </button>
             ))}
           </div>

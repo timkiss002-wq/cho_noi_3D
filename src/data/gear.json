@@ -1,0 +1,7 @@
+[
+  { "id": "mujian", "zh": "木剑", "pinyin": "mùjiàn", "vi": "kiếm gỗ", "slot": "weapon", "measure": "把", "atk": 4, "def": 0, "price": 15 },
+  { "id": "tiejian", "zh": "铁剑", "pinyin": "tiějiàn", "vi": "kiếm sắt", "slot": "weapon", "measure": "把", "atk": 10, "def": 0, "price": 50 },
+  { "id": "maozi", "zh": "帽子", "pinyin": "màozi", "vi": "mũ", "slot": "head", "measure": "顶", "atk": 0, "def": 2, "price": 10 },
+  { "id": "yifu", "zh": "衣服", "pinyin": "yīfu", "vi": "áo (giáp vải)", "slot": "body", "measure": "件", "atk": 0, "def": 4, "price": 25 },
+  { "id": "xie", "zh": "鞋", "pinyin": "xié", "vi": "giày", "slot": "feet", "measure": "双", "atk": 0, "def": 1, "price": 8 }
+]

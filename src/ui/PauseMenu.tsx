@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ITEMS, QUESTS, AREAS, GATHERS, JOBS, selectLevel, useGame } from '../store/gameStore';
+import { ITEMS, QUESTS, AREAS, GATHERS, GEAR, JOBS, KEY_ITEMS, selectLevel, useGame } from '../store/gameStore';
+import { gearBonus } from '../economy/smith';
+import { playerStats } from '../combat/combat';
 import { downloadCsv, loadLog } from '../game/log';
 import { resetPlayer } from '../characters/playerState';
 import { lookupSign } from '../reading/signs';
@@ -18,6 +20,9 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
   const words = Object.entries(useGame((s) => s.wordbook)).sort((a, b) => b[1].first - a[1].first);
   const inv = Object.entries(inventory).filter(([, n]) => n > 0);
   const hunger = useGame((s) => s.hunger);
+  const gear = useGame((s) => s.gear);
+  const keyItems = useGame((s) => s.keyItems);
+  const equipGear = useGame((s) => s.equipGear);
   const bag = Object.entries(useGame((s) => s.bag)).filter(([, n]) => n > 0);
   const jobsDone = useGame((s) => s.jobs.done);
   const activeJob = JOBS.find((j) => j.id === useGame.getState().jobs.active);
@@ -62,11 +67,30 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
               })}
             </ul>
           )}
+          <h4>Trang bị · công {playerStats(level).attack + gearBonus(gear, GEAR).atk} · thủ {playerStats(level).defense + gearBonus(gear, GEAR).def}</h4>
+          {gear.owned.length === 0 ? <p className="muted">Chưa có trang bị. Gặp <b lang="zh-CN">铁匠</b> (thợ rèn, cạnh 客栈) nói 我要买一把木剑.</p> : (
+            <ul className="inv">
+              {gear.owned.map((id) => {
+                const g = GEAR.find((x) => x.id === id)!;
+                const on = gear.equip[g.slot] === id;
+                return <li key={id}><button className="small" onClick={() => equipGear(id)}>{on ? '✅ Đang dùng' : 'Dùng'}</button> <b lang="zh-CN">{g.zh}</b> <span className="py">{g.pinyin}</span> {g.vi} <span className="muted">({g.atk ? `công +${g.atk}` : `thủ +${g.def}`})</span></li>;
+              })}
+            </ul>
+          )}
+          {Object.keys(keyItems).length > 0 && (
+            <>
+              <h4>Đồ nhiệm vụ, chiến lợi phẩm</h4>
+              <ul className="inv">
+                {Object.entries(keyItems).map(([id, n]) => <li key={id}><b lang="zh-CN">{KEY_ITEMS[id]?.hanzi ?? id}</b> <span className="py">{KEY_ITEMS[id]?.pinyin}</span> {KEY_ITEMS[id]?.vi} × {n}</li>)}
+              </ul>
+            </>
+          )}
           <ul className="areas">
             {AREAS.map((a) => (
               <li key={a.id} className={level >= a.requiredLevel ? 'open' : ''}>
                 {level >= a.requiredLevel ? '✅' : '🔒'} {a.name} <span lang="zh-CN">{a.zh}</span> · cấp {a.requiredLevel}
-                {a.id !== 'market' && level >= a.requiredLevel && ' (đi qua cầu đá; nội dung sẽ có ở giai đoạn sau)'}
+                {a.id === 'forest' && ' (qua cầu nhỏ rồi cầu đá phía nam: 老虎, 兔子)'}
+                {a.id !== 'market' && a.id !== 'forest' && level >= a.requiredLevel && ' (đi qua cầu đá; nội dung sẽ có ở giai đoạn sau)'}
               </li>
             ))}
           </ul>

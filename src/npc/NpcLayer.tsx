@@ -16,7 +16,7 @@ import { currentStep } from '../story/story';
 import npcsJson from '../data/npcs.json';
 
 export interface NpcDef {
-  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot'; model: 'robot' | 'parrot' | NpcLook;
+  id: string; name: string; nameVi: string; role: 'vendor' | 'villager' | 'herbalist' | 'parrot' | 'smith'; model: 'robot' | 'parrot' | NpcLook;
   position?: number[]; facing?: number; path?: number[][]; speed?: number; tint?: string; talkRadius: number;
   greeting: { zh: string; vi: string };
   lines?: Record<string, { zh: string; vi: string }>;

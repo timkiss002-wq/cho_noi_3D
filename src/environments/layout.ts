@@ -54,6 +54,9 @@ export const SMALL_TREES: [number, number, number][] = [
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
 
+/** Đe và lò của 铁匠 */
+export const ANVIL = { x: -10.4, z: -2.2 };
+
 /** Biển rừng ở đầu cầu đảo E */
 export const FOREST_SIGN = { x: 0.4, z: 20.6, rot: Math.PI };
 
@@ -101,6 +104,7 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
     circles.push({ x, z, r: 0.35 * s, minY: isl?.y ?? 0, maxY: (isl?.y ?? 0) + 5 });
   }
   for (const [x, z] of TABLES) circles.push({ x, z, r: 1.05, minY: 0, maxY: 0.8 });
+  circles.push({ id: 'anvil', x: ANVIL.x - 0.4, z: ANVIL.z + 0.15, r: 0.9, minY: 0, maxY: 1.2 });
   circles.push({ id: 'forest-sign', x: FOREST_SIGN.x, z: FOREST_SIGN.z, r: 0.2, minY: -1, maxY: 2.4 });
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });

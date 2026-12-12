@@ -7,6 +7,8 @@ import missionsJson from '../data/missions.json';
 import vocabJson from '../data/vocab.json';
 import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
+import gearJson from '../data/gear.json';
+import { emptyGear, smithTalk as smithStep, BUYBACK, type GearDef, type GearState } from '../economy/smith';
 import { missionTalk as missionStep, type MissionDef, type Missions } from '../quest/missions';
 import { addToInventory, type Inventory } from '../inventory/inventory';
 import { addWord, type Wordbook } from '../reading/wordbook';
@@ -50,6 +52,7 @@ export const VOCAB: VocabEntry[] = (() => {
 })();
 export const RESPAWN_MS = 45_000;
 export const MISSIONS = missionsJson as MissionDef[];
+export const GEAR = gearJson as GearDef[];
 /** Mọi từ người chơi có thể gặp trong game (để tính cấp HSK của người chơi) */
 export const CURRICULUM: string[] = [...new Set([...VOCAB.map((v) => v.zh), ...(vocabJson as { zh: string }[]).map((w) => w.zh), ...COUNT_NOUNS.map(([n]) => n)])];
 /** Tên hiển thị của quái / đồ theo id (cho nhiệm vụ) */
@@ -97,9 +100,9 @@ function saveJson(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
 }
 
-interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions }
-const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {} };
-const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions });
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear });
 
 export interface GameState extends Progress {
   settings: Settings;
@@ -162,6 +165,10 @@ export interface GameState extends Progress {
   /** Số quái đã hạ theo id (cho nhiệm vụ săn) */
   kills: Record<string, number>;
   recordKill(monsterId: string): void;
+  /** Mua bán ở lò rèn 铁匠 */
+  smithTalk(text: string): Reply;
+  /** Mặc / cầm một món đã có */
+  equipGear(id: string): void;
   /** Nói với NPC giao nhiệm vụ (村长…); null nếu không liên quan */
   missionTalk(npcId: string, text: string, intent: Intent): Reply | null;
   /** Báo sự kiện cho bảng tin */
@@ -328,6 +335,30 @@ export const useGame = create<GameState>((set, get) => ({
     set(progress);
     get().boardEvent({ kind: 'kill', monster: monsterId });
   },
+  smithTalk(text) {
+    const s = get();
+    const out = smithStep(text, s.stall.coins, s.gear, GEAR, { ...s.bag, ...s.keyItems });
+    const keyItems = { ...s.keyItems };
+    if (out.sold) { keyItems[out.sold] = (keyItems[out.sold] ?? 0) - 1; if (keyItems[out.sold] <= 0) delete keyItems[out.sold]; }
+    const progress = { ...progressOf(s), stall: { ...s.stall, coins: s.stall.coins + out.coins }, gear: out.gear, keyItems };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    const bought = out.gear.owned.find((id) => !s.gear.owned.includes(id));
+    if (bought) { const g = GEAR.find((x) => x.id === bought)!; get().meetWord(g.zh); s.showToast(`Mua ${g.zh} (${g.vi})${g.atk ? ` · công +${g.atk}` : ''}${g.def ? ` · thủ +${g.def}` : ''}`); }
+    if (out.sold) s.showToast(`Bán ${BUYBACK[out.sold].zh} · +${out.coins} xu`);
+    return out.reply;
+  },
+  equipGear(id) {
+    const s = get();
+    const g = GEAR.find((x) => x.id === id);
+    if (!g || !s.gear.owned.includes(id)) return;
+    const equip = { ...s.gear.equip };
+    if (equip[g.slot] === id) delete equip[g.slot]; else equip[g.slot] = id;
+    const progress = { ...progressOf(s), gear: { ...s.gear, equip } };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+  },
+
   missionTalk(npcId, text, intent) {
     const s = get();
     const out = missionStep(MISSIONS, s.missions, npcId, text, intent, s.kills, { ...s.bag, ...s.keyItems }, thingName);

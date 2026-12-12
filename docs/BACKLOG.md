@@ -47,9 +47,16 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Bảng tin hằng ngày có 5 việc: nói một từ (ưu tiên HSK 1–2, có nhãn HSK), hái 2 cây, hỏi nghĩa biển, **nói cụm số lượng đúng lượng từ** (两杯水, 三朵花…; nói sai lượng từ không tính; máy nghe 3朵花 vẫn được), **hạ 2 兔子** ở rừng
 - [ ] Chuỗi nhiệm vụ hằng ngày theo cấp HSK 2 trở lên (khi có thêm nội dung HSK 2–3)
 
-## Phase 4–11 (chưa làm)
+## Phase 4: kinh tế và trang bị (xong bản đầu)
 
-- Phase 4: cửa hàng 商人, trang bị 铁匠, túi đồ có số ô
+- [x] NPC 铁匠 (thợ rèn, cạnh 客栈, có đe và lò): bán 木剑, 铁剑 (一把), 帽子 (一顶), 衣服 (一件), 鞋 (一双); hỏi giá …多少钱; nói 剑 không rõ thì hỏi lại 木剑还是铁剑？; nói sai lượng từ (一个木剑) thì được sửa (是一把木剑) nhưng vẫn bán
+- [x] Thu mua 老虎的牙齿 (25 xu): 我要卖老虎的牙齿
+- [x] 4 ô trang bị (vũ khí, đầu, thân, chân), tự trang bị món tốt hơn, cộng vào công/thủ khi đánh
+- [x] Menu Esc: trang bị (bật/tắt), đồ nhiệm vụ, chiến lợi phẩm, chỉ số công/thủ
+- [ ] 商人 riêng (bán thuốc hồi máu) và giới hạn ô túi: để Phase 6
+
+## Phase 5–11 (chưa làm)
+
 - Phase 5: sách kỹ năng 火球, 治疗, 快跑, 保护, 冰冻, 雷电 (đọc đúng tên để học, phím 1–6)
 - Phase 6: NPC 村长, 商人, 铁匠, 药师, 老师, 猎人, 守卫 có lịch đi lại
 - Phase 7: 新手村, 发光森林, 森林深处 (thả 狼), 山谷, 天空之城, 竞技场, 藏书阁

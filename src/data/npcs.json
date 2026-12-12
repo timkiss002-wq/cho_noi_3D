@@ -322,5 +322,37 @@
         "vi": "Hả? Cháu nói gì?"
       }
     }
+  },
+  {
+    "id": "tiejiang",
+    "name": "铁匠",
+    "nameVi": "Thợ rèn",
+    "role": "smith",
+    "model": "smith",
+    "position": [
+      -9.4,
+      0,
+      -3.2
+    ],
+    "facing": 1.2,
+    "talkRadius": 2.3,
+    "greeting": {
+      "zh": "你好！要买剑吗？",
+      "vi": "Chào! Mua kiếm không?"
+    },
+    "lines": {
+      "greet": {
+        "zh": "你好！",
+        "vi": "Chào!"
+      },
+      "thanks": {
+        "zh": "不客气！",
+        "vi": "Không có gì!"
+      },
+      "unknown": {
+        "zh": "你要买什么？",
+        "vi": "Bạn muốn mua gì?"
+      }
+    }
   }
 ]

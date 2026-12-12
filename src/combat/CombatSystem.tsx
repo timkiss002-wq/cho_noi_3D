@@ -9,7 +9,8 @@ import { selectLevel, useGame } from '../store/gameStore';
 import { stepMonster, damageMonster } from './ai';
 import { ATTACKS, BLOCK_ARC, DODGE, STAMINA_REGEN, STAMINA_MAX, angleTo, calcDamage, inArc, playerStats, resolveHitOnPlayer, rollLoot } from './combat';
 import { addDrop, addFloat, clock, commands, drops, fighter, monsters, resetFighter } from './runtime';
-import { KEY_ITEMS } from '../store/gameStore';
+import { GEAR, KEY_ITEMS } from '../store/gameStore';
+import { gearBonus } from '../economy/smith';
 
 const RESPAWN_DELAY = 4;
 const PICK_R = 1.3;
@@ -77,7 +78,9 @@ export function CombatSystem() {
     clock.now += dt;
     const now = clock.now;
     const g = useGame.getState();
-    const stats = playerStats(selectLevel(g));
+    const base = playerStats(selectLevel(g));
+    const bonus = gearBonus(g.gear, GEAR);
+    const stats = { ...base, attack: base.attack + bonus.atk, defense: base.defense + bonus.def };
     if (fighter.maxHp !== stats.maxHp) {
       fighter.hp = Math.round(fighter.hp * stats.maxHp / fighter.maxHp);
       fighter.maxHp = stats.maxHp;

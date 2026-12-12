@@ -445,5 +445,117 @@
    "zh": "村长给我一个任务。",
    "vi": "Trưởng làng giao cho tôi một nhiệm vụ."
   }
+ },
+ {
+  "zh": "买",
+  "pinyin": "mǎi",
+  "vi": "mua",
+  "pos": "v",
+  "hsk": 1,
+  "hsk2": 1,
+  "example": {
+   "zh": "我要买一把剑。",
+   "vi": "Tôi muốn mua một thanh kiếm."
+  }
+ },
+ {
+  "zh": "卖",
+  "pinyin": "mài",
+  "vi": "bán",
+  "pos": "v",
+  "hsk": 2,
+  "hsk2": 2,
+  "example": {
+   "zh": "我要卖老虎的牙齿。",
+   "vi": "Tôi muốn bán răng hổ."
+  }
+ },
+ {
+  "zh": "把",
+  "pinyin": "bǎ",
+  "vi": "cái, thanh (lượng từ cho vật có cán)",
+  "pos": "m",
+  "hsk": 3,
+  "hsk2": 3,
+  "example": {
+   "zh": "一把木剑。",
+   "vi": "Một thanh kiếm gỗ."
+  }
+ },
+ {
+  "zh": "剑",
+  "pinyin": "jiàn",
+  "vi": "kiếm",
+  "pos": "n",
+  "hsk": 6,
+  "hsk2": null,
+  "measure": "把",
+  "example": {
+   "zh": "这把剑很好。",
+   "vi": "Thanh kiếm này rất tốt."
+  }
+ },
+ {
+  "zh": "衣服",
+  "pinyin": "yīfu",
+  "vi": "quần áo",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": "件",
+  "example": {
+   "zh": "这件衣服很便宜。",
+   "vi": "Cái áo này rất rẻ."
+  }
+ },
+ {
+  "zh": "帽子",
+  "pinyin": "màozi",
+  "vi": "cái mũ",
+  "pos": "n",
+  "hsk": 4,
+  "hsk2": 3,
+  "measure": "顶",
+  "example": {
+   "zh": "我买一顶帽子。",
+   "vi": "Tôi mua một cái mũ."
+  }
+ },
+ {
+  "zh": "鞋",
+  "pinyin": "xié",
+  "vi": "giày",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": 3,
+  "measure": "双",
+  "example": {
+   "zh": "一双鞋八块钱。",
+   "vi": "Một đôi giày tám đồng."
+  }
+ },
+ {
+  "zh": "便宜",
+  "pinyin": "piányi",
+  "vi": "rẻ",
+  "pos": "adj",
+  "hsk": 2,
+  "hsk2": 2,
+  "example": {
+   "zh": "这个很便宜。",
+   "vi": "Cái này rất rẻ."
+  }
+ },
+ {
+  "zh": "贵",
+  "pinyin": "guì",
+  "vi": "đắt",
+  "pos": "adj",
+  "hsk": 1,
+  "hsk2": 2,
+  "example": {
+   "zh": "铁剑太贵了！",
+   "vi": "Kiếm sắt đắt quá!"
+  }
  }
 ]
