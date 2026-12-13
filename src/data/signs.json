@@ -957,5 +957,56 @@
     "pinyin": "mùzhuāng",
     "vi": "cọc gỗ tập võ",
     "words": []
+  },
+  {
+    "zh": "铁匠铺",
+    "pinyin": "tiějiàngpù",
+    "vi": "lò rèn, tiệm thợ rèn",
+    "words": [
+      [
+        "铁",
+        "tiě",
+        "sắt"
+      ],
+      [
+        "匠",
+        "jiàng",
+        "thợ"
+      ],
+      [
+        "铺",
+        "pù",
+        "cửa tiệm"
+      ]
+    ]
+  },
+  {
+    "zh": "中药",
+    "pinyin": "zhōngyào",
+    "vi": "thuốc bắc (thuốc Đông y Trung Quốc)",
+    "words": [
+      [
+        "中",
+        "zhōng",
+        "Trung (Quốc)"
+      ],
+      [
+        "药",
+        "yào",
+        "thuốc"
+      ]
+    ]
+  },
+  {
+    "zh": "酒",
+    "pinyin": "jiǔ",
+    "vi": "rượu (cờ hiệu quán rượu, quán trọ)",
+    "words": [
+      [
+        "酒",
+        "jiǔ",
+        "rượu"
+      ]
+    ]
   }
 ]

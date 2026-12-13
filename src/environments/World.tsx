@@ -2,6 +2,7 @@ import { presetOf } from '../settings/quality';
 import { Forest } from './Forest';
 import { ForestFlora } from './ForestFlora';
 import { Smithy } from './Smithy';
+import { NpcAreas } from './NpcAreas';
 import { Library } from './Library';
 import { Arena } from './Arena';
 import { TrainingGround } from './TrainingGround';
@@ -43,6 +44,7 @@ export function World() {
       <Forest />
       <ForestFlora ferns={q.ferns} mushrooms={q.mushrooms} low={low} />
       <Smithy />
+      <NpcAreas low={low} />
       <Library />
       <Arena />
       <TrainingGround />

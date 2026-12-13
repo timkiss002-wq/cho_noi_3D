@@ -11,6 +11,7 @@ import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
 import gearJson from '../data/gear.json';
 import { merchantTalk as merchantStep, POTION } from '../economy/merchant';
+import { pharmacyTalk as pharmacyStep } from '../economy/pharmacy';
 import { addFloat, beginDuel, clock, fighter, MONSTER_DEFS } from '../combat/runtime';
 import { arenaTalk as arenaStep, DUEL_BONUS, freshArena, PK_TIERS, type ArenaProgress } from '../arena/arena';
 import { npcPositions } from '../npc/registry';
@@ -185,6 +186,8 @@ export interface GameState extends Progress {
   teachSkill(text: string, pending: string | null, library?: boolean): { reply: Reply; pending: string | null } | null;
   /** Mua 药水 ở 商人; null nếu câu không nói tới thuốc */
   merchantTalk(text: string): Reply | null;
+  /** 药店 của 陈医生: bán cây thuốc, bào chế 药水; null nếu không liên quan */
+  pharmacyTalk(text: string): Reply | null;
   /** Uống một bình 药水: hồi máu */
   drinkPotion(): boolean;
   /** Mua bán ở lò rèn 铁匠 */
@@ -424,6 +427,19 @@ export const useGame = create<GameState>((set, get) => ({
       saveJson(SAVE_KEY, progress);
       set(progress);
       get().meetWord('药水');
+    }
+    return out.reply;
+  },
+  pharmacyTalk(text) {
+    const s = get();
+    const out = pharmacyStep(text, s.bag, GATHERS);
+    if (!out) return null;
+    if (out.coins || out.potions || out.bag !== s.bag) {
+      const keyItems = out.potions ? { ...s.keyItems, yaoshui: (s.keyItems.yaoshui ?? 0) + out.potions } : s.keyItems;
+      const progress = { ...progressOf(s), bag: out.bag, stall: { ...s.stall, coins: s.stall.coins + out.coins }, keyItems };
+      saveJson(SAVE_KEY, progress);
+      set(progress);
+      if (out.potions) get().meetWord('药水');
     }
     return out.reply;
   },

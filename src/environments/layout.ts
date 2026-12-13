@@ -74,6 +74,12 @@ export const FOREST_CLIFF = { x: 5.3, z: 29.6, r: 1.25, h: 2.8 };
 /** Khúc gỗ mục nằm ở rừng sâu F (trục gỗ theo hướng (cos rot, -sin rot)). */
 export const FOREST_LOG = { x: -0.4, z: 49.8, rot: 0.5, len: 3.2 };
 
+/** Khu NPC (Stage 3): đồ của 药店, lò rèn, cờ quán trọ, sư tử đá trước 村长家. */
+export const PHARMACY = { cabinet: { x: 8.05, z: -6.6 }, rack: { x: 8.5, z: -4.5 }, jars: { x: 3.2, z: -4.4 } };
+export const FORGE = { bellows: { x: -11.3, z: -1.15 }, barrel: { x: -9.65, z: -1.55 } };
+export const INN_FLAG = { x: -6.2, z: -4.3 };
+export const CHIEF_LIONS: [number, number][] = [[-15.75, 3.55], [-15.75, 5.65]];
+
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
 
@@ -166,6 +172,13 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
   for (const x of VILLAGE_GATE_POSTS) circles.push({ id: 'village-gate', x, z: VILLAGE_GATE.z, r: 0.3, minY: 0, maxY: 4 });
   circles.push({ id: 'weapon-rack', x: TRAINING.rack.x, z: TRAINING.rack.z, r: 0.6, minY: 0, maxY: 2 });
   circles.push({ id: 'training-sign', x: TRAINING.sign.x, z: TRAINING.sign.z, r: 0.2, minY: 0, maxY: 2.4 });
+  circles.push({ id: 'pharmacy-rack', x: PHARMACY.rack.x, z: PHARMACY.rack.z, r: 0.55, minY: 0, maxY: 1.8 });
+  circles.push({ id: 'pharmacy-jars', x: PHARMACY.jars.x, z: PHARMACY.jars.z, r: 0.45, minY: 0, maxY: 1 });
+  boxes.push({ id: 'pharmacy-cabinet', minX: PHARMACY.cabinet.x - 0.25, maxX: PHARMACY.cabinet.x + 0.25, minZ: PHARMACY.cabinet.z - 0.65, maxZ: PHARMACY.cabinet.z + 0.65, minY: 0, maxY: 1.8 });
+  circles.push({ id: 'forge-bellows', x: FORGE.bellows.x, z: FORGE.bellows.z, r: 0.35, minY: 0, maxY: 0.8 });
+  circles.push({ id: 'forge-barrel', x: FORGE.barrel.x, z: FORGE.barrel.z, r: 0.32, minY: 0, maxY: 1 });
+  circles.push({ id: 'inn-flag', x: INN_FLAG.x, z: INN_FLAG.z, r: 0.12, minY: 0, maxY: 4 });
+  for (const [x, z] of CHIEF_LIONS) circles.push({ id: 'stone-lion', x, z, r: 0.35, minY: -0.02, maxY: 1.4 });
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
   circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });

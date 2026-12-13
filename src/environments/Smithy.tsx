@@ -14,7 +14,7 @@ export function Smithy() {
       </group>
       <group position={[0.2, 0, -0.7]}>
         <mesh position={[0, 0.9, 0]}><boxGeometry args={[0.1, 1.8, 0.1]} /><meshStandardMaterial color="#5a3b22" /></mesh>
-        <SignBoard text="铁匠" width={0.8} position={[0, 1.7, 0.07]} />
+        <SignBoard text="铁匠铺" width={1.0} position={[0, 1.7, 0.07]} />
       </group>
     </group>
   );

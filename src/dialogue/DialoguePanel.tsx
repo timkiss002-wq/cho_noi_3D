@@ -18,6 +18,7 @@ import { saysAny } from '../nlu/phrase';
 import { readingReply, wantsLesson } from '../language/lesson';
 import { languageLevel } from '../language/level';
 import { ArenaMenu } from '../arena/ArenaMenu';
+import { BREW, DOCTOR_PRICES } from '../economy/pharmacy';
 import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '../review/review';
 import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
@@ -173,6 +174,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = g.arenaTalk(r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
     } else if (npc.role === 'smith') {
       reply = g.smithTalk(r.heard || alternatives[0] || '');
+    } else if (npc.id === 'chenyisheng') {
+      reply = g.pharmacyTalk(r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
     } else {
       reply = villagerReply(npc.lines, intent);
     }
@@ -316,6 +319,22 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
                 <span className="mv">{it.desc} · {learned.includes(it.id) ? 'đã học' : npc.role === 'librarian' ? `miễn phí nếu đã đọc sách trên giá · nói 我要学${it.zh}` : `${it.price} xu · nói 我要学${it.zh}`}</span>
               </button>
             ))}
+          </div>
+        )}
+        {npc.id === 'chenyisheng' && (
+          <div className="menu">
+            {GATHERS.filter((g) => DOCTOR_PRICES[g.id]).map((it) => (
+              <button key={it.id} className="menu-item" onClick={() => speak(`我想卖${it.hanzi}`)} title="Nghe mẫu">
+                <span className="mz" lang="zh-CN">{it.hanzi}</span>
+                <span className="mp">{it.pinyin}</span>
+                <span className="mv">{it.vi} · bác sĩ mua {DOCTOR_PRICES[it.id]} xu/{it.measure} · trong giỏ: {bag[it.id] ?? 0} · nói 我想卖{it.hanzi}</span>
+              </button>
+            ))}
+            <button className="menu-item" onClick={() => speak('请帮我做药水')} title="Nghe mẫu">
+              <span className="mz" lang="zh-CN">做药水</span>
+              <span className="mp">zuò yàoshuǐ</span>
+              <span className="mv">{BREW.need} 黄色的草药 → 1 bình 药水 (hồi máu) · nói 请帮我做药水</span>
+            </button>
           </div>
         )}
         {npc.role === 'arena' && <ArenaMenu />}
