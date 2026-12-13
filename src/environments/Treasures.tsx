@@ -91,7 +91,7 @@ function Ruins() {
           <mesh position={[0, 0.2 + h[i] + 0.05, 0]} rotation={[0.3, i, 0.4]} material={flat('#6a2c24')}><dodecahedronGeometry args={[0.2, 0]} /></mesh>
         </group>
       ))}
-      <mesh position={[23.2, y + 0.18, -14.9]} rotation={[0.25, 0.5, 0.15]} castShadow material={texMat('tiles', 1, 1)}>
+      <mesh position={[RUINS.roof.x, y + 0.18, RUINS.roof.z]} rotation={[0.25, 0.5, 0.15]} castShadow material={texMat('tiles', 1, 1)}>
         <boxGeometry args={[1.4, 0.12, 0.9]} />
       </mesh>
       <group position={[RUINS.stele.x, y, RUINS.stele.z]} rotation={[0, RUINS.stele.rot, 0]}>

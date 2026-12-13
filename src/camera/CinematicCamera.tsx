@@ -11,12 +11,12 @@ export function CinematicCamera() {
   const t = useRef(0);
   const { path, focus } = useMemo(() => ({
     path: new CatmullRomCurve3([
-      new Vector3(0, 4, 20), new Vector3(18, 7, 14), new Vector3(30, 5, -6), new Vector3(16, 12, -30),
-      new Vector3(-8, 14, -40), new Vector3(-34, 9, -18), new Vector3(-30, 5, 6), new Vector3(-12, 3, 16),
+      new Vector3(0, 4, 32), new Vector3(28.8, 7, 22.4), new Vector3(48, 5, -9.6), new Vector3(25.6, 12, -48),
+      new Vector3(-12.8, 14, -64), new Vector3(-54.4, 9, -28.8), new Vector3(-48, 5, 9.6), new Vector3(-19.2, 3, 25.6),
     ], true, 'catmullrom', 0.5),
     focus: new CatmullRomCurve3([
-      new Vector3(0, 1, 0), new Vector3(2, 1, -4), new Vector3(12, 0, -8), new Vector3(2, 6, -26),
-      new Vector3(-4, 4, -12), new Vector3(-22, 4, -8), new Vector3(-10, 1, -2), new Vector3(-2, 1, 2),
+      new Vector3(0, 1, 0), new Vector3(3.2, 1, -6.4), new Vector3(19.2, 0, -12.8), new Vector3(3.2, 6, -41.6),
+      new Vector3(-6.4, 4, -19.2), new Vector3(-35.2, 4, -12.8), new Vector3(-16, 1, -3.2), new Vector3(-3.2, 1, 3.2),
     ], true, 'catmullrom', 0.5),
   }), []);
   const p = useMemo(() => new Vector3(), []);

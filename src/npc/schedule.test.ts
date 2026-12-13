@@ -46,7 +46,7 @@ describe('lịch NPC', () => {
   it('đổi giờ thì NPC đi sang lộ trình mới và tới nơi', () => {
     const sch = scheduled.find((n) => n.id === 'lieren')!.schedule!;
     let w = startWalker(sch, 10);
-    expect([w.x, w.z]).toEqual([3.6, 24.0]);
+    expect([w.x, w.z]).toEqual([2.6, 41]);
     for (let i = 0; i < 2000; i++) w = stepWalker(w, sch, 20, 0.05, 1.4, false);
     expect(activeEntry(sch, 20)).toBe(1);
     expect([w.x, w.z]).toEqual([0.2, 5.9]);
@@ -56,7 +56,7 @@ describe('lịch NPC', () => {
     let w = startWalker(sch, 10);
     const xs = new Set<number>();
     for (let i = 0; i < 1500; i++) { w = stepWalker(w, sch, 10, 0.05, 1.2, false); xs.add(Math.round(w.x)); }
-    expect(xs.has(-4) && xs.has(1)).toBe(true);
+    expect(xs.has(-5) && xs.has(0)).toBe(true);
     const before = { ...w };
     w = stepWalker(w, sch, 10, 0.5, 1.2, true);
     expect([w.x, w.z]).toEqual([before.x, before.z]);
@@ -82,6 +82,6 @@ describe('đứng yên ở điểm cuối', () => {
     const sch = scheduled.find((n) => n.id === 'lieren')!.schedule!;
     let w = startWalker(sch, 10);
     for (let i = 0; i < 200; i++) w = stepWalker(w, sch, 10, 0.05, 1.4, false);
-    expect([w.x, w.z]).toEqual([3.6, 24.0]);
+    expect([w.x, w.z]).toEqual([2.6, 41]);
   });
 });

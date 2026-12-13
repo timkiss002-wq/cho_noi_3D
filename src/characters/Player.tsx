@@ -1,8 +1,6 @@
 import { use, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useAnimations } from '@react-three/drei';
-import { loadRobot } from './robotModel';
-import { Box3, LoopOnce, type Group, type Object3D } from 'three';
+import { Box3, type Group, type Object3D } from 'three';
 import { keys } from '../controls/keyboard';
 import { player } from './playerState';
 import { cam } from '../camera/cameraState';
@@ -12,6 +10,9 @@ import { useGame } from '../store/gameStore';
 import { speedFactor } from '../game/hunger';
 import { clock, fighter } from '../combat/runtime';
 import { DODGE } from '../combat/combat';
+import { bird } from '../mount/birdRuntime';
+import { HumanBody } from './HumanBody';
+import { REST, blendJoints, poseAt, strideLength, type PoseName } from './humanPose';
 
 
 const WALK = 2.6;
@@ -36,44 +37,34 @@ export function naturalHeight(o: Object3D): number {
   return h;
 }
 
-type Anim = 'Idle' | 'Walking' | 'Running' | 'Jump' | 'Wave' | 'Punch' | 'Death';
+const getSpeed = () => player.speed;
 
-/** Nhân vật người chơi: mô hình RobotExpressive (CC0) với AnimationMixer. */
+/** Nhân vật người chơi: thân người dựng thủ tục (HumanBody) với tư thế tính tại chỗ (humanPose). */
 export function Player() {
   const root = useRef<Group>(null);
-  const { scene, animations } = use(loadRobot());
-  const { actions } = useAnimations(animations, root);
-  const current = useRef<Anim>('Idle');
-
-  // Chuẩn hoá chiều cao khoảng 1.7 m.
-  const scale = useMemo(() => 1.7 / naturalHeight(scene), [scene]);
-
-  useEffect(() => {
-    scene.traverse((o) => { o.castShadow = true; });
-    const j = actions.Jump;
-    if (j) { j.setLoop(LoopOnce, 1); j.clampWhenFinished = true; }
-    for (const n of ['Wave', 'Punch', 'Death'] as const) {
-      const a = actions[n];
-      if (a) { a.setLoop(LoopOnce, 1); a.clampWhenFinished = true; }
-    }
-    actions.Idle?.play();
-  }, [actions, scene]);
-
+  const joints = useMemo(() => ({ ...REST }), []);
+  const pose = useRef<PoseName>('idle');
+  const phase = useRef(0);
   const lastSwing = useRef(-1);
-  function play(name: Anim, restart = false) {
-    if (current.current === name && !restart) return;
-    if (current.current === name) { actions[name]?.reset().play(); return; }
-    const prev = actions[current.current];
-    const next = actions[name];
-    if (!next) return;
-    next.reset().fadeIn(0.18).play();
-    prev?.fadeOut(0.18);
-    current.current = name;
-  }
+  function play(name: PoseName) { pose.current = name; }
 
-  useFrame((_, rawDt) => {
+  useFrame((st, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
+    const t = st.clock.elapsedTime;
+    // tư thế đích theo trạng thái (được chọn bên dưới, khung hình trước), trộn mượt
+    const target = poseAt(pose.current, phase.current, t, clock.now - lastSwing.current);
+    blendJoints(joints, target, Math.min(1, dt * (pose.current === 'punch' ? 30 : 12)));
     const g = useGame.getState();
+    // Đang cưỡi chim: vị trí do chim đặt (SkyBird chạy trước), chỉ đổi hoạt ảnh và nghiêng theo chim
+    if (bird.mode === 'riding') {
+      play('sit');
+      player.speed = 0;
+      if (root.current) {
+        root.current.position.copy(player.pos);
+        root.current.rotation.set(0, player.heading, (bird.flight?.bank ?? 0) * 0.6, 'YXZ');
+      }
+      return;
+    }
     const canMove = g.started && !g.paused && !g.dialogueNpc && !g.cinematic && !g.minigame && !fighter.dead;
     const dodging = canMove && clock.now < fighter.dodgeUntil;
 
@@ -126,8 +117,6 @@ export function Player() {
     if (canMove && keys.jump && player.grounded) {
       player.vy = JUMP_V;
       player.grounded = false;
-      actions.Jump?.reset();
-      current.current = 'Idle';
     }
     if (player.grounded && Math.abs(ground - player.pos.y) < 0.5) {
       player.pos.y = ground; // bám mặt cầu dốc
@@ -143,30 +132,33 @@ export function Player() {
       }
     }
 
-    // Chọn hoạt ảnh.
+    // Chọn tư thế.
+    phase.current += (player.speed * dt / strideLength(player.speed)) * Math.PI * 2;
     const waving = performance.now() - g.interactAt < 1600;
     const sw = fighter.swing;
-    if (sw && sw.started !== lastSwing.current) { lastSwing.current = sw.started; play('Punch', true); }
+    if (sw && sw.started !== lastSwing.current) lastSwing.current = sw.started;
     const punching = clock.now - lastSwing.current < 0.5;
-    if (fighter.dead) play('Death');
-    else if (dodging) play('Running');
-    else if (punching) { /* để đòn đánh chạy hết */ }
-    else if (!player.grounded) play('Jump');
-    else if (waving && !moving) play('Wave');
-    else if (player.speed > 4) play('Running');
-    else if (player.speed > 0.4) play('Walking');
-    else play('Idle');
+    if (fighter.dead) play('death');
+    else if (dodging) play('run');
+    else if (punching) play('punch');
+    else if (!player.grounded) play('jump');
+    else if (waving && !moving) play('wave');
+    else if (player.speed > 4) play('run');
+    else if (player.speed > 0.4) play('walk');
+    else play('idle');
 
     if (root.current) {
       root.current.position.copy(player.pos);
-      root.current.rotation.y = player.heading;
+      root.current.rotation.set(0, player.heading, 0);
     }
   });
 
   return (
-    <group ref={root}>
-      <primitive object={scene} scale={scale} />
-    </group>
+    <>
+      <group ref={root}>
+        <HumanBody joints={joints} getSpeed={getSpeed} />
+      </group>
+    </>
   );
 }
 

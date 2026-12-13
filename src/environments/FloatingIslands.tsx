@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ConeGeometry, CylinderGeometry, type Group } from 'three';
-import { BRIDGES, ISLANDS, STREET, RIVER } from './layout';
+import { BRIDGES, ISLANDS, OLD_BRIDGE_HEADS, STREET, RIVER, FOOTBRIDGE } from './layout';
 import { flat, rng } from './shared';
 import { texMat } from './textures';
 
@@ -74,12 +74,16 @@ export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; 
 
 /** Lối đất nện nối phố chợ với các cầu và xóm tây (dẫn mắt người chơi tới điểm quan trọng). */
 const PATHS: [number, number, number, number, number][] = [
+  // nối đầu cầu cũ ra đầu cầu mới (đảo làng đã rộng thêm)
+  ...BRIDGES.filter((b) => OLD_BRIDGE_HEADS[b.id] && b.id !== 'AE').map((b): [number, number, number, number, number] => [...OLD_BRIDGE_HEADS[b.id], b.ax, b.az, 1.5]),
+  ...BRIDGES.filter((b) => b.id === 'AE').map((b): [number, number, number, number, number] => [FOOTBRIDGE.x, FOOTBRIDGE.maxZ, b.ax, b.az, 1.5]),
   // x1, z1, x2, z2, rộng
   [-11.2, 2.0, -14.0, 5.2, 1.6], // phố → 村长家
   [-14.0, 5.2, -14.2, 8.4, 1.4], // 村长家 → 练武场
   [1.6, 0.4, 0.4, -11.4, 1.5], // phố → cầu lên 天空之城
   [8.2, 1.4, 10.6, -4.6, 1.5], // phố → cầu sang 山谷
   [-10.6, 0.6, -11.4, -2.6, 1.4], // phố → cầu sang 藏书阁
+  [8.4, 3.0, 11.0, 5.2, 1.5], // phố → cầu sang 云巢
 ];
 
 function GroundPaths() {
@@ -129,7 +133,7 @@ export function FloatingIslands() {
       const a = (i / 7) * Math.PI * 2 + rand() * 0.4;
       const d = 48 + rand() * 30;
       return { id: `bg${i}`, x: Math.cos(a) * d, y: -4 + rand() * 22, z: Math.sin(a) * d - 12, r: 3 + rand() * 5, depth: 8 + rand() * 10, grass: '#53805a' };
-    });
+    }).filter((b) => !ISLANDS.some((i) => Math.hypot(b.x - i.x, b.z - i.z) < b.r + i.r + 6));
   }, []);
   return (
     <group>

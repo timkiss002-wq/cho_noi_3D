@@ -1363,5 +1363,70 @@
    "zh": "山洞里很黑。",
    "vi": "Trong hang rất tối."
   }
+ },
+ {
+  "zh": "飞",
+  "pinyin": "fēi",
+  "vi": "bay",
+  "pos": "v",
+  "hsk": null,
+  "hsk30": 1,
+  "measure": null,
+  "example": {
+   "zh": "小云带我飞到天湖。",
+   "vi": "Tiểu Vân chở tôi bay tới Hồ Trên Trời."
+  }
+ },
+ {
+  "zh": "鸟",
+  "pinyin": "niǎo",
+  "vi": "con chim",
+  "pos": "n",
+  "hsk": 3,
+  "hsk30": 2,
+  "measure": "只",
+  "example": {
+   "zh": "这只鸟叫小云。",
+   "vi": "Con chim này tên là Tiểu Vân."
+  }
+ },
+ {
+  "zh": "过来",
+  "pinyin": "guòlái",
+  "vi": "lại đây",
+  "pos": "v",
+  "hsk": null,
+  "hsk30": 2,
+  "measure": null,
+  "example": {
+   "zh": "小云，过来！",
+   "vi": "Tiểu Vân, lại đây!"
+  }
+ },
+ {
+  "zh": "回家",
+  "pinyin": "huíjiā",
+  "vi": "về nhà",
+  "pos": "v",
+  "hsk": null,
+  "hsk30": 1,
+  "measure": null,
+  "example": {
+   "zh": "天黑了，我们回家吧。",
+   "vi": "Trời tối rồi, chúng ta về nhà thôi."
+  }
+ },
+ {
+  "zh": "慢",
+  "pinyin": "màn",
+  "vi": "chậm",
+  "pos": "a",
+  "hsk": 2,
+  "hsk30": 1,
+  "measure": null,
+  "example": {
+   "zh": "慢一点，我怕！",
+   "vi": "Chậm một chút, tôi sợ!"
+  }
  }
 ]

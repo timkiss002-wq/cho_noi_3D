@@ -7,6 +7,7 @@ import { physics } from '../physics/current';
 import { groundHeight, segmentHit } from '../physics/world';
 import { npcPositions } from '../npc/registry';
 import { useGame } from '../store/gameStore';
+import { bird } from '../mount/birdRuntime';
 
 const target = new Vector3();
 const desired = new Vector3();
@@ -28,7 +29,7 @@ export function ThirdPersonCamera() {
       const s = useGame.getState().settings;
       cam.yaw -= mx * 0.0026 * s.sensitivity;
       cam.pitch += my * 0.0022 * s.sensitivity * (s.invertY ? -1 : 1);
-      cam.pitch = Math.max(-0.2, Math.min(1.25, cam.pitch));
+      cam.pitch = Math.max(bird.mode === 'riding' ? -0.75 : -0.2, Math.min(1.25, cam.pitch));
     };
     const onMove = (e: MouseEvent) => {
       const g = useGame.getState();
@@ -72,6 +73,12 @@ export function ThirdPersonCamera() {
       );
       const t = segmentHit([target.x, target.y, target.z], [desired.x, desired.y, desired.z], physics.world.boxes);
       if (t < 1) desired.lerpVectors(target, desired, Math.max(0.15, t - 0.08));
+    } else if (bird.mode === 'riding') {
+      // Bay: camera lùi xa hơn, không cắt tia nhà cửa; nhìn hơi phía trước chim
+      target.set(player.pos.x, player.pos.y + 1.0, player.pos.z);
+      const dist = Math.max(cam.distance, 8.5) + (bird.flight?.speed ?? 0) * 0.08;
+      const cp = Math.cos(cam.pitch);
+      desired.set(target.x + Math.sin(cam.yaw) * cp * dist, target.y + Math.sin(cam.pitch) * dist + 1.2, target.z + Math.cos(cam.yaw) * cp * dist);
     } else {
       target.set(player.pos.x, player.pos.y + 1.35, player.pos.z);
       const cp = Math.cos(cam.pitch);
@@ -88,7 +95,7 @@ export function ThirdPersonCamera() {
     const gh = groundHeight(desired.x, desired.z, physics.world);
     if (gh !== null && desired.y < gh + 0.4) desired.y = gh + 0.4;
 
-    const k = 1 - Math.exp(-dt * (npc ? 4 : 14));
+    const k = 1 - Math.exp(-dt * (npc ? 4 : bird.mode === 'riding' ? 8 : 14));
     camera.position.lerp(desired, k);
     smoothLook.current.lerp(target, 1 - Math.exp(-dt * 16));
     look.copy(smoothLook.current);

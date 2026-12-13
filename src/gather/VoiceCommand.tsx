@@ -11,6 +11,9 @@ import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
 import type { Reply } from '../game/stall';
 import { GATHERS, ITEMS, SKILL_DEFS, useGame } from '../store/gameStore';
+import { parseBirdCommand } from '../mount/mount';
+import { bird, birdCommand, nearNest } from '../mount/birdRuntime';
+import { useMount } from '../mount/mountStore';
 
 /**
  * Giữ T ngoài hội thoại: một micro chung cho cả thế giới.
@@ -36,6 +39,19 @@ export function VoiceCommand() {
       const reply: Reply = { zh: '你说什么？', vi: 'Máy không nghe được gì. Giữ T lâu hơn và nói to hơn.', mood: 'confused' };
       setMsg({ heard: '', reply, id: Date.now() });
       return;
+    }
+    // Chim cưỡi 小云: gọi, bay, nhanh/chậm, lên/xuống, đáp, về tổ
+    {
+      const riding = bird.mode === 'riding';
+      const cmd = parseBirdCommand(alts, riding);
+      if (cmd && (riding || useMount.getState().met || nearNest() || cmd === 'call')) {
+        const reply = birdCommand(cmd);
+        setMsg({ heard: alts[0], reply, id: Date.now() });
+        appendLog({ time: new Date().toISOString(), scene: 'world:bird', source: 'voice', heard: alts[0], alternatives: alts,
+          pinyin: pinyinMarks(alts[0]), intent: `bird:${cmd}`, understood: reply.mood !== 'confused', questId: null });
+        await speak(reply.zh);
+        return;
+      }
     }
     // Uống thuốc: 喝药水
     if (alts.some((a) => a.includes('药水') && /喝|吃|用/.test(a))) {

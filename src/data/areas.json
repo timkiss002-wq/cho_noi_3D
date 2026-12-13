@@ -4,5 +4,7 @@
   {"id": "deepforest", "name": "Rừng sâu", "zh": "森林深处", "island": "F", "requiredLevel": 2, "bridge": "EF"},
   {"id": "library", "name": "Tàng thư các", "zh": "藏书阁", "island": "B", "requiredLevel": 2, "bridge": "AB"},
   {"id": "valley", "name": "Thung lũng", "zh": "山谷", "island": "C", "requiredLevel": 3, "bridge": "AC"},
+  {"id": "nest", "name": "Tổ chim", "zh": "云巢", "island": "G", "requiredLevel": 1, "bridge": "AG"},
+  {"id": "skylake", "name": "Hồ trên trời (chỉ bay tới)", "zh": "天湖", "island": "H", "requiredLevel": 1},
   {"id": "skycity", "name": "Thành trên mây", "zh": "天空之城", "island": "D", "requiredLevel": 4, "bridge": "AD"}
 ]

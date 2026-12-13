@@ -20,6 +20,8 @@ import { Sky, EnvironmentLighting, AtmosphericFog, Clouds } from './Atmosphere';
 import { KarstLandscape } from './Karst';
 import { Rain } from './Weather';
 import { Treasures } from './Treasures';
+import { SkyIslands } from './SkyIslands';
+import { AmbientBirds } from '../mount/AmbientBirds';
 import { LightPool } from './LightPool';
 import { StaticMerge } from './StaticMerge';
 import { rebuildPhysics } from '../physics/current';
@@ -54,6 +56,7 @@ export function World() {
         <Arena />
         <TrainingGround />
         <Treasures />
+        <SkyIslands />
       </StaticMerge>
       <River />
       <Waterfalls low={low} />
@@ -61,6 +64,7 @@ export function World() {
       <GlowingPlants count={q.glowPlants} />
       <Bushes count={q.bushes} />
       <MossRocks count={q.rocks} />
+      <AmbientBirds count={q.birds} />
       <FloatingLanterns count={q.lanterns} />
       <Fireflies count={q.fireflies} />
       {q.sparkles > 0 && <GlowParticles count={q.sparkles} />}

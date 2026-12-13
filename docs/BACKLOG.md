@@ -113,3 +113,13 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [ ] GĐ3: khóa nhiệm vụ/kỹ năng theo từ đã thuộc, kiểm tra câu chữ NPC/nhiệm vụ/vật phẩm
 - [ ] GĐ4: giáo trình HSK 1–4 theo từng địa điểm trong 新手村
 - [ ] GĐ5: HSK 5–6
+
+## Giao diện gọn + chim cưỡi (yêu cầu 2026-12-13, xong bản đầu)
+- [x] HUD gọn: 1 mục tiêu chính, sổ nhiệm vụ có tab (J), chỉ số gọn, icon SVG, token màu chung
+- [x] Đảo 云巢 (G, cầu AG) và 天湖 (H, chỉ bay tới) + rương 天湖
+- [x] Chim cưỡi 小云 (src/mount): gọi/điều khiển bằng giọng, bay theo camera, tự về tổ (回家)
+- [x] Đàn chim trang trí, âm thanh nền tổng hợp, đèn viền
+- [ ] Nhiệm vụ dạy cưỡi chim ở NPC (người nuôi chim), đua bay qua vòng mây đọc chữ Hán
+- [ ] Hội thoại (DialoguePanel) và menu tạm dừng theo tông HUD mới
+- [x] Đảo rộng hơn (expand.ts), sổ học thẻ tre, nón lá/khăn/ống tre cho người chơi, NPC hán phục mặt chi tiết
+- [ ] Bài học dạng cuộn thẻ tre của luồng HSK có thể dùng lại class `.bamboo` / biến CSS `--bamboo-bg`

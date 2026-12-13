@@ -21,6 +21,7 @@ const HEMI_NIGHT = new Color('#3d4f88');
 const SUN_DAY = new Color('#fff0d6');
 const SUN_DUSK = new Color('#ff9a55');
 const MOON = new Color('#9fb6ff');
+const RIM_DAY = new Color('#bfe0ff');
 const HEMI_SKY = new Color('#cfe4ff');
 const HEMI_FOREST = new Color('#8fa6ff');
 const FOREST_ISLANDS = ISLANDS.filter((i) => i.id === 'E' || i.id === 'F');
@@ -90,6 +91,7 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
   const amb = useRef<AmbientLight>(null);
+  const rim = useRef<DirectionalLight>(null);
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     envTime.value = t;
@@ -126,11 +128,20 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
       hemi.current.color.copy(HEMI_SKY).lerp(HEMI_FOREST, fm).lerp(HEMI_NIGHT, 1 - sky.day);
     }
     if (amb.current) amb.current.intensity = 0.22 * (0.5 + 0.5 * sky.day);
+    // Đèn viền (ngược hướng mặt trời, màu trời): tách nhân vật/chim khỏi nền, nhất là lúc hoàng hôn
+    if (rim.current) {
+      rim.current.position.set(player.pos.x - lightDir.x * 20, player.pos.y + 12, player.pos.z - lightDir.z * 20);
+      rim.current.target.position.copy(player.pos);
+      rim.current.target.updateMatrixWorld();
+      rim.current.intensity = (0.55 + 0.5 * sky.dusk) * (0.35 + 0.65 * sky.day) * (1 - 0.4 * sky.cloud);
+      rim.current.color.copy(RIM_DAY).lerp(SUN_DUSK, sky.dusk * 0.7).lerp(MOON, 1 - sky.day);
+    }
   });
   return (
     <>
       <hemisphereLight ref={hemi} args={['#cfe4ff', '#3e4f33', 1.05]} />
       <ambientLight ref={amb} color="#9db8c8" intensity={0.22} />
+      <directionalLight ref={rim} color="#bfe0ff" intensity={0.55} />
       <directionalLight
         ref={sun}
         color="#ffe3b8"
@@ -159,7 +170,9 @@ export function AtmosphericFog({ low }: { low: boolean }) {
     const f = scene.fog as FogExp2 | null;
     if (!f) return;
     f.color.copy(FOG_COLOR).lerp(FOG_DUSK, sky.dusk * 0.6).lerp(FOG_RAIN, sky.cloud * 0.6).lerp(FOG_FOREST, forestMood.value * 0.8 * sky.day).lerp(FOG_NIGHT, 1 - sky.day);
-    f.density = base * (1 + 1.2 * forestMood.value + 0.9 * sky.cloud + 0.4 * (1 - sky.day));
+    // bay cao thì sương loãng đi để nhìn thấy cả quần đảo
+    const high = Math.max(0, Math.min(1, (player.pos.y - 4) / 18));
+    f.density = base * (1 + 1.2 * forestMood.value + 0.9 * sky.cloud + 0.4 * (1 - sky.day)) * (1 - 0.45 * high);
     mat.uniforms.uColor.value.copy(MIST_DAY).lerp(FOG_NIGHT, (1 - sky.day) * 0.85).lerp(FOG_DUSK, sky.dusk * 0.4);
   });
   const mat = useMemo(() => new ShaderMaterial({
@@ -181,7 +194,7 @@ export function AtmosphericFog({ low }: { low: boolean }) {
     <group>
       {layers.map((y, i) => (
         <mesh key={y} material={mat} rotation={[-Math.PI / 2, 0, i]} position={[0, y, -10]} renderOrder={2}>
-          <planeGeometry args={[180, 180]} />
+          <planeGeometry args={[280, 280]} />
         </mesh>
       ))}
     </group>
