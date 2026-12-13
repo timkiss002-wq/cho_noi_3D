@@ -121,3 +121,5 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] Đàn chim trang trí, âm thanh nền tổng hợp, đèn viền
 - [ ] Nhiệm vụ dạy cưỡi chim ở NPC (người nuôi chim), đua bay qua vòng mây đọc chữ Hán
 - [ ] Hội thoại (DialoguePanel) và menu tạm dừng theo tông HUD mới
+- [x] Đảo rộng hơn (expand.ts), sổ học thẻ tre, nón lá/khăn/ống tre cho người chơi, NPC hán phục mặt chi tiết
+- [ ] Bài học dạng cuộn thẻ tre của luồng HSK có thể dùng lại class `.bamboo` / biến CSS `--bamboo-bg`

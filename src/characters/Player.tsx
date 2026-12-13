@@ -13,6 +13,8 @@ import { speedFactor } from '../game/hunger';
 import { clock, fighter } from '../combat/runtime';
 import { DODGE } from '../combat/combat';
 import { bird } from '../mount/birdRuntime';
+import { PlayerGear } from './PlayerGear';
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 
 const WALK = 2.6;
@@ -42,12 +44,14 @@ type Anim = 'Idle' | 'Walking' | 'Running' | 'Jump' | 'Wave' | 'Punch' | 'Death'
 /** Nhân vật người chơi: mô hình RobotExpressive (CC0) với AnimationMixer. */
 export function Player() {
   const root = useRef<Group>(null);
-  const { scene, animations } = use(loadRobot());
+  const { scene: shared, animations } = use(loadRobot());
+  // bản sao riêng: phối màu người chơi không lan sang NPC dùng chung mô hình
+  const scene = useMemo(() => clone(shared), [shared]);
   const { actions } = useAnimations(animations, root);
   const current = useRef<Anim>('Idle');
 
   // Chuẩn hoá chiều cao khoảng 1.7 m.
-  const scale = useMemo(() => 1.7 / naturalHeight(scene), [scene]);
+  const scale = useMemo(() => 1.7 / naturalHeight(shared), [shared]);
 
   useEffect(() => {
     scene.traverse((o) => { o.castShadow = true; });
@@ -175,9 +179,12 @@ export function Player() {
   });
 
   return (
-    <group ref={root}>
-      <primitive object={scene} scale={scale} />
-    </group>
+    <>
+      <group ref={root}>
+        <primitive object={scene} scale={scale} />
+      </group>
+      <PlayerGear model={scene} />
+    </>
   );
 }
 
