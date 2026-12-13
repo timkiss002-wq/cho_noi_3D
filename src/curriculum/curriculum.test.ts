@@ -31,6 +31,11 @@ describe('dữ liệu HSK 2.0', () => {
     }
     expect(seen.size).toBe(HSK_ENTRIES.length);
   });
+  it('không có nghĩa thô tục / tiếng lóng trong nghĩa Việt và Anh', () => {
+    const crude = /dương vật|âm hộ|âm đạo|mại dâm|tình dục|tiếng lóng|\(lóng\)|chết tiệt|cần sa|penis|vagina|prostitut|fuck|slang/i;
+    expect(HSK_ENTRIES.filter((e) => crude.test(e.vi ?? '') || crude.test(e.en)).map((e) => e.zh)).toEqual([]);
+    expect(entryOf('鸟')).toMatchObject({ py: ['niǎo'], vi: 'con chim' });
+  });
   it('phân loại vài từ quen', () => {
     expect(entryOf('谢谢')?.lv).toBe(1);
     expect(entryOf('老虎')?.lv).toBe(4);

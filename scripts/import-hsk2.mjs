@@ -19,6 +19,10 @@ const complete = read('complete.json');
 const clem = [1, 2, 3, 4, 5, 6].map((l) => read(`hsk${l}.json`));
 const game = JSON.parse(fs.readFileSync(path.join(root, 'src/data/vocab.json'), 'utf8'));
 const gameVi = new Map(game.map((w) => [w.zh, w.vi]));
+const reviewed = JSON.parse(fs.readFileSync(path.join(root, 'src/data/hsk2/vi-overrides.json'), 'utf8'));
+// Nghĩa thô tục / tiếng lóng / phương ngữ không đưa vào giáo trình cho người mới
+const CRUDE_EN = /penis|vagina|prostitut|fuck|sexual|intercourse|slang|vulgar|homosexual|lesbian|damn/i;
+const CRUDE_VI = /tiếng lóng|\(lóng\)|lóng Internet|mại dâm|dương vật|âm hộ|âm đạo|tình dục|giao cấu|đồng tính|chết tiệt|tiếng Bắc Kinh|tiếng địa phương|\(nhấn mạnh\)|cắm sừng|cần sa|^Lượng từ|^bộ "/i;
 
 // CVDICT: simp -> [{num, defs}]
 const cv = new Map();
@@ -38,7 +42,7 @@ const viOf = (zh, nums) => {
   const pick = nums.map((n) => list.find((e) => normNum(e.num) === normNum(n))).find(Boolean) ?? list[0];
   if (!pick) return null;
   // bỏ nghĩa kiểu "biến thể của …", "xem …"
-  const defs = pick.defs.filter((d) => d && !/^(biến thể|xem |cũng viết|dạng phồn thể|CL:|LT:)/i.test(d)).slice(0, 3);
+  const defs = pick.defs.filter((d) => d && !/^(biến thể|xem |cũng viết|dạng phồn thể|CL:|LT:)/i.test(d) && !CRUDE_VI.test(d)).slice(0, 3);
   const out = defs.join('; ');
   return out ? (out.length > 90 ? out.slice(0, 90).replace(/[;,]?\s*\S*$/, '') + '…' : out) : null;
 };
@@ -48,7 +52,9 @@ const byZh = new Map();
 for (const e of complete) {
   const olds = e.level.filter((l) => l.startsWith('old-')).map((l) => Number(l.slice(4)));
   if (!olds.length) continue;
-  const forms = e.forms.filter((f) => !/^[A-Z]/.test(f.transcriptions.pinyin));
+  // bỏ cách đọc tên riêng, cách đọc chỉ là "biến thể của …" hoặc mang nghĩa thô tục (ví dụ 鸟 diǎo)
+  const clean = (f) => !/^[A-Z]/.test(f.transcriptions.pinyin) && !f.meanings.every((m) => /^(variant of|old variant|see )/i.test(m) || CRUDE_EN.test(m));
+  const forms = e.forms.filter(clean);
   byZh.set(e.simplified, { zh: e.simplified, olds, forms: forms.length ? forms : e.forms, pos: e.pos });
 }
 // Bù từ có trong danh sách đối chiếu nhưng nguồn chính thiếu nhãn old-N (ghi lại trong meta)
@@ -71,9 +77,10 @@ for (const w of byZh.values()) {
   const rows = w.olds.filter((o) => o === level).length;
   const py = [...new Set(w.forms.map((f) => f.transcriptions.pinyin.replace(/\s+/g, '')))];
   const nums = w.forms.map((f) => f.transcriptions.numeric);
-  const en = (w.forms[0]?.meanings ?? w.fallbackEn ?? []).slice(0, 2).join('; ').slice(0, 70);
+  const en = (w.forms[0]?.meanings ?? w.fallbackEn ?? []).filter((m) => !CRUDE_EN.test(m)).slice(0, 2).join('; ').slice(0, 70);
   const gv = gameVi.get(w.zh);
-  const vi = gv ?? viOf(w.zh, nums);
+  const rv = reviewed[w.zh];
+  const vi = gv ?? rv ?? viOf(w.zh, nums);
   words.push({
     zh: w.zh,
     py: py.length ? py : [String(w.fallbackPy).replace(/\s+/g, '')],
@@ -83,7 +90,7 @@ for (const w of byZh.values()) {
     pos: w.pos,
     en,
     vi,
-    viSrc: gv ? 'game' : vi ? 'cvdict' : null,
+    viSrc: gv ? 'game' : rv ? 'reviewed' : vi ? 'cvdict' : null,
   });
 }
 words.sort((a, b) => a.lv - b.lv || a.zh.localeCompare(b.zh, 'zh'));
@@ -91,7 +98,7 @@ words.sort((a, b) => a.lv - b.lv || a.zh.localeCompare(b.zh, 'zh'));
 const per = [1, 2, 3, 4, 5, 6].map((lv) => {
   const ws = words.filter((w) => w.lv === lv);
   return { level: lv, words: ws.length, rows: ws.reduce((s, w) => s + w.rows, 0), checkRows: clem[lv - 1].length,
-    vi: ws.filter((w) => w.vi).length, viGame: ws.filter((w) => w.viSrc === 'game').length };
+    vi: ws.filter((w) => w.vi).length, viGame: ws.filter((w) => w.viSrc === 'game').length, viReviewed: ws.filter((w) => w.viSrc === 'reviewed').length };
 });
 const meta = {
   standard: 'HSK 2.0 (汉语水平考试词汇, 2012/2013 — 150/150/300/600/1300/2500 dòng mới mỗi cấp)',

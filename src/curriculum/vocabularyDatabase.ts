@@ -16,8 +16,8 @@ export interface HskEntry {
   pos: string[];
   en: string;
   vi: string | null;
-  /** 'game' = nghĩa viết tay trong vocab.json; 'cvdict' = CVDICT (dịch máy, cần duyệt); null = chưa có */
-  viSrc: 'game' | 'cvdict' | null;
+  /** 'game' = nghĩa viết tay trong vocab.json; 'reviewed' = đã duyệt tay (vi-overrides.json); 'cvdict' = CVDICT (dịch máy, cần duyệt); null = chưa có */
+  viSrc: 'game' | 'reviewed' | 'cvdict' | null;
 }
 
 export const HSK_ENTRIES = wordsJson as HskEntry[];
@@ -25,7 +25,7 @@ export const HSK_META = metaJson as {
   standard: string; official: number[]; imported: string;
   sources: Record<string, string>;
   patched: { zh: string; level: number }[];
-  per: { level: number; words: number; rows: number; checkRows: number; vi: number; viGame: number }[];
+  per: { level: number; words: number; rows: number; checkRows: number; vi: number; viGame: number; viReviewed?: number }[];
 };
 
 const byZh = new Map(HSK_ENTRIES.map((e) => [e.zh, e]));

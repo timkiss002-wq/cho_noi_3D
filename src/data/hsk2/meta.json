@@ -31,7 +31,8 @@
    "rows": 150,
    "checkRows": 150,
    "vi": 147,
-   "viGame": 11
+   "viGame": 11,
+   "viReviewed": 2
   },
   {
    "level": 2,
@@ -39,15 +40,17 @@
    "rows": 150,
    "checkRows": 150,
    "vi": 141,
-   "viGame": 8
+   "viGame": 8,
+   "viReviewed": 2
   },
   {
    "level": 3,
    "words": 298,
    "rows": 299,
    "checkRows": 299,
-   "vi": 295,
-   "viGame": 16
+   "vi": 294,
+   "viGame": 16,
+   "viReviewed": 2
   },
   {
    "level": 4,
@@ -55,7 +58,8 @@
    "rows": 601,
    "checkRows": 601,
    "vi": 583,
-   "viGame": 11
+   "viGame": 11,
+   "viReviewed": 2
   },
   {
    "level": 5,
@@ -63,15 +67,17 @@
    "rows": 1300,
    "checkRows": 1300,
    "vi": 1276,
-   "viGame": 27
+   "viGame": 27,
+   "viReviewed": 2
   },
   {
    "level": 6,
    "words": 2500,
    "rows": 2500,
    "checkRows": 2500,
-   "vi": 2475,
-   "viGame": 7
+   "vi": 2477,
+   "viGame": 7,
+   "viReviewed": 5
   }
  ]
 }
