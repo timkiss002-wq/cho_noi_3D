@@ -1,13 +1,26 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { BackSide, CanvasTexture, Color, FogExp2, SRGBColorSpace, ShaderMaterial, SpriteMaterial, Vector3, type DirectionalLight, type Group, type HemisphereLight, type Mesh } from 'three';
-import { envTime, forestMood, NOISE_GLSL, rng } from './shared';
+import { BackSide, CanvasTexture, Color, FogExp2, SRGBColorSpace, ShaderMaterial, SpriteMaterial, Vector3, type AmbientLight, type DirectionalLight, type Group, type HemisphereLight, type Mesh, type PointLight } from 'three';
+import { dayU, envTime, forestMood, NOISE_GLSL, rng, sky, wind } from './shared';
+import { clock } from '../combat/runtime';
+import { worldHour } from '../npc/schedule';
+import { dayLight, weatherAt } from '../world/dayCycle';
 import { ISLANDS } from './layout';
 import { player } from '../characters/playerState';
 
 export const SUN_DIR = new Vector3(0.7, 0.42, 0.45).normalize();
 const FOG_COLOR = new Color('#a9c6cc');
 const FOG_FOREST = new Color('#557a92');
+const MIST_DAY = new Color('#eef4f3');
+const CLOUD_DUSK = new Color('#ffb48a');
+const CLOUD_NIGHT = new Color('#2a3450');
+const FOG_DUSK = new Color('#d8a98c');
+const FOG_NIGHT = new Color('#16243a');
+const FOG_RAIN = new Color('#8d9ba3');
+const HEMI_NIGHT = new Color('#3d4f88');
+const SUN_DAY = new Color('#fff0d6');
+const SUN_DUSK = new Color('#ff9a55');
+const MOON = new Color('#9fb6ff');
 const HEMI_SKY = new Color('#cfe4ff');
 const HEMI_FOREST = new Color('#8fa6ff');
 const FOREST_ISLANDS = ISLANDS.filter((i) => i.id === 'E' || i.id === 'F');
@@ -26,10 +39,10 @@ function forestTarget() {
 export function Sky() {
   const mat = useMemo(() => new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false,
-    uniforms: { uSun: { value: SUN_DIR }, uTime: envTime },
+    uniforms: { uSun: { value: sky.sunDir }, uTime: envTime, uDay: { value: 1 }, uDusk: { value: 0 }, uCloud: { value: 0 } },
     vertexShader: /* glsl */ `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: /* glsl */ `
-      varying vec3 vDir; uniform vec3 uSun; uniform float uTime;
+      varying vec3 vDir; uniform vec3 uSun; uniform float uTime; uniform float uDay; uniform float uDusk; uniform float uCloud;
       ${NOISE_GLSL}
       void main(){
         float h = vDir.y;
@@ -40,16 +53,31 @@ export function Sky() {
         vec3 col = mix(mid, zenith, smoothstep(0.08, 0.7, h));
         // chân trời mờ sương xanh ngọc, ấm dần về phía mặt trời
         col = mix(mix(vec3(0.66,0.79,0.82), horizon, pow(s, 4.0)), col, smoothstep(-0.05, 0.3, h));
-        col += vec3(1.0,0.9,0.7) * pow(s, 80.0) * 1.4 + vec3(1.0,0.82,0.55) * pow(s, 10.0) * 0.25;
-        // mây cao trôi chậm
+        // hoàng hôn: chân trời cam hồng, đỉnh tím
+        vec3 duskCol = mix(mix(vec3(0.98,0.55,0.38), vec3(0.55,0.38,0.62), smoothstep(0.0, 0.5, h)), vec3(1.0,0.75,0.45), pow(s, 3.0));
+        col = mix(col, duskCol, uDusk * 0.75);
+        // đêm: xanh thẫm, có sao và trăng (đối diện mặt trời)
+        vec3 nightCol = mix(vec3(0.07,0.11,0.2), vec3(0.015,0.03,0.08), smoothstep(0.0, 0.6, h));
+        float star = step(0.9965, hash(floor(vDir.xz / max(h, 0.05) * 90.0))) * smoothstep(0.05, 0.3, h);
+        float m = max(dot(vDir, -uSun), 0.0);
+        nightCol += vec3(0.9,0.93,1.0) * (star * (0.6 + 0.4 * sin(uTime * 2.0 + vDir.x * 50.0)) + pow(m, 900.0) * 2.0 + pow(m, 30.0) * 0.12);
+        col = mix(nightCol, col, uDay);
+        col += vec3(1.0,0.9,0.7) * (pow(s, 80.0) * 1.4 + pow(s, 10.0) * 0.25) * uDay;
+        // mây cao trôi chậm; trời âm u thì mây phủ xám
         float c = fbm(vec2(atan(vDir.z, vDir.x)*3.0 + uTime*0.01, h*6.0));
-        col = mix(col, vec3(0.97,0.97,0.96), smoothstep(0.55,0.85,c) * smoothstep(0.02,0.18,h) * smoothstep(0.55,0.15,h) * 0.75);
+        vec3 cloudCol = mix(vec3(0.12,0.14,0.2), vec3(0.97,0.97,0.96), uDay) * mix(1.0, 0.72, uCloud);
+        col = mix(col, cloudCol, clamp(smoothstep(0.55 - uCloud * 0.4, 0.85, c) * smoothstep(0.02,0.18,h) * smoothstep(0.55 + uCloud * 0.4, 0.15,h) * 0.75 + uCloud * 0.45, 0.0, 1.0));
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,
   }), []);
   const ref = useRef<Mesh>(null);
-  useFrame(({ camera }) => ref.current?.position.copy(camera.position));
+  useFrame(({ camera }) => {
+    ref.current?.position.copy(camera.position);
+    mat.uniforms.uDay.value = sky.day;
+    mat.uniforms.uDusk.value = sky.dusk;
+    mat.uniforms.uCloud.value = sky.cloud;
+  });
   return (
     <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}>
       <sphereGeometry args={[400, 32, 16]} />
@@ -61,27 +89,53 @@ export function Sky() {
 export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: boolean }) {
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
+  const amb = useRef<AmbientLight>(null);
+  const lamp = useRef<PointLight>(null);
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     envTime.value = t;
     forestMood.value += (forestTarget() - forestMood.value) * Math.min(1, Math.min(0.1, dt) * 2.5);
     const fm = forestMood.value;
+    // Ngày đêm + thời tiết theo giờ game
+    const h = worldHour(clock.now);
+    const dl = dayLight(h);
+    const w = weatherAt(clock.now);
+    const k = Math.min(1, Math.min(0.1, dt) * 1.5);
+    sky.day += (dl.day - sky.day) * Math.min(1, k * 4);
+    sky.dusk += (dl.dusk * dl.day - sky.dusk) * Math.min(1, k * 4);
+    sky.rain += (w.rain - sky.rain) * k;
+    sky.cloud += (w.cloud - sky.cloud) * k;
+    dayU.value = 0.22 + 0.78 * sky.day;
+    // gió: giật nhẹ theo thời gian, mạnh lên khi mưa
+    wind.value = 0.8 + 0.35 * Math.sin(t * 0.21) * Math.sin(t * 0.53 + 1) + 1.1 * sky.rain;
+    const az = ((h - 6) / 12) * Math.PI;
+    const e = Math.max(Math.abs(dl.elev), 0.12);
+    sky.sunDir.set(Math.cos(az) * 0.8 + 0.2, dl.elev, 0.45 + Math.sin(az) * 0.2).normalize();
+    const lightDir = dl.elev > 0 ? sky.sunDir : sky.sunDir.clone().negate();
+    const overcast = 1 - 0.55 * sky.cloud;
     if (sun.current) {
-      sun.current.intensity = (2.3 + Math.sin(t * 0.13) * 0.25 + Math.sin(t * 0.41) * 0.1) * (1 - 0.4 * fm);
+      const dayI = (2.3 + Math.sin(t * 0.13) * 0.25 + Math.sin(t * 0.41) * 0.1) * overcast;
+      sun.current.intensity = (dayI * sky.day + 0.45 * (1 - sky.day)) * (1 - 0.4 * fm);
+      sun.current.color.copy(SUN_DAY).lerp(SUN_DUSK, sky.dusk).lerp(MOON, 1 - sky.day);
       // bóng đổ đi theo người chơi để bản đồ bóng nhỏ mà vẫn nét
-      sun.current.position.set(player.pos.x + SUN_DIR.x * 30, player.pos.y + SUN_DIR.y * 30 + 8, player.pos.z + SUN_DIR.z * 30);
+      sun.current.position.set(player.pos.x + lightDir.x * 30, player.pos.y + Math.max(lightDir.y, e) * 30 + 8, player.pos.z + lightDir.z * 30);
       sun.current.target.position.copy(player.pos);
       sun.current.target.updateMatrixWorld();
     }
     if (hemi.current) {
-      hemi.current.intensity = (1.05 + Math.sin(t * 0.09) * 0.08) * (1 - 0.25 * fm);
-      hemi.current.color.copy(HEMI_SKY).lerp(HEMI_FOREST, fm);
+      hemi.current.intensity = (1.05 + Math.sin(t * 0.09) * 0.08) * (1 - 0.25 * fm) * (0.3 + 0.7 * sky.day) * (1 - 0.2 * sky.cloud);
+      hemi.current.color.copy(HEMI_SKY).lerp(HEMI_FOREST, fm).lerp(HEMI_NIGHT, 1 - sky.day);
+    }
+    if (amb.current) amb.current.intensity = 0.22 * (0.5 + 0.5 * sky.day);
+    if (lamp.current) {
+      lamp.current.intensity = 6 + 14 * (1 - sky.day);
+      lamp.current.distance = 9 + 7 * (1 - sky.day);
     }
   });
   return (
     <>
       <hemisphereLight ref={hemi} args={['#cfe4ff', '#3e4f33', 1.05]} />
-      <ambientLight color="#9db8c8" intensity={0.22} />
+      <ambientLight ref={amb} color="#9db8c8" intensity={0.22} />
       <directionalLight
         ref={sun}
         color="#ffe3b8"
@@ -98,7 +152,7 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
         shadow-normalBias={0.04}
       />
       {/* ánh đèn lồng ấm trên phố chợ */}
-      <pointLight position={[-1, 2.6, 2.5]} color="#ff9a4a" intensity={6} distance={9} decay={2} />
+      <pointLight ref={lamp} position={[-1, 2.6, 2.5]} color="#ff9a4a" intensity={6} distance={9} decay={2} />
       {!low && <pointLight position={[GIANT_TREE_LIGHT[0], 3, GIANT_TREE_LIGHT[1]]} color="#6fa8ff" intensity={5} distance={10} decay={2} />}
     </>
   );
@@ -113,12 +167,13 @@ export function AtmosphericFog({ low }: { low: boolean }) {
   useFrame(() => {
     const f = scene.fog as FogExp2 | null;
     if (!f) return;
-    f.color.copy(FOG_COLOR).lerp(FOG_FOREST, forestMood.value * 0.8);
-    f.density = base * (1 + 1.2 * forestMood.value);
+    f.color.copy(FOG_COLOR).lerp(FOG_DUSK, sky.dusk * 0.6).lerp(FOG_RAIN, sky.cloud * 0.6).lerp(FOG_FOREST, forestMood.value * 0.8 * sky.day).lerp(FOG_NIGHT, 1 - sky.day);
+    f.density = base * (1 + 1.2 * forestMood.value + 0.9 * sky.cloud + 0.4 * (1 - sky.day));
+    mat.uniforms.uColor.value.copy(MIST_DAY).lerp(FOG_NIGHT, (1 - sky.day) * 0.85).lerp(FOG_DUSK, sky.dusk * 0.4);
   });
   const mat = useMemo(() => new ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uTime: envTime, uColor: { value: new Color('#eef4f3') } },
+    uniforms: { uTime: envTime, uColor: { value: MIST_DAY.clone() } },
     vertexShader: /* glsl */ `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */ `
       varying vec2 vUv; varying vec3 vW; uniform float uTime; uniform vec3 uColor;
@@ -177,6 +232,7 @@ export function Clouds({ count }: { count: number }) {
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
+    mat.color.setRGB(0.96, 0.97, 0.97).lerp(CLOUD_DUSK, sky.dusk * 0.5).lerp(CLOUD_NIGHT, 1 - sky.day).multiplyScalar(1 - 0.3 * sky.cloud);
     g.children.forEach((c, i) => {
       c.position.x += clouds[i].speed * Math.min(dt, 0.05);
       if (c.position.x > 80) c.position.x = -80;

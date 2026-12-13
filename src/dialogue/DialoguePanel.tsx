@@ -19,6 +19,9 @@ import { readingReply, wantsLesson } from '../language/lesson';
 import { languageLevel } from '../language/level';
 import { ArenaMenu } from '../arena/ArenaMenu';
 import { BREW, DOCTOR_PRICES } from '../economy/pharmacy';
+import { timeWeatherReply } from '../world/dayCycle';
+import { hourZh } from '../npc/schedule';
+import { clock } from '../combat/runtime';
 import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '../review/review';
 import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
@@ -100,6 +103,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     setLast(r);
     const g = useGame.getState();
     let reply: Reply;
+    let tw: Reply | null = null;
     const intent = r.intent;
     g.boardEvent({ kind: 'say', npc: npc.id, text: alternatives[0] ?? '' });
     if (lesson.length) {
@@ -153,6 +157,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = read.reply;
     } else if (story) {
       reply = story;
+    } else if ((tw = timeWeatherReply(r.heard || alternatives[0] || '', clock.now, hourZh))) {
+      reply = tw;
     } else if (intent.type === 'ask_meaning') {
       g.boardEvent({ kind: 'ask' });
       // Hỏi nghĩa: món được nhắc tới, nếu không thì biển vừa nhìn, nếu không thì tên NPC này.

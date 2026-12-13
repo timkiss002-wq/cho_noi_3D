@@ -31,3 +31,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-13 | Mỹ thuật GĐ1: làng | Trời xanh ngọc, núi đá vôi kiểu Trương Gia Giới, mây mềm; nhà gỗ mái ngói cong, cổng 牌坊 新手村, đá lát, lối đất; xóm tây có 村长家 (村长 dời về đây) và 练武场 với cọc 木桩 đánh được; bụi cây, đá rêu |
 | 2026-12-13 | Mỹ thuật GĐ2: rừng phát sáng | Cây cổ thụ dựng thủ tục (cả cây làng), cây rừng phát sáng, dương xỉ, nấm tím, ao sen và thác nhỏ, gỗ mục, ánh sáng lạnh khi vào rừng; đồ hái mới 蓝色的蘑菇 / 发光的花 / 灵芝 có lấp lánh, 2 việc mới của 王奶奶 |
 | 2026-12-13 | Mỹ thuật GĐ3: khu NPC | 药店 có tủ thuốc, giàn phơi, chum, hồ lô; 陈医生 mua 灵芝/发光的花/蓝色的蘑菇/黄色的草药 và bào chế 药水; lò rèn có ống khói, bễ, thùng tôi; cờ 酒 ở 客栈; sư tử đá trước 村长家 |
+| 2026-12-13 | Mỹ thuật GĐ4: ngày đêm, thời tiết | Trời, nắng, sương, mây đổi theo giờ game; đêm có sao, trăng, đèn lồng; thời tiết 晴天/阴天/下雨 theo ngày, có mưa và gió; hỏi giờ, hỏi thời tiết với dân làng; thêm từ 天气, 晴天, 阴天, 下雨 |

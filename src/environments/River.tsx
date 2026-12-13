@@ -1,14 +1,14 @@
 import { useMemo } from 'react';
 import { ShaderMaterial, Color } from 'three';
 import { RIVER, FOOTBRIDGE } from './layout';
-import { envTime, NOISE_GLSL, flat } from './shared';
+import { dayU, envTime, NOISE_GLSL, flat } from './shared';
 
 /** Nước sông động: gợn sóng, vệt bọt trôi theo dòng, sáng lên ở rìa (giả phản chiếu trời). */
 export function makeWaterMaterial(flow: [number, number], deep = '#1f5a6e', shallow = '#5fb7c4') {
   return new ShaderMaterial({
     transparent: true,
     fog: false,
-    uniforms: { uTime: envTime, uDeep: { value: new Color(deep) }, uShallow: { value: new Color(shallow) }, uFlow: { value: flow } },
+    uniforms: { uTime: envTime, uDay: dayU, uDeep: { value: new Color(deep) }, uShallow: { value: new Color(shallow) }, uFlow: { value: flow } },
     vertexShader: /* glsl */ `
       varying vec2 vUv; varying vec3 vWorld;
       uniform float uTime;
@@ -22,7 +22,7 @@ export function makeWaterMaterial(flow: [number, number], deep = '#1f5a6e', shal
       }`,
     fragmentShader: /* glsl */ `
       varying vec2 vUv; varying vec3 vWorld;
-      uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec2 uFlow;
+      uniform float uTime; uniform float uDay; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec2 uFlow;
       ${NOISE_GLSL}
       void main(){
         vec2 p = vWorld.xz * 0.9 - uFlow * uTime * 0.6;
@@ -36,6 +36,7 @@ export function makeWaterMaterial(flow: [number, number], deep = '#1f5a6e', shal
         vec3 viewDir = normalize(cameraPosition - vWorld);
         float fres = pow(1.0 - max(viewDir.y, 0.0), 3.0);
         col = mix(col, vec3(1.0,0.72,0.55), fres*0.45);
+        col *= uDay;
         gl_FragColor = vec4(col, 0.88);
         #include <colorspace_fragment>
       }`,

@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { BufferGeometry, Color, DodecahedronGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, ShaderMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BRIDGES, ISLANDS, TRAINING } from './layout';
-import { envTime, rng } from './shared';
+import { dayU, envTime, rng, wind } from './shared';
 import { physics } from '../physics/current';
 import { pushOut } from '../physics/world';
 
@@ -41,20 +41,20 @@ export function Grass({ count }: { count: number }) {
     g.computeVertexNormals();
     const m = new ShaderMaterial({
       side: 2,
-      uniforms: { uTime: envTime, uBase: { value: new Color('#2e5a3c') }, uTip: { value: new Color('#9ccf7a') } },
+      uniforms: { uTime: envTime, uWind: wind, uDay: dayU, uBase: { value: new Color('#2e5a3c') }, uTip: { value: new Color('#9ccf7a') } },
       vertexShader: /* glsl */ `
-        uniform float uTime; varying float vH; varying vec3 vW;
+        uniform float uTime; uniform float uWind; varying float vH; varying vec3 vW;
         void main(){
           vH = uv.y;
           vec4 w = modelMatrix * instanceMatrix * vec4(position,1.0);
-          float sway = sin(uTime*1.8 + w.x*0.7 + w.z*0.5) * 0.12 + sin(uTime*3.1 + w.x*2.0)*0.03;
+          float sway = (sin(uTime*1.8 + w.x*0.7 + w.z*0.5) * 0.12 + sin(uTime*3.1 + w.x*2.0)*0.03) * uWind;
           w.x += sway * uv.y * uv.y; w.z += sway*0.5 * uv.y * uv.y;
           vW = w.xyz;
           gl_Position = projectionMatrix * viewMatrix * w;
         }`,
       fragmentShader: /* glsl */ `
-        uniform vec3 uBase; uniform vec3 uTip; varying float vH; varying vec3 vW;
-        void main(){ vec3 c = mix(uBase, uTip, vH); gl_FragColor = vec4(c*0.9, 1.0);
+        uniform vec3 uBase; uniform vec3 uTip; uniform float uDay; varying float vH; varying vec3 vW;
+        void main(){ vec3 c = mix(uBase, uTip, vH); gl_FragColor = vec4(c*0.9*uDay, 1.0);
           #include <colorspace_fragment>
         }`,
     });

@@ -36,7 +36,7 @@
 | 1 | Làng: trời, nền núi đá, nhà mái cong, 牌坊 新手村, đá lát, lối đất, xóm tây (村长家, 练武场 với 木桩 đánh được), bụi cây, đá rêu | Xong bản đầu |
 | 2 | 发光森林: cây cổ thụ thủ tục (rễ bạnh, tán xanh ngọc, dây leo phát sáng, 3 lần vẽ/cây), cây rừng phát sáng thay thông/đào trên E/F, dương xỉ và nấm tím instanced, ao sen + vách đá có thác, khúc gỗ mục, đèn điểm lạnh, ánh sáng/sương chuyển lạnh khi vào rừng (`forestMood`); đồ hái mới 蓝色的蘑菇, 发光的花, 灵芝 (hiếm, rừng sâu) có lấp lánh vàng để phân biệt với cây trang trí; 2 việc mới của 王奶奶 | Xong bản đầu |
 | 3 | Khu NPC có đồ nghề riêng và việc làm được: 药店 (tủ 百子柜 中药, giàn phơi thuốc, chum, hồ lô; 陈医生 mua cây thuốc giá cao, 请帮我做药水 đổi 2 黄色的草药 lấy 1 药水), 铁匠铺 (ống khói có khói, bễ, thùng tôi kiếm, than), 客栈 (cờ 酒, ống khói), 村长家 (đôi sư tử đá); biển mới đọc được nghĩa. Chưa làm nội thất đi vào được | Xong bản đầu |
-| 4 | Gió, thời tiết, ngày đêm | Chưa |
+| 4 | Ngày đêm theo giờ game (1 phút = 1 giờ): mặt trời đi qua trời, hoàng hôn cam tím, đêm có sao và trăng, đèn lồng sáng hơn; thời tiết theo ngày (晴天 / 阴天 / 下雨, ngày đầu luôn nắng), mưa 9–17 h có vệt mưa, sương dày, gió mạnh làm cỏ lay mạnh; cỏ/nước/thác tối theo đêm (`dayU`); HUD ghi giờ + thời tiết bằng chữ Hán; hỏi dân làng 现在几点 / 今天天气怎么样 | Xong bản đầu |
 | 5 | Hang, khu ẩn, địa danh | Chưa |
 | 6 | Tối ưu tải, hiệu năng | Chưa |
 

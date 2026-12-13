@@ -1246,5 +1246,57 @@
    "zh": "灵芝很少见，也很贵。",
    "vi": "Linh chi rất hiếm và cũng rất đắt."
   }
+ },
+ {
+  "zh": "天气",
+  "pinyin": "tiānqì",
+  "vi": "thời tiết",
+  "pos": "n",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": null,
+  "example": {
+   "zh": "今天天气怎么样？",
+   "vi": "Hôm nay thời tiết thế nào?"
+  }
+ },
+ {
+  "zh": "晴天",
+  "pinyin": "qíngtiān",
+  "vi": "trời nắng",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": null,
+  "measure": null,
+  "example": {
+   "zh": "今天是晴天。",
+   "vi": "Hôm nay trời nắng."
+  }
+ },
+ {
+  "zh": "阴天",
+  "pinyin": "yīntiān",
+  "vi": "trời âm u",
+  "pos": "n",
+  "hsk": 2,
+  "hsk2": null,
+  "measure": null,
+  "example": {
+   "zh": "阴天，可能会下雨。",
+   "vi": "Trời âm u, có thể sẽ mưa."
+  }
+ },
+ {
+  "zh": "下雨",
+  "pinyin": "xià yǔ",
+  "vi": "mưa (trời mưa)",
+  "pos": "v",
+  "hsk": 1,
+  "hsk2": 1,
+  "measure": null,
+  "example": {
+   "zh": "下雨了，路上很滑。",
+   "vi": "Trời mưa rồi, đường trơn lắm."
+  }
  }
 ]

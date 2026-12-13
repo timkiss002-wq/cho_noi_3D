@@ -2,13 +2,13 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, type Points } from 'three';
 import { WATERFALLS } from './layout';
-import { envTime, NOISE_GLSL, rng } from './shared';
+import { dayU, envTime, NOISE_GLSL, rng } from './shared';
 
 const fallMaterial = () => new ShaderMaterial({
   transparent: true,
   depthWrite: false,
   side: 2,
-  uniforms: { uTime: envTime },
+  uniforms: { uTime: envTime, uDay: dayU },
   vertexShader: /* glsl */ `
     varying vec2 vUv; uniform float uTime;
     void main(){
@@ -20,7 +20,7 @@ const fallMaterial = () => new ShaderMaterial({
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);
     }`,
   fragmentShader: /* glsl */ `
-    varying vec2 vUv; uniform float uTime;
+    varying vec2 vUv; uniform float uTime; uniform float uDay;
     ${NOISE_GLSL}
     void main(){
       vec2 p = vec2(vUv.x*6.0, vUv.y*3.0 + uTime*1.8);
@@ -29,7 +29,7 @@ const fallMaterial = () => new ShaderMaterial({
       float a = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
       a *= smoothstep(0.0, 0.25, vUv.y); // tan vào mây/sương ở đáy
       vec3 col = mix(vec3(0.40,0.62,0.68), vec3(0.90,0.95,0.97), streak*0.75 + fine*0.3);
-      gl_FragColor = vec4(col, a * (0.42 + streak*0.4));
+      gl_FragColor = vec4(col * uDay, a * (0.42 + streak*0.4));
       #include <colorspace_fragment>
     }`,
 });

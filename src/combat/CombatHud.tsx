@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { clock, commands, fighter, skillReady } from './runtime';
 import { SKILL_DEFS } from '../store/gameStore';
 import { hourZh, worldHour } from '../npc/schedule';
+import { dayLight, weatherAt, WEATHER_ZH } from '../world/dayCycle';
 import { STAMINA_MAX } from './combat';
 import { selectReveal, useGame } from '../store/gameStore';
 
@@ -16,6 +17,9 @@ export function CombatHud() {
   }, []);
   const hp = Math.ceil(fighter.hp);
   const hurt = clock.now - fighter.hurtAt < 0.35;
+  const wNow = weatherAt(clock.now);
+  const wz = WEATHER_ZH[wNow.kind];
+  const wIcon = wNow.kind === 'yu' ? '🌧' : wNow.kind === 'yin' ? '☁️' : dayLight(worldHour(clock.now)).day < 0.5 ? '🌙' : '☀️';
   return (
     <>
       <div className={`combat-bars${hurt ? ' hurt' : ''}`}>
@@ -39,7 +43,7 @@ export function CombatHud() {
           })}
         </div>
       )}
-      <div className="world-clock" lang="zh-CN" title="Giờ trong game: 1 phút = 1 giờ. NPC đi lại theo giờ.">🕗 {hourZh(worldHour(clock.now))}{reveal && <small> · {Math.floor(worldHour(clock.now))} giờ</small>}</div>
+      <div className="world-clock" lang="zh-CN" title="Giờ trong game: 1 phút = 1 giờ. NPC đi lại theo giờ. Hỏi dân làng: 现在几点？ 今天天气怎么样？">{wIcon} {hourZh(worldHour(clock.now))} · {wz.zh}{reveal && <small> · {Math.floor(worldHour(clock.now))} giờ · {wz.pinyin} = {wz.vi}</small>}</div>
       {hurt && <div className="hurt-flash" />}
       {fighter.dead && (
         <div className="dead-screen">

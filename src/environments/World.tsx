@@ -18,6 +18,7 @@ import { Bushes, Grass, GlowingPlants, MossRocks } from './Vegetation';
 import { FloatingLanterns, Fireflies, GlowParticles } from './Particles';
 import { Sky, EnvironmentLighting, AtmosphericFog, Clouds } from './Atmosphere';
 import { KarstLandscape } from './Karst';
+import { Rain } from './Weather';
 import { rebuildPhysics } from '../physics/current';
 import { lockedBridges, selectLevel, useGame } from '../store/gameStore';
 
@@ -34,6 +35,7 @@ export function World() {
       <AtmosphericFog low={low} />
       <KarstLandscape detail={low ? 0.6 : 1} />
       <Clouds count={q.clouds} />
+      <Rain count={q.rain} />
       <FloatingIslands />
       <StoneBridges />
       <ChineseBuildings />

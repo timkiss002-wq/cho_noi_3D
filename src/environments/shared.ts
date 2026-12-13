@@ -1,11 +1,15 @@
-import { MeshStandardMaterial, Color } from 'three';
+import { MeshStandardMaterial, Color, Vector3 } from 'three';
 
 /** Một đồng hồ chung cho mọi shader môi trường: cập nhật 1 lần mỗi khung hình (EnvironmentClock). */
 export const envTime = { value: 0 };
 /** Hướng gió (xz) và cường độ, dùng cho cỏ, cây, đèn lồng. */
 export const wind = { value: 1 };
 /** 0 = ngoài rừng, 1 = giữa rừng phát sáng (E/F): ánh sáng lạnh hơn, tối hơn, sương xanh. */
+/** Uniform dùng chung cho shader tự vẽ (cỏ, nước, thác): 0 = đêm, 1 = ngày. */
+export const dayU = { value: 1 };
 export const forestMood = { value: 0 };
+/** Trạng thái trời hiện tại (Stage 4), cập nhật mỗi khung hình ở EnvironmentLighting. */
+export const sky = { day: 1, dusk: 0, rain: 0, cloud: 0, sunDir: new Vector3(0.7, 0.42, 0.45).normalize() };
 
 export const NOISE_GLSL = /* glsl */ `
 float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
