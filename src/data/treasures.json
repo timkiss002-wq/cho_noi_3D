@@ -1,10 +1,66 @@
 [
-  { "id": "cave", "island": "F", "x": -2.4, "z": 52.2, "name": "山洞", "coins": 30, "item": "lingzhi", "n": 1, "potions": 0, "word": "发现",
-    "line": { "zh": "你发现了山洞里的宝箱！", "vi": "Bạn đã phát hiện (发现 fāxiàn) rương báu trong hang động!" } },
-  { "id": "ruins", "island": "C", "x": 23.6, "z": -16.3, "name": "古庙", "coins": 45, "item": null, "n": 0, "potions": 2, "word": "古代",
-    "line": { "zh": "这是古代的宝箱，里面有两瓶药水！", "vi": "Đây là rương báu thời cổ đại (古代 gǔdài), bên trong có hai bình thuốc!" } },
-  { "id": "pagoda", "island": "B", "x": -27.0, "z": -12.6, "name": "塔后面", "coins": 25, "item": null, "n": 0, "potions": 1, "word": "秘密",
-    "line": { "zh": "塔后面有一个秘密！", "vi": "Phía sau tháp có một bí mật (秘密 mìmì)!" } },
-  { "id": "skylake", "island": "H", "x": -42.6, "z": 27.6, "name": "天湖", "coins": 60, "item": "lingzhi", "n": 2, "potions": 1, "word": "飞",
-    "line": { "zh": "你飞到了天湖！宝箱是你的了。", "vi": "Bạn đã bay (飞 fēi) tới Hồ Trên Trời! Rương báu là của bạn." } }
+  {
+    "id": "cave",
+    "island": "F",
+    "x": -4.4,
+    "z": 82.2,
+    "name": "山洞",
+    "coins": 30,
+    "item": "lingzhi",
+    "n": 1,
+    "potions": 0,
+    "word": "发现",
+    "line": {
+      "zh": "你发现了山洞里的宝箱！",
+      "vi": "Bạn đã phát hiện (发现 fāxiàn) rương báu trong hang động!"
+    }
+  },
+  {
+    "id": "ruins",
+    "island": "C",
+    "x": 37.6,
+    "z": -23.3,
+    "name": "古庙",
+    "coins": 45,
+    "item": null,
+    "n": 0,
+    "potions": 2,
+    "word": "古代",
+    "line": {
+      "zh": "这是古代的宝箱，里面有两瓶药水！",
+      "vi": "Đây là rương báu thời cổ đại (古代 gǔdài), bên trong có hai bình thuốc!"
+    }
+  },
+  {
+    "id": "pagoda",
+    "island": "B",
+    "x": -42,
+    "z": -16.6,
+    "name": "塔后面",
+    "coins": 25,
+    "item": null,
+    "n": 0,
+    "potions": 1,
+    "word": "秘密",
+    "line": {
+      "zh": "塔后面有一个秘密！",
+      "vi": "Phía sau tháp có một bí mật (秘密 mìmì)!"
+    }
+  },
+  {
+    "id": "skylake",
+    "island": "H",
+    "x": -64.6,
+    "z": 45.6,
+    "name": "天湖",
+    "coins": 60,
+    "item": "lingzhi",
+    "n": 2,
+    "potions": 1,
+    "word": "飞",
+    "line": {
+      "zh": "你飞到了天湖！宝箱是你的了。",
+      "vi": "Bạn đã bay (飞 fēi) tới Hồ Trên Trời! Rương báu là của bạn."
+    }
+  }
 ]

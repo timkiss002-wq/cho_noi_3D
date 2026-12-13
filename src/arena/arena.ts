@@ -1,8 +1,9 @@
+import { ARENA_CENTER } from '../environments/layout';
 import type { MonsterDef } from '../combat/combat';
 import { saysAny } from '../nlu/phrase';
 
 /** Sàn đấu trên 天空之城 (đảo D) */
-export const ARENA = { x: 0, z: -32, r: 4.2, y: 6 };
+export const ARENA = { x: ARENA_CENTER.x, z: ARENA_CENTER.z, r: 4.2, y: 6 };
 /** Rời xa tâm sàn quá mức này là bỏ cuộc */
 export const ARENA_LEAVE = 7.5;
 

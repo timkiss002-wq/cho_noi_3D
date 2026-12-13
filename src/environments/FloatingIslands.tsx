@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ConeGeometry, CylinderGeometry, type Group } from 'three';
-import { BRIDGES, ISLANDS, STREET, RIVER } from './layout';
+import { BRIDGES, ISLANDS, OLD_BRIDGE_HEADS, STREET, RIVER, FOOTBRIDGE } from './layout';
 import { flat, rng } from './shared';
 import { texMat } from './textures';
 
@@ -74,6 +74,9 @@ export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; 
 
 /** Lối đất nện nối phố chợ với các cầu và xóm tây (dẫn mắt người chơi tới điểm quan trọng). */
 const PATHS: [number, number, number, number, number][] = [
+  // nối đầu cầu cũ ra đầu cầu mới (đảo làng đã rộng thêm)
+  ...BRIDGES.filter((b) => OLD_BRIDGE_HEADS[b.id] && b.id !== 'AE').map((b): [number, number, number, number, number] => [...OLD_BRIDGE_HEADS[b.id], b.ax, b.az, 1.5]),
+  ...BRIDGES.filter((b) => b.id === 'AE').map((b): [number, number, number, number, number] => [FOOTBRIDGE.x, FOOTBRIDGE.maxZ, b.ax, b.az, 1.5]),
   // x1, z1, x2, z2, rộng
   [-11.2, 2.0, -14.0, 5.2, 1.6], // phố → 村长家
   [-14.0, 5.2, -14.2, 8.4, 1.4], // 村长家 → 练武场

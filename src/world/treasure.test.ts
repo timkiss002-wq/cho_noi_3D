@@ -25,8 +25,8 @@ describe('rương báu', () => {
     expect(saysOpen('打开宝箱')).toBe(true);
   });
   it('tìm rương gần, bỏ rương đã mở', () => {
-    expect(nearestChest(T, [], -2.4, 51.2)).toBe('cave');
-    expect(nearestChest(T, ['cave'], -2.4, 51.2)).toBeNull();
+    expect(nearestChest(T, [], -4.4, 81.2)).toBe('cave');
+    expect(nearestChest(T, ['cave'], -4.4, 81.2)).toBeNull();
   });
   it('vị trí va chạm của rương khớp dữ liệu', () => {
     expect(CHEST_SPOTS.map(([id, x, z]) => `${id}:${x}:${z}`).sort()).toEqual(T.map((t) => `${t.id}:${t.x}:${t.z}`).sort());

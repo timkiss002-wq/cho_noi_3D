@@ -1,10 +1,15 @@
 import type { Box, Bridge, Circle, Island, PhysicsWorld } from '../physics/world';
+import { EXPANDED, shiftXZ, toNewEdge } from './expand';
+
+/** Dời đối tượng {x, z} / cặp [x, z] của bố cục cũ sang đảo mới (xem expand.ts). */
+function sp<T extends { x: number; z: number }>(o: T): T { const [x, z] = shiftXZ(o.x, o.z); return { ...o, x, z }; }
+function sa<T extends number[]>(a: T): T { const [x, z] = shiftXZ(a[0], a[1]); const c = [...a] as T; c[0] = x; c[1] = z; return c; }
 
 /**
  * Bố cục của làng nổi: một nguồn dữ liệu duy nhất cho cả hình vẽ lẫn va chạm.
  * Đơn vị: mét. Trục -Z là hướng bắc (phía cây cổ thụ), +Z là phía sông.
  */
-export const ISLANDS: (Island & { depth: number; grass: string })[] = [
+const BASE_ISLANDS: (Island & { depth: number; grass: string })[] = [
   { id: 'A', x: 0, y: 0, z: 0, r: 13, depth: 16, grass: '#4b7a4f' },
   { id: 'B', x: -25, y: 3, z: -7, r: 7, depth: 11, grass: '#4f7a5e' },
   { id: 'C', x: 23, y: -2, z: -11, r: 6.5, depth: 10, grass: '#567c4c' },
@@ -20,16 +25,32 @@ export const ISLANDS: (Island & { depth: number; grass: string })[] = [
   // 天湖: đảo hồ trên trời ở phía tây nam, chỉ bay tới được
   { id: 'H', x: -38, y: 14, z: 30, r: 9, depth: 14, grass: '#5f9068' },
 ];
+/** Đảo sau khi mở rộng: tâm/bán kính mới, khối đá treo sâu hơn theo tỉ lệ. */
+export const ISLANDS: (Island & { depth: number; grass: string })[] = BASE_ISLANDS.map((i) => {
+  const n = EXPANDED[i.id];
+  return { ...i, x: n.x, z: n.z, r: n.r, depth: Math.round(i.depth * Math.sqrt(n.r / i.r) * 10) / 10 };
+});
+const isl = (id: string) => ISLANDS.find((i) => i.id === id)!;
+/** Cầu thẳng giữa hai đảo, theo đường nối tâm, mỗi đầu ăn vào đảo 0,8 m. */
+function bridge(id: string, from: string, to: string, w = 2.2): Bridge {
+  const a = isl(from); const b = isl(to);
+  const dx = b.x - a.x; const dz = b.z - a.z; const d = Math.hypot(dx, dz);
+  const ux = dx / d; const uz = dz / d;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return { id, ax: r2(a.x + ux * (a.r - 0.8)), ay: a.y, az: r2(a.z + uz * (a.r - 0.8)), bx: r2(b.x - ux * (b.r - 0.8)), by: b.y, bz: r2(b.z - uz * (b.r - 0.8)), w };
+}
 
 /** Cầu đá nối đảo A với các đảo khác (đầu a ở đảo A). */
 export const BRIDGES: Bridge[] = [
-  { id: 'AB', ax: -11.6, ay: 0, az: -2.95, bx: -19.2, by: 3, bz: -5.4, w: 2.2 },
-  { id: 'AC', ax: 10.9, ay: 0, az: -5, bx: 17.8, by: -2, bz: -8.8, w: 2.2 },
-  { id: 'AD', ax: 0, ay: 0, az: -12, bx: 0, by: 6, bz: -24.6, w: 2.2 },
-  { id: 'AE', ax: -1, ay: 0, az: 12.3, bx: -1.6, by: -0.6, bz: 19.4, w: 2.2 },
-  { id: 'EF', ax: -2.6, ay: -0.6, az: 34.6, bx: -3.6, by: 0.4, bz: 39.4, w: 2.2 },
-  { id: 'AG', ax: 11.3, ay: 0, az: 5.4, bx: 18.4, by: 1.5, bz: 8.8, w: 2.2 },
+  bridge('AB', 'A', 'B'),
+  bridge('AC', 'A', 'C'),
+  bridge('AD', 'A', 'D'),
+  bridge('AE', 'A', 'E'),
+  bridge('EF', 'E', 'F'),
+  bridge('AG', 'A', 'G'),
 ];
+/** Đầu cầu cũ trên đảo A (trước khi mở rộng): lối đất nối tiếp từ đây ra đầu cầu mới. */
+export const OLD_BRIDGE_HEADS: Record<string, [number, number]> = { AB: [-11.6, -2.95], AC: [10.9, -5], AD: [0, -12], AE: [-1, 12.3], AG: [11.3, 5.4] };
 
 export const STREET = { minX: -11.5, maxX: 8.5, minZ: 0.6, maxZ: 3.4 };
 
@@ -41,20 +62,20 @@ export const STALLS: StallDef[] = [
 ];
 
 export interface HouseDef { id: string; x: number; z: number; w: number; d: number; h: number; rot: number; wall: string; sign?: string; island: string; y: number }
-export const HOUSES: HouseDef[] = [
+export const HOUSES: HouseDef[] = ([
   { id: 'h1', x: -8.6, z: -6.2, w: 4.4, d: 3.4, h: 2.8, rot: 0, wall: '#e9dcc2', sign: '客栈', island: 'A', y: 0 },
   { id: 'h2', x: 5.6, z: -6.6, w: 4.2, d: 3.2, h: 2.6, rot: 0, wall: '#ead8b8', sign: '药店', island: 'A', y: 0 },
   { id: 'h3', x: 23, z: -12.5, w: 4, d: 3, h: 2.4, rot: -0.4, wall: '#e5d6bd', island: 'C', y: -2 },
   { id: 'h5', x: -18.2, z: 4.6, w: 4, d: 3, h: 2.6, rot: Math.PI / 2, wall: '#efe3c8', sign: '村长家', island: 'V', y: -0.02 },
   { id: 'h4', x: 25.5, z: -8.4, w: 3, d: 2.6, h: 2.2, rot: -0.9, wall: '#efe0c6', island: 'C', y: -2 },
-];
+] as HouseDef[]).map(sp);
 
 /** Tháp chùa trên đảo B. */
-export const PAGODA = { x: -26, y: 3, z: -8, size: 4.2, tiers: 4 };
+export const PAGODA = sp({ x: -26, y: 3, z: -8, size: 4.2, tiers: 4 });
 
 export const GIANT_TREE = { x: -3.6, z: -8.4, trunkR: 1.25, height: 9 };
 
-export const SMALL_TREES: [number, number, number][] = [
+const BASE_TREES: [number, number, number][] = ([
   // x, z, scale
   [-11, -1.8, 1.1], [9.2, -2.5, 1], [10.2, 3.8, 0.9], [-10.5, 5.5, 1.2], [1.9, -10.6, 0.9], [8.6, -9.2, 1],
   [-25, -2, 1], [-30.2, -10.3, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-5.2, -27.6, 1.1], [3.8, -27.6, 1],
@@ -62,22 +83,58 @@ export const SMALL_TREES: [number, number, number][] = [
   [-8.5, 27.5, 1.3], [-1.5, 33.5, 1.4], [3.5, 31.4, 1.2], [5.2, 25.0, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
   // Rừng sâu đảo F
   [-9, 44, 1.5], [-6.4, 52.0, 1.5], [1.5, 48.5, 1.3], [0.8, 42.5, 1.2], [-7.5, 40.5, 1.1],
-];
+] as [number, number, number][]).map(sa);
+
+/** Cây ở phần đất mới mở rộng (vành ngoài mỗi đảo): sinh cố định theo hạt, tránh cầu và sông. */
+function rimTrees(): [number, number, number][] {
+  let seed = 4242;
+  const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const out: [number, number, number][] = [];
+  const nearBridge = (x: number, z: number) => BRIDGES.some((b) => {
+    const dx = b.bx - b.ax; const dz = b.bz - b.az;
+    const t = Math.max(-0.6, Math.min(1, ((x - b.ax) * dx + (z - b.az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - (b.ax + dx * t), z - (b.az + dz * t)) < 3.2;
+  }) || Object.entries(OLD_BRIDGE_HEADS).some(([id, [hx, hz]]) => {
+    const b = BRIDGES.find((q) => q.id === id)!;
+    const dx = b.ax - hx; const dz = b.az - hz;
+    const t = Math.max(0, Math.min(1, ((x - hx) * dx + (z - hz) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - (hx + dx * t), z - (hz + dz * t)) < 2.6;
+  });
+  for (const i of ISLANDS) {
+    if (i.id === 'V') continue;
+    const old = BASE_ISLANDS.find((b) => b.id === i.id)!;
+    const n = Math.round((i.r * i.r - old.r * old.r) / 34);
+    for (let k = 0, tries = 0; k < n && tries < n * 12; tries++) {
+      const a = rand() * Math.PI * 2;
+      const d = old.r + 1.2 + rand() * (i.r - old.r - 2.6);
+      const x = i.x + Math.cos(a) * d; const z = i.z + Math.sin(a) * d;
+      if (nearBridge(x, z)) continue;
+      if (i.id === 'A' && z > 6.8 && z < 22 && x > -10) continue; // sông, cầu nhỏ, lối xuống rừng
+      if (i.id === 'A' && Math.hypot(x + 15.5, z - 6.5) < 8.5) continue; // xóm tây
+      if (i.id === 'H' && Math.hypot(x - (i.x + 9.5), z - (i.z + 1)) < 4) continue; // mép thác
+      if (out.some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 3)) continue;
+      out.push([Math.round(x * 100) / 100, Math.round(z * 100) / 100, Math.round((0.9 + rand() * 0.5) * 100) / 100]);
+      k++;
+    }
+  }
+  return out;
+}
+export const SMALL_TREES: [number, number, number][] = [...BASE_TREES, ...rimTrees()];
 
 /**
  * Cây cổ thụ phát sáng của rừng (Stage 2): rễ bạnh, tán xanh ngọc có đốm sáng, dây leo.
  * glow: 0 = cây làng (ít phát sáng), 1 = cây rừng.
  */
-export const ANCIENT_TREES: { id: string; island: string; x: number; z: number; trunkR: number; height: number; seed: number; glow: number }[] = [
+export const ANCIENT_TREES: { id: string; island: string; x: number; z: number; trunkR: number; height: number; seed: number; glow: number }[] = ([
   { id: 'ancient-e', island: 'E', x: -6.6, z: 30.4, trunkR: 0.95, height: 8.5, seed: 21, glow: 1 },
   { id: 'ancient-f', island: 'F', x: -8.2, z: 48.8, trunkR: 1.1, height: 10, seed: 33, glow: 1 },
-];
+]).map(sp);
 
 /** Ao nhỏ trong rừng phát sáng và vách đá có thác chảy xuống ao. */
-export const FOREST_POND = { x: 3.0, z: 28.2, r: 1.6 };
-export const FOREST_CLIFF = { x: 5.3, z: 29.6, r: 1.25, h: 2.8 };
+export const FOREST_POND = sp({ x: 3.0, z: 28.2, r: 1.6 });
+export const FOREST_CLIFF = sp({ x: 5.3, z: 29.6, r: 1.25, h: 2.8 });
 /** Khúc gỗ mục nằm ở rừng sâu F (trục gỗ theo hướng (cos rot, -sin rot)). */
-export const FOREST_LOG = { x: -0.4, z: 49.8, rot: 0.5, len: 3.2 };
+export const FOREST_LOG = sp({ x: -0.4, z: 49.8, rot: 0.5, len: 3.2 });
 
 /** Khu NPC (Stage 3): đồ của 药店, lò rèn, cờ quán trọ, sư tử đá trước 村长家. */
 export const PHARMACY = { cabinet: { x: 8.05, z: -6.6 }, rack: { x: 8.5, z: -4.5 }, jars: { x: 3.2, z: -4.4 } };
@@ -86,24 +143,24 @@ export const INN_FLAG = { x: -6.2, z: -4.3 };
 export const CHIEF_LIONS: [number, number][] = [[-15.75, 3.55], [-15.75, 5.65]];
 
 /** Khu bí mật (Stage 5): hang đá ở rừng sâu F, phế tích 古庙 ở 山谷 C, góc sau tháp ở B. Rương: data/treasures.json */
-export const CAVE = { x: -2.4, z: 51.4, r: 1.75 };
+export const CAVE = sp({ x: -2.4, z: 51.4, r: 1.75 });
 /** Góc (độ) các tảng đá vách hang; cửa hang quay về phía bắc (−z) */
 export const CAVE_ROCKS: [number, number][] = [-20, 10, 40, 65, 90, 115, 140, 170, 200].map((deg) => {
   const a = (deg * Math.PI) / 180;
   return [CAVE.x + Math.cos(a) * CAVE.r, CAVE.z + Math.sin(a) * CAVE.r];
 });
-export const RUINS = { pillars: [[22.1, -16.1], [25.1, -15.7], [24.6, -17.0]] as [number, number][], stele: { x: 21.8, z: -14.9, rot: 0.6 } };
-export const STONE_LANTERN = { x: -28.4, z: -12.0 };
-export const CHEST_SPOTS: [string, number, number][] = [['cave', -2.4, 52.2], ['ruins', 23.6, -16.3], ['pagoda', -27.0, -12.6], ['skylake', -42.6, 27.6]];
+export const RUINS = { pillars: ([[22.1, -16.1], [25.1, -15.7], [24.6, -17.0]] as [number, number][]).map(sa), stele: sp({ x: 21.8, z: -14.9, rot: 0.6 }), roof: sp({ x: 23.2, z: -14.9 }) };
+export const STONE_LANTERN = sp({ x: -28.4, z: -12.0 });
+export const CHEST_SPOTS: [string, number, number][] = ([['cave', -2.4, 52.2], ['ruins', 23.6, -16.3], ['pagoda', -27.0, -12.6], ['skylake', -42.6, 27.6]] as [string, number, number][]).map(([id, x, z]) => [id, ...shiftXZ(x, z)]);
 
 /** 云巢 (đảo G): tổ chim lớn, cột đậu, biển tên. 天湖 (đảo H): hồ, đình nghỉ. */
-export const NEST = { x: 29.5, z: 15.0, r: 2.1 };
-export const PERCHES: [number, number][] = [[23.5, 18.5], [33.5, 9.5], [31.5, 20.0]];
-export const NEST_SIGN = { x: 20.6, z: 10.6, rot: -2.1 };
-export const NEST_TREES: [number, number, number][] = [[24.5, 6.5, 1.2], [34.5, 14.5, 1.1], [22.0, 15.5, 1.0], [27.5, 21.0, 1.3]];
-export const SKY_LAKE = { x: -37.0, z: 31.5, r: 3.6 };
-export const SKY_PAVILION = { x: -41.5, z: 25.2, rot: 0.6 };
-export const SKY_LANTERNS: [number, number][] = [[-33.5, 26.5], [-40.5, 34.5]];
+export const NEST = sp({ x: 29.5, z: 15.0, r: 2.1 });
+export const PERCHES: [number, number][] = ([[23.5, 18.5], [33.5, 9.5], [31.5, 20.0]] as [number, number][]).map(sa);
+export const NEST_SIGN = sp({ x: 20.6, z: 10.6, rot: -2.1 });
+export const NEST_TREES: [number, number, number][] = ([[24.5, 6.5, 1.2], [34.5, 14.5, 1.1], [22.0, 15.5, 1.0], [27.5, 21.0, 1.3]] as [number, number, number][]).map(sa);
+export const SKY_LAKE = sp({ x: -37.0, z: 31.5, r: 3.6 });
+export const SKY_PAVILION = sp({ x: -41.5, z: 25.2, rot: 0.6 });
+export const SKY_LANTERNS: [number, number][] = ([[-33.5, 26.5], [-40.5, 34.5]] as [number, number][]).map(sa);
 
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
@@ -111,15 +168,16 @@ export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
 /** Giá sách kỹ năng quanh tháp 藏书阁 (đảo B): đọc tên sách để học miễn phí ở 书生 */
 export const BOOKSHELVES: { x: number; z: number; rot: number; skill: string }[] = [100, 130, 160, 200, 230, 260].map((deg, i) => {
   const a = (deg * Math.PI) / 180;
-  return { x: -25 + Math.cos(a) * 4.6, z: -7 + Math.sin(a) * 4.6, rot: Math.atan2(Math.cos(a), Math.sin(a)), skill: ['huoqiu', 'zhiliao', 'kuaipao', 'baohu', 'bingdong', 'leidian'][i] };
+  return { x: isl('B').x + Math.cos(a) * 4.6, z: isl('B').z + Math.sin(a) * 4.6, rot: Math.atan2(Math.cos(a), Math.sin(a)), skill: ['huoqiu', 'zhiliao', 'kuaipao', 'baohu', 'bingdong', 'leidian'][i] };
 });
 
 /** Đấu trường 竞技场 trên 天空之城 (đảo D): sàn tròn, 4 cột đèn, biển ở lối vào */
+export const ARENA_CENTER = sp({ x: 0, z: -32 });
 export const ARENA_PILLARS: [number, number][] = [45, 135, 225, 315].map((deg) => {
   const a = (deg * Math.PI) / 180;
-  return [Math.sin(a) * 5.1, -32 + Math.cos(a) * 5.1];
+  return [ARENA_CENTER.x + Math.sin(a) * 5.1, ARENA_CENTER.z + Math.cos(a) * 5.1];
 });
-export const ARENA_SIGN = { x: 2.1, z: -26.0, rot: 0 };
+export const ARENA_SIGN = sp({ x: 2.1, z: -26.0, rot: 0 });
 
 /** 练武场: sân đất nện với cọc gỗ (木桩, đánh được) và giá binh khí */
 export const TRAINING = { x: -15.2, z: 10.2, r: 2.6, rack: { x: -12.6, z: 11.4, rot: -0.6 }, sign: { x: -12.4, z: 8.6, rot: Math.PI / 2 } };
@@ -132,23 +190,24 @@ export const VILLAGE_GATE_POSTS: number[] = [-0.5, -1 / 6, 1 / 6, 0.5].map((k) =
 export const ANVIL = { x: -10.4, z: -2.2 };
 
 /** Biển rừng ở đầu cầu đảo E */
-export const FOREST_SIGN = { x: 0.4, z: 20.6, rot: Math.PI };
+export const FOREST_SIGN = sp({ x: 0.4, z: 20.6, rot: Math.PI });
 
 export const LANTERN_POSTS = [-8.5, -3.5, 1.5, 6.5];
 export const TABLES: [number, number][] = [[-6.5, 5.4], [-2.6, 5.4], [2.4, 5.4]];
 
 /** Sông chảy theo trục X ở phía nam đảo A rồi đổ thành thác ở mép đông. */
-export const RIVER = { minX: -8.2, maxX: 9.4, minZ: 8.3, maxZ: 10.1, y: 0.05 };
+export const RIVER = { minX: -8.2, maxX: 18.6, minZ: 8.3, maxZ: 10.1, y: 0.05 };
 export const FOOTBRIDGE = { x: -1, minZ: 7.6, maxZ: 10.8, w: 1.8 };
 
 export const WATERFALLS: { x: number; y: number; z: number; w: number; h: number; rot: number }[] = [
-  { x: 9.45, y: 0.05, z: 9.2, w: 1.8, h: 28, rot: Math.PI / 2 },
-  { x: -30.6, y: 2.9, z: -4.5, w: 1.6, h: 22, rot: -Math.PI / 2 - 0.5 },
-  { x: 3.6, y: 5.9, z: -24.9, w: 2.2, h: 26, rot: 0.25 },
-  { x: 40, y: 18, z: -58, w: 6, h: 60, rot: 0.3 },
+  { x: 18.85, y: 0.05, z: 9.2, w: 1.8, h: 28, rot: Math.PI / 2 },
+  { ...edge(-30.6, -4.5), y: 2.9, w: 1.6, h: 22, rot: -Math.PI / 2 - 0.5 },
+  { ...edge(3.6, -24.9), y: 5.9, w: 2.2, h: 26, rot: 0.25 },
+  { x: 40, y: 18, z: -72, w: 6, h: 60, rot: 0.3 },
   // tràn từ 天湖 xuống biển mây
-  { x: -29.1, y: 14.02, z: 31, w: 2.4, h: 34, rot: Math.PI / 2 },
+  { ...edge(-29.1, 31), y: 14.02, w: 2.4, h: 34, rot: Math.PI / 2 },
 ];
+function edge(x: number, z: number) { const [nx, nz] = toNewEdge(x, z, 0.05); return { x: nx, z: nz }; }
 
 export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 5.2];
 export const MARKER_HEIGHT = 2.6;

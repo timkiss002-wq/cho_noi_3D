@@ -194,7 +194,7 @@ export function AtmosphericFog({ low }: { low: boolean }) {
     <group>
       {layers.map((y, i) => (
         <mesh key={y} material={mat} rotation={[-Math.PI / 2, 0, i]} position={[0, y, -10]} renderOrder={2}>
-          <planeGeometry args={[180, 180]} />
+          <planeGeometry args={[280, 280]} />
         </mesh>
       ))}
     </group>

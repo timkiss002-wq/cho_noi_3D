@@ -65,9 +65,9 @@ export interface FlightInput {
 }
 
 export const FLIGHT = {
-  cruise: 12, boost: 22, glide: 4, accel: 2.2, turnRate: 2.4, climb: 7,
+  cruise: 14, boost: 26, glide: 4, accel: 2.2, turnRate: 2.4, climb: 7,
   /** tâm và bán kính vùng bay (vòng đá karst ở ngoài) */
-  cx: 0, cz: -2, radius: 92, minY: -10, maxY: 48,
+  cx: 0, cz: 12, radius: 118, minY: -10, maxY: 60,
   /** khoảng sát đất khi bay ngang qua đảo */
   clearance: 0.9,
   /** pitch "trung tính" của camera (nhìn ngang) */
