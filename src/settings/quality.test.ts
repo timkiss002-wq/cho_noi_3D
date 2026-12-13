@@ -3,7 +3,7 @@ import { QUALITY, presetOf } from './quality';
 
 describe('mức đồ họa', () => {
   it('trung bình nằm giữa thấp và cao', () => {
-    for (const k of ['grass', 'glowPlants', 'lanterns', 'fireflies', 'clouds'] as const) {
+    for (const k of ['grass', 'glowPlants', 'lanterns', 'fireflies', 'clouds', 'ferns', 'mushrooms'] as const) {
       expect(QUALITY.medium[k]).toBeGreaterThan(QUALITY.low[k]);
       expect(QUALITY.medium[k]).toBeLessThan(QUALITY.high[k]);
     }

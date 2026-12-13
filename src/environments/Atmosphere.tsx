@@ -1,11 +1,26 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BackSide, CanvasTexture, Color, FogExp2, SRGBColorSpace, ShaderMaterial, SpriteMaterial, Vector3, type DirectionalLight, type Group, type HemisphereLight, type Mesh } from 'three';
-import { envTime, NOISE_GLSL, rng } from './shared';
+import { envTime, forestMood, NOISE_GLSL, rng } from './shared';
+import { ISLANDS } from './layout';
 import { player } from '../characters/playerState';
 
 export const SUN_DIR = new Vector3(0.7, 0.42, 0.45).normalize();
 const FOG_COLOR = new Color('#a9c6cc');
+const FOG_FOREST = new Color('#557a92');
+const HEMI_SKY = new Color('#cfe4ff');
+const HEMI_FOREST = new Color('#8fa6ff');
+const FOREST_ISLANDS = ISLANDS.filter((i) => i.id === 'E' || i.id === 'F');
+
+/** Người chơi đang ở sâu trong rừng tới đâu (0..1), mờ dần ở mép đảo. */
+function forestTarget() {
+  let k = 0;
+  for (const i of FOREST_ISLANDS) {
+    const d = Math.hypot(player.pos.x - i.x, player.pos.z - i.z);
+    k = Math.max(k, Math.min(1, Math.max(0, (i.r + 1.5 - d) / 4)));
+  }
+  return k;
+}
 
 /** Bầu trời hoàng hôn: tím xanh ở đỉnh, cam ấm ở chân trời phía mặt trời, có quầng mặt trời. */
 export function Sky() {
@@ -46,17 +61,22 @@ export function Sky() {
 export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: boolean }) {
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
-  useFrame((s) => {
+  useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     envTime.value = t;
+    forestMood.value += (forestTarget() - forestMood.value) * Math.min(1, Math.min(0.1, dt) * 2.5);
+    const fm = forestMood.value;
     if (sun.current) {
-      sun.current.intensity = 2.3 + Math.sin(t * 0.13) * 0.25 + Math.sin(t * 0.41) * 0.1;
+      sun.current.intensity = (2.3 + Math.sin(t * 0.13) * 0.25 + Math.sin(t * 0.41) * 0.1) * (1 - 0.4 * fm);
       // bóng đổ đi theo người chơi để bản đồ bóng nhỏ mà vẫn nét
       sun.current.position.set(player.pos.x + SUN_DIR.x * 30, player.pos.y + SUN_DIR.y * 30 + 8, player.pos.z + SUN_DIR.z * 30);
       sun.current.target.position.copy(player.pos);
       sun.current.target.updateMatrixWorld();
     }
-    if (hemi.current) hemi.current.intensity = 1.05 + Math.sin(t * 0.09) * 0.08;
+    if (hemi.current) {
+      hemi.current.intensity = (1.05 + Math.sin(t * 0.09) * 0.08) * (1 - 0.25 * fm);
+      hemi.current.color.copy(HEMI_SKY).lerp(HEMI_FOREST, fm);
+    }
   });
   return (
     <>
@@ -88,7 +108,14 @@ const GIANT_TREE_LIGHT = [-3.6, -7];
 /** Sương: fog mũ toàn cảnh (phối cảnh khí quyển) + các tấm sương trôi giữa các đảo. */
 export function AtmosphericFog({ low }: { low: boolean }) {
   const { scene } = useThree();
-  useMemo(() => { scene.fog = new FogExp2(FOG_COLOR, low ? 0.011 : 0.0075); }, [scene, low]);
+  const base = low ? 0.011 : 0.0075;
+  useMemo(() => { scene.fog = new FogExp2(FOG_COLOR.clone(), base); }, [scene, base]);
+  useFrame(() => {
+    const f = scene.fog as FogExp2 | null;
+    if (!f) return;
+    f.color.copy(FOG_COLOR).lerp(FOG_FOREST, forestMood.value * 0.8);
+    f.density = base * (1 + 1.2 * forestMood.value);
+  });
   const mat = useMemo(() => new ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
     uniforms: { uTime: envTime, uColor: { value: new Color('#eef4f3') } },

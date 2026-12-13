@@ -35,10 +35,9 @@ const fallMaterial = () => new ShaderMaterial({
 });
 
 /** Bụi nước bốc lên ở chân và đỉnh thác. */
-function Mist({ x, y, z, w }: { x: number; y: number; z: number; w: number }) {
+function Mist({ x, y, z, w, n = 60, size = 1 }: { x: number; y: number; z: number; w: number; n?: number; size?: number }) {
   const ref = useRef<Points>(null);
   const { geo, mat } = useMemo(() => {
-    const n = 60;
     const rand = rng(Math.round(x * 13 + z));
     const pos = new Float32Array(n * 3);
     const seed = new Float32Array(n);
@@ -53,15 +52,15 @@ function Mist({ x, y, z, w }: { x: number; y: number; z: number; w: number }) {
     geo.setAttribute('aSeed', new BufferAttribute(seed, 1));
     const mat = new ShaderMaterial({
       transparent: true, depthWrite: false, blending: AdditiveBlending,
-      uniforms: { uTime: envTime },
+      uniforms: { uTime: envTime, uSize: { value: size } },
       vertexShader: /* glsl */ `
-        attribute float aSeed; uniform float uTime; varying float vA;
+        attribute float aSeed; uniform float uSize; uniform float uTime; varying float vA;
         void main(){
           float t = fract(uTime*0.25 + aSeed);
-          vec3 p = position + vec3(sin(aSeed*20.0+uTime)*0.3, t*2.2, t*0.8);
+          vec3 p = position + vec3(sin(aSeed*20.0+uTime)*0.3, t*2.2*uSize, t*0.8*uSize);
           vA = sin(t*3.14159) * 0.35;
           vec4 mv = modelViewMatrix * vec4(p,1.0);
-          gl_PointSize = (90.0 + aSeed*80.0) / -mv.z;
+          gl_PointSize = uSize * (90.0 + aSeed*80.0) / -mv.z;
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
@@ -69,19 +68,19 @@ function Mist({ x, y, z, w }: { x: number; y: number; z: number; w: number }) {
         void main(){ float d = length(gl_PointCoord-0.5); gl_FragColor = vec4(vec3(0.85,0.92,1.0), vA*smoothstep(0.5,0.0,d)); }`,
     });
     return { geo, mat };
-  }, [x, z, w]);
+  }, [x, z, w, n, size]);
   return <points ref={ref} geometry={geo} material={mat} position={[x, y, z]} frustumCulled={false} />;
 }
 
-export function Waterfall({ x, y, z, w, h, rot }: { x: number; y: number; z: number; w: number; h: number; rot: number }) {
+export function Waterfall({ x, y, z, w, h, rot, small = false }: { x: number; y: number; z: number; w: number; h: number; rot: number; small?: boolean }) {
   const mat = useMemo(fallMaterial, []);
   return (
     <group position={[x, y, z]} rotation={[0, rot, 0]}>
       <mesh material={mat} position={[0, -h / 2, 0.05]}>
         <planeGeometry args={[w, h, 6, 24]} />
       </mesh>
-      <Mist x={0} y={-0.4} z={0.5} w={w} />
-      <Mist x={0} y={-h * 0.85} z={0.4} w={w * 1.6} />
+      {!small && <Mist x={0} y={-0.4} z={0.5} w={w} />}
+      <Mist x={0} y={small ? -h + 0.05 : -h * 0.85} z={0.4} w={w * 1.6} n={small ? 14 : 60} size={small ? 0.35 : 1} />
     </group>
   );
 }

@@ -54,10 +54,25 @@ export const SMALL_TREES: [number, number, number][] = [
   [-11, -1.8, 1.1], [9.2, -2.5, 1], [10.2, 3.8, 0.9], [-10.5, 5.5, 1.2], [1.9, -10.6, 0.9], [8.6, -9.2, 1],
   [-25, -2, 1], [-30.2, -10.3, 1.1], [-21.5, -10.5, 0.9], [20, -9.5, 0.9], [26.5, -12.6, 1], [-5.2, -27.6, 1.1], [3.8, -27.6, 1],
   // Rừng đảo E
-  [-8.5, 27.5, 1.3], [-6.5, 31.5, 1.2], [-1.5, 33.5, 1.4], [3.5, 31, 1.2], [5, 26.5, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
+  [-8.5, 27.5, 1.3], [-1.5, 33.5, 1.4], [3.5, 31.4, 1.2], [5.2, 25.0, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
   // Rừng sâu đảo F
-  [-9, 44, 1.5], [-8, 49.5, 1.4], [-3.5, 51.5, 1.6], [1.5, 48.5, 1.3], [0.8, 42.5, 1.2], [-7.5, 40.5, 1.1],
+  [-9, 44, 1.5], [-3.5, 51.5, 1.6], [1.5, 48.5, 1.3], [0.8, 42.5, 1.2], [-7.5, 40.5, 1.1],
 ];
+
+/**
+ * Cây cổ thụ phát sáng của rừng (Stage 2): rễ bạnh, tán xanh ngọc có đốm sáng, dây leo.
+ * glow: 0 = cây làng (ít phát sáng), 1 = cây rừng.
+ */
+export const ANCIENT_TREES: { id: string; island: string; x: number; z: number; trunkR: number; height: number; seed: number; glow: number }[] = [
+  { id: 'ancient-e', island: 'E', x: -6.6, z: 30.4, trunkR: 0.95, height: 8.5, seed: 21, glow: 1 },
+  { id: 'ancient-f', island: 'F', x: -8.2, z: 48.8, trunkR: 1.1, height: 10, seed: 33, glow: 1 },
+];
+
+/** Ao nhỏ trong rừng phát sáng và vách đá có thác chảy xuống ao. */
+export const FOREST_POND = { x: 3.0, z: 28.2, r: 1.6 };
+export const FOREST_CLIFF = { x: 5.3, z: 29.6, r: 1.25, h: 2.8 };
+/** Khúc gỗ mục nằm ở rừng sâu F (trục gỗ theo hướng (cos rot, -sin rot)). */
+export const FOREST_LOG = { x: -0.4, z: 49.8, rot: 0.5, len: 3.2 };
 
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
@@ -127,6 +142,17 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
   }
   boxes.push({ id: 'pagoda', minX: PAGODA.x - 2.4, maxX: PAGODA.x + 2.4, minZ: PAGODA.z - 2.4, maxZ: PAGODA.z + 2.4, minY: PAGODA.y, maxY: PAGODA.y + 12 });
   circles.push({ id: 'giant-tree', x: GIANT_TREE.x, z: GIANT_TREE.z, r: GIANT_TREE.trunkR + 0.5, minY: 0, maxY: 20 });
+  for (const t of ANCIENT_TREES) {
+    const isl = ISLANDS.find((i) => i.id === t.island)!;
+    circles.push({ id: t.id, x: t.x, z: t.z, r: t.trunkR + 0.55, minY: isl.y, maxY: isl.y + 20 });
+  }
+  {
+    const e = ISLANDS.find((i) => i.id === 'E')!;
+    circles.push({ id: 'forest-pond', x: FOREST_POND.x, z: FOREST_POND.z, r: FOREST_POND.r + 0.1, minY: e.y - 1, maxY: e.y + 0.4 });
+    const f = ISLANDS.find((i) => i.id === 'F')!;
+    for (const k of [-1, 0, 1]) circles.push({ id: 'forest-log', x: FOREST_LOG.x + Math.cos(FOREST_LOG.rot) * k * 1.1, z: FOREST_LOG.z - Math.sin(FOREST_LOG.rot) * k * 1.1, r: 0.45, minY: f.y, maxY: f.y + 0.75 });
+    circles.push({ id: 'forest-cliff', x: FOREST_CLIFF.x, z: FOREST_CLIFF.z, r: FOREST_CLIFF.r, minY: e.y - 1, maxY: e.y + FOREST_CLIFF.h + 0.5 });
+  }
   for (const [x, z, s] of SMALL_TREES) {
     const isl = ISLANDS.find((i) => Math.hypot(x - i.x, z - i.z) < i.r)!;
     circles.push({ x, z, r: 0.35 * s, minY: isl?.y ?? 0, maxY: (isl?.y ?? 0) + 5 });

@@ -130,5 +130,101 @@
     "partial": [
       "花"
     ]
+  },
+  {
+    "id": "lanmogu",
+    "hanzi": "蓝色的蘑菇",
+    "pinyin": "lánsè de mógu",
+    "vi": "nấm màu xanh lam",
+    "measure": "个",
+    "accept": [
+      "蓝色的蘑菇",
+      "蓝色蘑菇",
+      "蓝蘑菇"
+    ],
+    "model": "mushroom",
+    "price": 4,
+    "spots": [
+      [
+        -5.0,
+        24.2
+      ],
+      [
+        -7.2,
+        25.9
+      ],
+      [
+        -4.4,
+        32.6
+      ],
+      [
+        1.6,
+        31.6
+      ],
+      [
+        2.6,
+        32.6
+      ]
+    ],
+    "partial": [
+      "蘑菇"
+    ]
+  },
+  {
+    "id": "faguanghua",
+    "hanzi": "发光的花",
+    "pinyin": "fāguāng de huā",
+    "vi": "hoa phát sáng",
+    "measure": "朵",
+    "accept": [
+      "发光的花",
+      "会发光的花",
+      "发光花"
+    ],
+    "model": "glowflower",
+    "price": 5,
+    "spots": [
+      [
+        1.2,
+        27.0
+      ],
+      [
+        4.6,
+        26.4
+      ],
+      [
+        -1.0,
+        44.0
+      ],
+      [
+        -6.0,
+        51.0
+      ]
+    ],
+    "partial": [
+      "发光"
+    ]
+  },
+  {
+    "id": "lingzhi",
+    "hanzi": "灵芝",
+    "pinyin": "língzhī",
+    "vi": "nấm linh chi (cây quý hiếm)",
+    "measure": "朵",
+    "accept": [
+      "灵芝"
+    ],
+    "model": "lingzhi",
+    "price": 12,
+    "spots": [
+      [
+        -9.6,
+        46.4
+      ],
+      [
+        0.6,
+        46.6
+      ]
+    ]
   }
 ]

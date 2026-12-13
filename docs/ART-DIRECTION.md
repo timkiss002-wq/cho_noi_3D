@@ -13,7 +13,7 @@
 |---|---|---|
 | Xa | 3 vòng cột đá vôi có cây trên đỉnh, đảo đá treo có dây leo, biển mây, trời | `Karst.tsx`, `Atmosphere.tsx` |
 | Giữa | Đảo chơi được, nhà gỗ mái cong, cổng 牌坊, cầu, sông, thác | `ChineseBuildings.tsx`, `FloatingIslands.tsx`, `StoneBridges.tsx` |
-| Gần | Cỏ lay gió, bụi cây, đá rêu, hoa, cây thuốc hái được | `Vegetation.tsx`, `GatherLayer` |
+| Gần | Cỏ lay gió, bụi cây, đá rêu, hoa, cây thuốc hái được; rừng: dương xỉ, nấm tím, ao, thác nhỏ | `Vegetation.tsx`, `ForestFlora.tsx`, `AncientTree.tsx`, `Gatherables.tsx` |
 
 ## Quy trình tài sản (asset pipeline)
 
@@ -34,8 +34,22 @@
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | 1 | Làng: trời, nền núi đá, nhà mái cong, 牌坊 新手村, đá lát, lối đất, xóm tây (村长家, 练武场 với 木桩 đánh được), bụi cây, đá rêu | Xong bản đầu |
-| 2 | 发光森林 chi tiết | Chưa |
+| 2 | 发光森林: cây cổ thụ thủ tục (rễ bạnh, tán xanh ngọc, dây leo phát sáng, 3 lần vẽ/cây), cây rừng phát sáng thay thông/đào trên E/F, dương xỉ và nấm tím instanced, ao sen + vách đá có thác, khúc gỗ mục, đèn điểm lạnh, ánh sáng/sương chuyển lạnh khi vào rừng (`forestMood`); đồ hái mới 蓝色的蘑菇, 发光的花, 灵芝 (hiếm, rừng sâu) có lấp lánh vàng để phân biệt với cây trang trí; 2 việc mới của 王奶奶 | Xong bản đầu |
 | 3 | Nhà/khu NPC vào được | Chưa |
 | 4 | Gió, thời tiết, ngày đêm | Chưa |
 | 5 | Hang, khu ẩn, địa danh | Chưa |
 | 6 | Tối ưu tải, hiệu năng | Chưa |
+
+## Thực vật rừng: phân loại
+
+| Loại | Vai trò | Nhận biết |
+|---|---|---|
+| 草 | hái được (làng) | bụi lá nhọn xanh tươi |
+| 黄色的草药 | hái được (làng) | lá đậm, chùm hoa vàng |
+| 蓝色的花 | hái được (làng) | hoa 5 cánh lam, nhụy trắng |
+| 蓝色的蘑菇 | hái được (rừng E) | 3 mũ nấm lam đậm, viền dưới sáng xanh |
+| 发光的花 | hái được (rừng E/F, cạnh ao) | thân cao, hoa chuông xanh ngọc phát sáng |
+| 灵芝 | hái được, hiếm, 12 xu (rừng sâu F) | gốc gỗ, tán quạt đỏ nâu viền vàng |
+| nấm tím, dương xỉ, cây bóng đèn, dây leo | chỉ trang trí | không có hạt lấp lánh vàng |
+
+Mọi chỗ hái được có 3 đốm lấp lánh vàng bay vòng, nên người chơi phân biệt được với cây trang trí.

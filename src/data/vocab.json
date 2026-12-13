@@ -1207,5 +1207,44 @@
    "zh": "练武场在村长家旁边。",
    "vi": "Sân tập võ ở cạnh nhà trưởng làng."
   }
+ },
+ {
+  "zh": "蘑菇",
+  "pinyin": "mógu",
+  "vi": "nấm",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "森林里有很多蘑菇。",
+   "vi": "Trong rừng có rất nhiều nấm."
+  }
+ },
+ {
+  "zh": "发光",
+  "pinyin": "fāguāng",
+  "vi": "phát sáng",
+  "pos": "v",
+  "hsk": null,
+  "hsk2": null,
+  "measure": null,
+  "example": {
+   "zh": "这朵花晚上会发光。",
+   "vi": "Bông hoa này ban đêm biết phát sáng."
+  }
+ },
+ {
+  "zh": "灵芝",
+  "pinyin": "língzhī",
+  "vi": "nấm linh chi",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "朵",
+  "example": {
+   "zh": "灵芝很少见，也很贵。",
+   "vi": "Linh chi rất hiếm và cũng rất đắt."
+  }
  }
 ]

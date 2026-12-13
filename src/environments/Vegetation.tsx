@@ -143,7 +143,8 @@ export function Bushes({ count }: { count: number }) {
     return { geo: merged, mat: new MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.9 }) };
   }, []);
   useLayoutEffect(() => {
-    const pts = scatter(count, 23, true);
+    // rừng E/F dùng dương xỉ thay bụi tròn: bỏ 2/3 bụi ở đó
+    const pts = scatter(count, 23, true).filter(([x, , z], i) => i % 3 === 0 || !ISLANDS.some((is) => (is.id === 'E' || is.id === 'F') && Math.hypot(x - is.x, z - is.z) < is.r));
     const o = new Object3D();
     const c = new Color();
     const greens = ['#3f6f3a', '#4d7f3f', '#5b8a43', '#36603a', '#6b8f45'];

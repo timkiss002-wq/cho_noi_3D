@@ -4,7 +4,7 @@ import { eat, tickHunger, speedFactor, HUNGER_MAX } from './hunger';
 import { matchIntent, type ItemDef } from '../nlu/matcher';
 import { matchGather, type GatherDef } from '../nlu/gather';
 import { groundHeight, pushOut } from '../physics/world';
-import { buildPhysics, RIVER } from '../environments/layout';
+import { buildPhysics, ISLANDS, RIVER } from '../environments/layout';
 import jobsJson from '../data/jobs.json';
 import gathersJson from '../data/gatherables.json';
 import itemsJson from '../data/items.json';
@@ -114,11 +114,37 @@ describe('chỗ hái hợp lệ', () => {
         expect(Math.hypot(p.x - x, p.z - z)).toBeLessThan(0.05);
         const inRiver = x > RIVER.minX && x < RIVER.maxX && z > RIVER.minZ - 0.3 && z < RIVER.maxZ + 0.3;
         expect(inRiver).toBe(false);
-        // trên đảo A (mở từ cấp 1)
-        expect(Math.hypot(x, z)).toBeLessThan(12.4);
+        // đồ làng trên đảo A/V; đồ rừng (蘑菇, 发光的花, 灵芝) trên đảo rừng E/F
+        const isl = ISLANDS.filter((i) => Math.hypot(x - i.x, z - i.z) < i.r - 0.6).map((i) => i.id);
+        const forest = ['lanmogu', 'faguanghua', 'lingzhi'].includes(g.id);
+        expect(isl.some((id) => (forest ? ['E', 'F'] : ['A', 'V']).includes(id))).toBe(true);
       });
     }
   }
+});
+
+describe('việc hái đồ rừng', () => {
+  it('việc của bà có đồ hái ở rừng E (mở từ đầu), 灵芝 hiếm chỉ ở rừng sâu F', () => {
+    const E = ISLANDS.find((i) => i.id === 'E')!;
+    const F = ISLANDS.find((i) => i.id === 'F')!;
+    for (const j of jobs) {
+      const g = gathers.find((x) => x.id === j.item)!;
+      expect(g).toBeDefined();
+    }
+    const mogu = gathers.find((x) => x.id === 'lanmogu')!;
+    expect(mogu.spots.every(([x, z]) => Math.hypot(x - E.x, z - E.z) < E.r)).toBe(true);
+    const lz = gathers.find((x) => x.id === 'lingzhi')!;
+    expect(lz.spots.every(([x, z]) => Math.hypot(x - F.x, z - F.z) < F.r)).toBe(true);
+    expect(lz.price).toBeGreaterThan(Math.max(...gathers.filter((x) => x.id !== 'lingzhi').map((x) => x.price)));
+  });
+  it('nói tên đồ rừng', () => {
+    expect(matchGather('蓝色的蘑菇', gathers)).toEqual({ id: 'lanmogu', partial: false });
+    expect(matchGather('我要采发光的花', gathers)).toEqual({ id: 'faguanghua', partial: false });
+    expect(matchGather('灵芝', gathers)).toEqual({ id: 'lingzhi', partial: false });
+    expect(matchGather('蘑菇', gathers)).toEqual({ id: 'lanmogu', partial: true });
+    // không lẫn với hoa lam
+    expect(matchGather('蓝色的花', gathers)?.id).toBe('lanhua');
+  });
 });
 
 describe('王奶奶 đứng chỗ đi tới được', () => {

@@ -1,5 +1,6 @@
 import { presetOf } from '../settings/quality';
 import { Forest } from './Forest';
+import { ForestFlora } from './ForestFlora';
 import { Smithy } from './Smithy';
 import { Library } from './Library';
 import { Arena } from './Arena';
@@ -40,6 +41,7 @@ export function World() {
       <Waterfalls low={low} />
       <GiantTrees low={low} />
       <Forest />
+      <ForestFlora ferns={q.ferns} mushrooms={q.mushrooms} low={low} />
       <Smithy />
       <Library />
       <Arena />

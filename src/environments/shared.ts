@@ -4,6 +4,8 @@ import { MeshStandardMaterial, Color } from 'three';
 export const envTime = { value: 0 };
 /** Hướng gió (xz) và cường độ, dùng cho cỏ, cây, đèn lồng. */
 export const wind = { value: 1 };
+/** 0 = ngoài rừng, 1 = giữa rừng phát sáng (E/F): ánh sáng lạnh hơn, tối hơn, sương xanh. */
+export const forestMood = { value: 0 };
 
 export const NOISE_GLSL = /* glsl */ `
 float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
