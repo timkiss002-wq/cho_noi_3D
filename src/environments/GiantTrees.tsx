@@ -4,6 +4,7 @@ import { AdditiveBlending, Color, ShaderMaterial, type Group } from 'three';
 import { ANCIENT_TREES, GIANT_TREE, SMALL_TREES, ISLANDS } from './layout';
 import { AncientTree } from './AncientTree';
 import { envTime, flat, rng } from './shared';
+import { StaticMerge } from './StaticMerge';
 
 /** Cây nhỏ (thông/đào) lay theo gió, mỗi cây lệch pha. */
 function SmallTree({ x, y, z, s, kind, phase }: { x: number; y: number; z: number; s: number; kind: number; phase: number }) {
@@ -17,7 +18,7 @@ function SmallTree({ x, y, z, s, kind, phase }: { x: number; y: number; z: numbe
       <mesh position={[0, 0.9, 0]} castShadow material={flat('#5a4334')}>
         <cylinderGeometry args={[0.12, 0.2, 1.8, 6]} />
       </mesh>
-      <group ref={top} position={[0, 1.6, 0]}>
+      <group ref={top} position={[0, 1.6, 0]} userData={{ anim: true }}><StaticMerge>
         {kind === 1 ? (
           [0, 0.7, 1.3].map((yy, i) => (
             <mesh key={i} position={[0, yy + 0.4, 0]} castShadow material={flat(leaf)}>
@@ -31,7 +32,7 @@ function SmallTree({ x, y, z, s, kind, phase }: { x: number; y: number; z: numbe
             </mesh>
           ))
         )}
-      </group>
+      </StaticMerge></group>
     </group>
   );
 }
@@ -52,7 +53,7 @@ function GlowTree({ x, y, z, s, phase }: { x: number; y: number; z: number; s: n
       <mesh position={[0.1, 1.5, 0]} rotation={[0, 0, -0.06]} castShadow material={flat('#4a3a33')}>
         <cylinderGeometry args={[0.1, 0.2, 3.1, 6]} />
       </mesh>
-      <group ref={top}>
+      <group ref={top} userData={{ anim: true }}><StaticMerge>
         {tiers.map(([ox, yy, r], i) => (
           <mesh key={i} position={[ox, yy, 0]} scale={[r, r * 0.42, r]} castShadow material={flat(leaf)}>
             <icosahedronGeometry args={[1, 1]} />
@@ -73,7 +74,7 @@ function GlowTree({ x, y, z, s, phase }: { x: number; y: number; z: number; s: n
             </group>
           );
         })}
-      </group>
+      </StaticMerge></group>
     </group>
   );
 }

@@ -38,7 +38,7 @@
 | 3 | Khu NPC có đồ nghề riêng và việc làm được: 药店 (tủ 百子柜 中药, giàn phơi thuốc, chum, hồ lô; 陈医生 mua cây thuốc giá cao, 请帮我做药水 đổi 2 黄色的草药 lấy 1 药水), 铁匠铺 (ống khói có khói, bễ, thùng tôi kiếm, than), 客栈 (cờ 酒, ống khói), 村长家 (đôi sư tử đá); biển mới đọc được nghĩa. Chưa làm nội thất đi vào được | Xong bản đầu |
 | 4 | Ngày đêm theo giờ game (1 phút = 1 giờ): mặt trời đi qua trời, hoàng hôn cam tím, đêm có sao và trăng, đèn lồng sáng hơn; thời tiết theo ngày (晴天 / 阴天 / 下雨, ngày đầu luôn nắng), mưa 9–17 h có vệt mưa, sương dày, gió mạnh làm cỏ lay mạnh; cỏ/nước/thác tối theo đêm (`dayU`); HUD ghi giờ + thời tiết bằng chữ Hán; hỏi dân làng 现在几点 / 今天天气怎么样 | Xong bản đầu |
 | 5 | 3 khu bí mật có rương báu mở bằng giọng nói (打开), mỗi rương mở một lần, cho xu/药水/灵芝 và dạy một từ (发现, 古代, 秘密): hang đá pha lê ở rừng sâu F, phế tích 古庙 có cột gãy và bia đá ở 山谷 C, góc sau tháp ở B có đèn đá 石灯; hỏi đường 山洞在哪儿 / 古庙在哪儿. Sửa lỗi cột đá nền đâm xuyên đảo F (`clearRadius`) | Xong bản đầu |
-| 6 | Tối ưu tải, hiệu năng | Chưa |
+| 6 | Gộp lưới tĩnh `StaticMerge` (mesh cùng vật liệu trong ô 24 m ghép làm một, giữ culling theo ô, tự gộp lại khi cầu mở/rương mở; nhánh chuyển động đánh dấu `userData.anim`, tán cây đung đưa gộp riêng bên trong), bể đèn điểm `LightPool` (cao 4 / vừa 3 / thấp 2 đèn gán cho điểm sáng gần nhất, mờ dần 22–40 m) thay 9 đèn rải rác + 10 đèn bật tắt của rơi đồ/cầu lửa (hết biên dịch lại shader giữa trận), ẩn chỗ hái > 34 m và NPC > 40 m. Draw call mức cao: làng 1724 → 918, rừng 963 → 565, rừng sâu 331 → 230; mức thấp làng 591 | Xong bản đầu |
 
 ## Thực vật rừng: phân loại
 

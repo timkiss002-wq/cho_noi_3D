@@ -10,7 +10,6 @@ export function Smithy() {
       <group position={[-0.9, 0, 0.3]}>
         <mesh position={[0, 0.35, 0]} castShadow><cylinderGeometry args={[0.42, 0.5, 0.7, 8]} /><meshStandardMaterial color="#6e6258" flatShading /></mesh>
         <mesh position={[0, 0.72, 0]}><cylinderGeometry args={[0.32, 0.32, 0.06, 8]} /><meshStandardMaterial color="#ff6a1f" emissive="#ff4a10" emissiveIntensity={2.2} toneMapped={false} /></mesh>
-        <pointLight position={[0, 1.1, 0]} color="#ff7a30" intensity={3} distance={4} />
       </group>
       <group position={[0.2, 0, -0.7]}>
         <mesh position={[0, 0.9, 0]}><boxGeometry args={[0.1, 1.8, 0.1]} /><meshStandardMaterial color="#5a3b22" /></mesh>

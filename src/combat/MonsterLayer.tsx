@@ -366,7 +366,6 @@ function DropLayer() {
             <octahedronGeometry args={[0.2]} />
             <meshStandardMaterial color="#ffd34d" emissive="#ffb300" emissiveIntensity={1.6} toneMapped={false} />
           </mesh>
-          <pointLight color="#ffcc55" intensity={2} distance={3} />
         </group>
       ))}
     </>
@@ -411,7 +410,6 @@ function SkillFx() {
       {Array.from({ length: 4 }, (_, i) => (
         <group key={i} ref={(el) => { balls.current[i] = el; }} visible={false}>
           <mesh><icosahedronGeometry args={[0.28, 1]} /><meshStandardMaterial color="#ff7a1a" emissive="#ff5500" emissiveIntensity={3} toneMapped={false} /></mesh>
-          <pointLight color="#ff8a3d" intensity={4} distance={5} />
         </group>
       ))}
       {Array.from({ length: 2 }, (_, i) => (

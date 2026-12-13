@@ -49,6 +49,7 @@ export function makeTextTexture(lines: { text: string; size: number; color: stri
     y += l.size * 1.25;
   }
   const t = new CanvasTexture(c);
+  t.userData.text = true;
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
   return { texture: t, aspect: c.width / c.height };

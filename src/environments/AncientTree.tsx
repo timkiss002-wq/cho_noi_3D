@@ -198,7 +198,7 @@ export function AncientTree({ x, y, z, ...p }: AncientTreeParams & { x: number; 
   return (
     <group position={[x, y, z]}>
       <mesh geometry={geo.bark} material={barkMat} castShadow receiveShadow />
-      <group ref={crown}>
+      <group ref={crown} userData={{ anim: true }}>
         <mesh geometry={geo.leaves} material={leafMat} castShadow />
         {geo.lights && <mesh geometry={geo.lights} material={glowMat} />}
       </group>

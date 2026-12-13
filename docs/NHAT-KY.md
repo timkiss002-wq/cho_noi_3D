@@ -33,3 +33,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-13 | Mỹ thuật GĐ3: khu NPC | 药店 có tủ thuốc, giàn phơi, chum, hồ lô; 陈医生 mua 灵芝/发光的花/蓝色的蘑菇/黄色的草药 và bào chế 药水; lò rèn có ống khói, bễ, thùng tôi; cờ 酒 ở 客栈; sư tử đá trước 村长家 |
 | 2026-12-13 | Mỹ thuật GĐ4: ngày đêm, thời tiết | Trời, nắng, sương, mây đổi theo giờ game; đêm có sao, trăng, đèn lồng; thời tiết 晴天/阴天/下雨 theo ngày, có mưa và gió; hỏi giờ, hỏi thời tiết với dân làng; thêm từ 天气, 晴天, 阴天, 下雨 |
 | 2026-12-13 | Mỹ thuật GĐ5: khu bí mật | Hang đá pha lê (rừng sâu), phế tích 古庙 (山谷), góc sau tháp (藏书阁) có rương báu; nói 打开 để mở, nhận xu/药水/灵芝 và từ mới 发现/古代/秘密; hỏi đường tới 山洞, 古庙; sửa cột đá nền đâm xuyên đảo rừng sâu |
+| 2026-12-13 | Mỹ thuật GĐ6: tối ưu | Gộp lưới tĩnh theo vật liệu và ô 24 m, bể đèn điểm cố định theo mức đồ họa, bỏ đèn bật tắt của rơi đồ/cầu lửa, ẩn đồ hái và NPC ở xa; draw call ở làng giảm 47% (1724 → 918), rừng 963 → 565 |

@@ -34,12 +34,12 @@ function Chest({ x, z, open }: { x: number; z: number; open: boolean }) {
       {[-0.28, 0.28].map((bx) => (
         <mesh key={bx} position={[bx, 0.22, 0]} material={flat('#d4a63a', { metalness: 0.6, roughness: 0.35 })}><boxGeometry args={[0.07, 0.46, 0.52]} /></mesh>
       ))}
-      <group ref={lid} position={[0, 0.44, -0.25]}>
+      <group ref={lid} position={[0, 0.44, -0.25]} userData={{ anim: true }}>
         <mesh position={[0, 0.08, 0.25]} castShadow material={texMat('wood', 1, 0.5, '#93592f')}><boxGeometry args={[0.82, 0.16, 0.52]} /></mesh>
         <mesh position={[0, 0.09, 0.515]} material={flat('#e0b84a', { metalness: 0.7, roughness: 0.3 })}><boxGeometry args={[0.14, 0.12, 0.02]} /></mesh>
       </group>
       {!open && (
-        <group ref={glow} position={[0, 0.55, 0]}>
+        <group ref={glow} position={[0, 0.55, 0]} userData={{ anim: true }}>
           <mesh><sphereGeometry args={[0.07, 8, 6]} /><meshBasicMaterial color={[2.6, 2.0, 0.6]} toneMapped={false} /></mesh>
         </group>
       )}
@@ -67,7 +67,6 @@ function Cave() {
           <meshBasicMaterial color={c} toneMapped={false} />
         </mesh>
       ))}
-      <pointLight position={[0, 1.0, 0.6]} color="#7fe8ff" intensity={4} distance={5} decay={2} />
       {[-1.1, -0.5, 0.2, 0.9].map((x, i) => (
         <mesh key={i} position={[x, 1.9 - (i % 2) * 0.3, -1.2]} material={flat('#2f6b4a')}>
           <cylinderGeometry args={[0.02, 0.015, 1.2 + (i % 2) * 0.5, 3]} />

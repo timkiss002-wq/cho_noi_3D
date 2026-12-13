@@ -90,7 +90,6 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
   const amb = useRef<AmbientLight>(null);
-  const lamp = useRef<PointLight>(null);
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
     envTime.value = t;
@@ -127,10 +126,6 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
       hemi.current.color.copy(HEMI_SKY).lerp(HEMI_FOREST, fm).lerp(HEMI_NIGHT, 1 - sky.day);
     }
     if (amb.current) amb.current.intensity = 0.22 * (0.5 + 0.5 * sky.day);
-    if (lamp.current) {
-      lamp.current.intensity = 6 + 14 * (1 - sky.day);
-      lamp.current.distance = 9 + 7 * (1 - sky.day);
-    }
   });
   return (
     <>
@@ -151,13 +146,9 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
         shadow-bias={-0.0005}
         shadow-normalBias={0.04}
       />
-      {/* ánh đèn lồng ấm trên phố chợ */}
-      <pointLight ref={lamp} position={[-1, 2.6, 2.5]} color="#ff9a4a" intensity={6} distance={9} decay={2} />
-      {!low && <pointLight position={[GIANT_TREE_LIGHT[0], 3, GIANT_TREE_LIGHT[1]]} color="#6fa8ff" intensity={5} distance={10} decay={2} />}
     </>
   );
 }
-const GIANT_TREE_LIGHT = [-3.6, -7];
 
 /** Sương: fog mũ toàn cảnh (phối cảnh khí quyển) + các tấm sương trôi giữa các đảo. */
 export function AtmosphericFog({ low }: { low: boolean }) {

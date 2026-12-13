@@ -271,20 +271,6 @@ function FallenLog({ x, y, z, rot }: { x: number; y: number; z: number; rot: num
   );
 }
 
-/** Ánh sáng lạnh của rừng: đèn điểm xanh ngọc/tím ở các điểm nhấn (tắt ở mức thấp). */
-function ForestLights() {
-  const e = ISLANDS.find((i) => i.id === 'E')!;
-  const [te, tf] = ANCIENT_TREES;
-  const yf = ISLANDS.find((i) => i.id === 'F')!.y;
-  return (
-    <>
-      <pointLight position={[FOREST_POND.x, e.y + 0.9, FOREST_POND.z]} color="#4fe3ff" intensity={4} distance={7} decay={2} />
-      <pointLight position={[te.x + 1, e.y + 2.2, te.z]} color="#5cc8ff" intensity={5} distance={9} decay={2} />
-      <pointLight position={[tf.x + 1.2, yf + 2.4, tf.z - 0.6]} color="#a070ff" intensity={6} distance={10} decay={2} />
-    </>
-  );
-}
-
 export function ForestFlora({ ferns, mushrooms, low }: { ferns: number; mushrooms: number; low: boolean }) {
   const e = ISLANDS.find((i) => i.id === 'E')!;
   const f = ISLANDS.find((i) => i.id === 'F')!;
@@ -295,7 +281,6 @@ export function ForestFlora({ ferns, mushrooms, low }: { ferns: number; mushroom
       <ForestPond y={e.y} />
       <CliffFall y={e.y} />
       <FallenLog x={FOREST_LOG.x} y={f.y} z={FOREST_LOG.z} rot={FOREST_LOG.rot} />
-      {!low && <ForestLights />}
     </group>
   );
 }

@@ -57,7 +57,7 @@ export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; 
     }).filter((s) => !nearBridge(x + s.x, z + s.z));
   }, [r, seed, x, z]);
   return (
-    <group ref={ref} position={[x, y, z]}>
+    <group ref={ref} position={[x, y, z]} userData={{ anim: !!bob }}>
       <mesh geometry={top} material={flat(grass)} receiveShadow />
       <mesh geometry={rock} material={flat('#7c7464')} castShadow />
       <mesh position={[0, -1.1, 0]} material={flat('#6e5a4c')}>

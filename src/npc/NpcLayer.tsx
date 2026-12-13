@@ -186,10 +186,28 @@ function ScheduledNpc({ def }: { def: NpcDef }) {
   );
 }
 
+/** Stage 6: NPC ở xa hơn NPC_CULL m bị ẩn (mỗi NPC có hàng chục mesh); logic lịch trình vẫn chạy. */
+export const NPC_CULL = 40;
+
 export function NpcLayer() {
+  const refs = useRef(new Map<string, Group>());
+  const acc = useRef(1);
+  useFrame((_, dt) => {
+    acc.current += dt;
+    if (acc.current < 0.25) return;
+    acc.current = 0;
+    for (const [id, g] of refs.current) {
+      const p = npcPositions.get(id);
+      g.visible = !p || Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < NPC_CULL;
+    }
+  });
   return (
     <>
-      {NPCS.map((n) => (n.model === 'parrot' ? <ParrotNpc key={n.id} def={n} /> : n.schedule ? <ScheduledNpc key={n.id} def={n} /> : n.model !== 'robot' ? <BossNpc key={n.id} def={n} /> : <WalkerNpc key={n.id} def={n} />))}
+      {NPCS.map((n) => (
+        <group key={n.id} ref={(el) => { if (el) refs.current.set(n.id, el); else refs.current.delete(n.id); }}>
+          {n.model === 'parrot' ? <ParrotNpc def={n} /> : n.schedule ? <ScheduledNpc def={n} /> : n.model !== 'robot' ? <BossNpc def={n} /> : <WalkerNpc def={n} />}
+        </group>
+      ))}
     </>
   );
 }

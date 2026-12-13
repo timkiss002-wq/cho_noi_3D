@@ -7,6 +7,7 @@ import { nearestChest } from '../world/treasure';
 import { groundHeight } from '../physics/world';
 import { physics } from '../physics/current';
 import { player } from '../characters/playerState';
+import { StaticMerge } from '../environments/StaticMerge';
 
 /** Vị trí 3D các chỗ hái (tính độ cao mặt đất một lần). */
 export const SPOTS = GATHERS.flatMap((g) =>
@@ -225,6 +226,8 @@ function JobRing() {
 
 const MODELS: Record<string, () => React.JSX.Element> = { grass: GrassTuft, herb: YellowHerb, flower: BlueFlower, mushroom: BlueMushroom, glowflower: GlowFlower, lingzhi: Lingzhi };
 
+const CULL_DIST = 34;
+
 /** Cây hái được: ẩn khi đã hái, mọc lại sau RESPAWN_MS. */
 export function Gatherables() {
   const taken = useGame((s) => s.taken);
@@ -232,6 +235,15 @@ export function Gatherables() {
   const near = useGame((s) => s.nearSpot);
   const now = Date.now();
   const live = useMemo(() => SPOTS.filter((s) => (taken[s.key] ?? 0) <= Date.now()), [taken]);
+  // Stage 6: ẩn mô hình ở xa (> CULL_DIST m) — mỗi chỗ hái có hàng chục mesh nhỏ.
+  const refs = useRef(new Map<string, Group>());
+  const acc = useRef(1);
+  useFrame((_, dt) => {
+    acc.current += dt;
+    if (acc.current < 0.25) return;
+    acc.current = 0;
+    for (const g of refs.current.values()) g.visible = Math.hypot(g.position.x - player.pos.x, g.position.z - player.pos.z) < CULL_DIST;
+  });
   return (
     <group>
       <CollectSparkles spots={live} />
@@ -239,8 +251,8 @@ export function Gatherables() {
         if ((taken[s.key] ?? 0) > now) return null;
         const M = MODELS[s.model] ?? GrassTuft;
         return (
-          <group key={s.key} position={[s.x, s.y, s.z]} scale={near === s.key ? 1.15 : 1}>
-            <M />
+          <group key={s.key} ref={(el) => { if (el) refs.current.set(s.key, el); else refs.current.delete(s.key); }} position={[s.x, s.y, s.z]} scale={near === s.key ? 1.15 : 1}>
+            <StaticMerge><M /></StaticMerge>
             {jobItem === s.id && <JobRing />}
           </group>
         );

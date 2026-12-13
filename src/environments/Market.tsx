@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { STALLS, TABLES, LANTERN_POSTS, type StallDef } from './layout';
 import { flat } from './shared';
+import { StaticMerge } from './StaticMerge';
 import { Bun, Cup, DumplingPlate, FoodModel } from '../scenes/Food';
 import { SignBoard } from '../components/TextSprite';
 import { ITEMS, useGame } from '../store/gameStore';
@@ -17,7 +18,7 @@ function PopIn({ children, delay = 0, position }: { children: ReactNode; delay?:
     const k = Math.min(1, t * 4);
     g.current.scale.setScalar(Math.max(0.001, 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2)));
   });
-  return <group ref={g} scale={0.001} position={position}>{children}</group>;
+  return <group ref={g} scale={0.001} position={position} userData={{ anim: true }}><StaticMerge>{children}</StaticMerge></group>;
 }
 
 function Steamer({ position }: { position: [number, number, number] }) {
@@ -42,7 +43,7 @@ export function HangingLantern({ position, phase = 0, scale = 1 }: { position: [
     if (ref.current) ref.current.rotation.z = Math.sin(s.clock.elapsedTime * 1.3 + phase) * 0.08;
   });
   return (
-    <group ref={ref} position={position} scale={scale}>
+    <group ref={ref} position={position} scale={scale} userData={{ anim: true }}><StaticMerge>
       <mesh position={[0, -0.15, 0]} material={flat('#3a2a20')}>
         <cylinderGeometry args={[0.008, 0.008, 0.3, 3]} />
       </mesh>
@@ -58,7 +59,7 @@ export function HangingLantern({ position, phase = 0, scale = 1 }: { position: [
       <mesh position={[0, -0.75, 0]} material={flat('#e8b84a')}>
         <coneGeometry args={[0.04, 0.16, 5]} />
       </mesh>
-    </group>
+    </StaticMerge></group>
   );
 }
 

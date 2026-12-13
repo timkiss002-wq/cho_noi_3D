@@ -20,6 +20,8 @@ import { Sky, EnvironmentLighting, AtmosphericFog, Clouds } from './Atmosphere';
 import { KarstLandscape } from './Karst';
 import { Rain } from './Weather';
 import { Treasures } from './Treasures';
+import { LightPool } from './LightPool';
+import { StaticMerge } from './StaticMerge';
 import { rebuildPhysics } from '../physics/current';
 import { lockedBridges, selectLevel, useGame } from '../store/gameStore';
 
@@ -37,21 +39,24 @@ export function World() {
       <KarstLandscape detail={low ? 0.6 : 1} />
       <Clouds count={q.clouds} />
       <Rain count={q.rain} />
-      <FloatingIslands />
-      <StoneBridges />
-      <ChineseBuildings />
-      <Market />
+      <LightPool count={q.lights} />
+      <StaticMerge>
+        <FloatingIslands />
+        <StoneBridges />
+        <ChineseBuildings />
+        <Market />
+        <GiantTrees low={low} />
+        <Forest />
+        <ForestFlora ferns={q.ferns} mushrooms={q.mushrooms} low={low} />
+        <Smithy />
+        <NpcAreas low={low} />
+        <Library />
+        <Arena />
+        <TrainingGround />
+        <Treasures />
+      </StaticMerge>
       <River />
       <Waterfalls low={low} />
-      <GiantTrees low={low} />
-      <Forest />
-      <ForestFlora ferns={q.ferns} mushrooms={q.mushrooms} low={low} />
-      <Smithy />
-      <NpcAreas low={low} />
-      <Library />
-      <Arena />
-      <TrainingGround />
-      <Treasures />
       <Grass count={q.grass} />
       <GlowingPlants count={q.glowPlants} />
       <Bushes count={q.bushes} />
