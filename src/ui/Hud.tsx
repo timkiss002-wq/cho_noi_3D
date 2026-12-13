@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
-import { languageLevel } from '../language/level';
+import { levelProgress as hskProgress, studyLevel } from '../curriculum/curriculum';
 import { hskLevel } from '../language/hsk';
-import { AREAS, CURRICULUM, GATHERS, JOBS, KEY_ITEMS, MISSIONS, QUESTS, STORY, selectLevel, selectReveal, thingName, useGame } from '../store/gameStore';
+import { AREAS, GATHERS, JOBS, KEY_ITEMS, MISSIONS, QUESTS, STORY, selectLevel, selectReveal, thingName, useGame } from '../store/gameStore';
 import { missionFor, progressOf as missionProgress } from '../quest/missions';
 import { currentStep } from '../story/story';
 import { NPCS as ALL_NPCS } from '../npc/NpcLayer';
@@ -14,8 +14,9 @@ export function Hud() {
   const coins = useGame((s) => s.stall.coins);
   const xp = useGame((s) => s.xp);
   const level = useGame(selectLevel);
-  const wordbook = useGame((s) => s.wordbook);
-  const lang = useMemo(() => languageLevel(wordbook, CURRICULUM), [wordbook]);
+  const learning = useGame((s) => s.learning);
+  const hsk = useGame((s) => s.hsk);
+  const lang = useMemo(() => hskProgress(learning, hsk, studyLevel(hsk), Date.now()), [learning, hsk]);
   const questIndex = useGame((s) => s.stall.questIndex);
   const nearNpc = useGame((s) => s.nearNpc);
   const nearGate = useGame((s) => s.nearGate);
@@ -160,13 +161,11 @@ export function Hud() {
           <div className="xpbar"><div style={{ width: `${Math.round(levelProgress(xp) * 100)}%` }} /></div>
           <small>{xp} XP</small>
         </div>
-        <div className="level lang" title={lang.per.filter((p) => p.total).map((p) => `HSK ${p.level}: ${p.known}/${p.total} từ`).join(' · ')}>
-          <span>汉语 {lang.level ? `HSK ${lang.level}` : 'HSK 1…'}</span>
-          {(() => { const p = lang.per.find((x) => x.level === lang.level + 1 && x.total) ?? lang.per[lang.level - 1]; return p ? <>
-            <div className="xpbar"><div style={{ width: `${Math.round((p.known / p.total) * 100)}%` }} /></div>
-            <small>HSK {p.level}: {p.known}/{p.total} từ</small>
-          </> : null; })()}
-        </div>
+        <button className="level lang" title="Bảng tiến độ HSK 2.0 (phím K)" onClick={() => useGame.getState().setHskOpen(true)}>
+          <span>汉语 HSK {lang.level}</span>
+          <div className="xpbar"><div style={{ width: `${Math.round(lang.percent * 100)}%` }} /></div>
+          <small>{lang.mastered}/{lang.total} thuộc · {lang.introduced} đã học{lang.review ? ` · ${lang.review} cần ôn` : ''}</small>
+        </button>
       </div>
 
       {!dialogue && <div className="crosshair" />}
@@ -199,7 +198,7 @@ export function Hud() {
             <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển · hỏi đường (药店在哪儿？)</span>
             <span><kbd>R</kbd> nghe biển đang nhìn</span>
             <span><kbd>C</kbd> camera điện ảnh</span>
-            <span><kbd>J</kbd> bảng nhiệm vụ · <kbd>H</kbd> dòng này</span>
+            <span><kbd>J</kbd> bảng nhiệm vụ · <kbd>K</kbd> tiến độ HSK · <kbd>H</kbd> dòng này</span>
             <span><kbd>Esc</kbd> menu</span>
           </div>
         ) : (

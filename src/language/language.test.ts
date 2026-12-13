@@ -1,24 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { pinyin } from 'pinyin-pro';
 import { WORDS, unintroduced } from './vocab';
-import { hskLevel, hsk2Level, hskCount } from './hsk';
+import { hskLevel, hsk30Level, hskCount } from './hsk';
 import { countPhrase, measureFor } from './classifiers';
 import monsters from '../data/monsters.json';
 
 const toneless = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'v').replace(/\s+/g, '').toLowerCase();
 
-describe('danh sách HSK 3.0', () => {
-  it('đủ số từ mỗi cấp theo chuẩn 2021', () => {
-    // GF0025-2021: 500 / 772 / 973 / 1000 / 1071 / 1140 (danh sách nguồn có chênh nhẹ do từ đa cấp)
-    expect(hskCount(1)).toBeGreaterThan(480);
-    expect(hskCount(6)).toBeGreaterThan(1000);
+describe('danh sách HSK 2.0 (chuẩn chính)', () => {
+  it('số từ mới mỗi cấp (đếm theo từ, từ đa âm tính một lần)', () => {
+    expect([1, 2, 3, 4, 5, 6].map(hskCount)).toEqual([150, 147, 298, 598, 1300, 2500]);
   });
-  it('tra cấp đúng vài từ quen', () => {
+  it('tra cấp đúng vài từ quen; HSK 3.0 chỉ để tham khảo', () => {
     expect(hskLevel('谢谢')).toBe(1);
-    expect(hskLevel('草')).toBe(2);
-    expect(hskLevel('消灭')).toBe(6);
-    expect(hskLevel('老虎')).toBeNull(); // không có trong HSK 3.0 cấp 1–6
-    expect(hsk2Level('老虎')).toBe(4);
+    expect(hskLevel('草')).toBe(3);
+    expect(hskLevel('老虎')).toBe(4);
+    expect(hskLevel('牙齿')).toBeNull();
+    expect(hsk30Level('草')).toBe(2);
+    expect(hsk30Level('老虎')).toBeNull();
   });
 });
 
@@ -28,7 +27,7 @@ describe('từ điển game', () => {
   });
   it.each(WORDS.map((w) => [w.zh, w] as const))('%s: cấp HSK khớp danh sách, có pinyin và câu ví dụ', (_, w) => {
     expect(w.hsk).toBe(hskLevel(w.zh));
-    expect(w.hsk2).toBe(hsk2Level(w.zh));
+    expect(w.hsk30).toBe(hsk30Level(w.zh));
     expect(toneless(w.pinyin)).toBe(toneless(pinyin(w.zh, { toneType: 'none', type: 'string' })));
     expect(w.example.zh).toContain(w.zh);
     expect(w.example.vi.length).toBeGreaterThan(2);
@@ -55,19 +54,5 @@ describe('lượng từ', () => {
     expect(countPhrase(1, '老虎')).toBe('一只老虎');
     expect(countPhrase(2, '草')).toBe('两棵草');
     expect(countPhrase(3, '花')).toBe('三朵花');
-  });
-});
-
-describe('cấp tiếng Trung', async () => {
-  const { languageLevel } = await import('./level');
-  const words = ['你好', '茶', '水', '书', '钱', '草', '药', '帮助', '消灭'];
-  it('chưa biết gì là đang học HSK 1', () => {
-    expect(languageLevel({}, words).level).toBe(0);
-  });
-  it('biết ≥60% từ HSK 1 thì đạt HSK 1, chưa đủ HSK 2 thì dừng', () => {
-    const l = languageLevel({ 茶: 1, 水: 1, 书: 1 }, words);
-    expect(l.level).toBe(1);
-    expect(l.per[0]).toEqual({ level: 1, known: 3, total: 4 });
-    expect(languageLevel({ 茶: 1, 水: 1, 书: 1, 草: 1, 药: 1 }, words).level).toBe(2);
   });
 });

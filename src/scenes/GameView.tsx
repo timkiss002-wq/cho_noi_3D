@@ -22,6 +22,7 @@ import { PostFX } from '../components/PostFX';
 import { Hud } from '../ui/Hud';
 import { ReadCard } from '../ui/ReadCard';
 import { PauseMenu } from '../ui/PauseMenu';
+import { HskPanel } from '../ui/HskPanel';
 import { StartOverlay } from '../ui/StartOverlay';
 import { DialoguePanel } from '../dialogue/DialoguePanel';
 import { clearKeys, installKeyboard } from '../controls/keyboard';
@@ -44,6 +45,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   const paused = useGame((s) => s.paused);
   const dialogueNpc = useGame((s) => s.dialogueNpc);
   const minigame = useGame((s) => s.minigame);
+  const hskOpen = useGame((s) => s.hskOpen);
   const nearSign = useGame((s) => s.nearSign);
   const cinematic = useGame((s) => s.cinematic);
   const quality = useGame((s) => s.settings.quality);
@@ -118,12 +120,12 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   }, [unlock]);
 
   // Tạm dừng hoặc mở hội thoại thì nhả chuột.
-  useEffect(() => { if (paused || dialogueNpc || minigame) { clearKeys(); unlock(); } }, [paused, dialogueNpc, minigame, unlock]);
+  useEffect(() => { if (paused || dialogueNpc || minigame || hskOpen) { clearKeys(); unlock(); } }, [paused, dialogueNpc, minigame, hskOpen, unlock]);
 
   const npc = NPCS.find((n) => n.id === dialogueNpc);
 
   return (
-    <div className="gameview" ref={canvasHost} onMouseDown={() => { const g = useGame.getState(); if (g.started && !g.paused && !g.dialogueNpc && !g.minigame) lock(); }}>
+    <div className="gameview" ref={canvasHost} onMouseDown={() => { const g = useGame.getState(); if (g.started && !g.paused && !g.dialogueNpc && !g.minigame && !g.hskOpen) lock(); }}>
       <Canvas
         key={quality}
         frameloop={hidden ? 'never' : 'always'}
@@ -151,6 +153,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         </Suspense>
       </Canvas>
       {started && <Hud />}
+      {started && <HskPanel />}
       {started && !cinematic && !dialogueNpc && !minigame && !paused && <CombatHud />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && <VoiceCommand />}

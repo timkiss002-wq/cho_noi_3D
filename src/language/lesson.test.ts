@@ -1,26 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { nextLessonWord, wantsLesson } from './lesson';
-import { WORDS } from './vocab';
+import { readingReply, safeExample, wantsLesson } from './lesson';
+import { freshHsk } from '../curriculum/curriculum';
+import { introduce, type LearningBook } from '../curriculum/mastery';
+import { newWords } from '../curriculum/vocabularyDatabase';
 
-describe('bài đọc HSK', () => {
-  it('nhận ra câu xin học', () => {
-    expect(wantsLesson('我想学习新词')).toBe(true);
-    expect(wantsLesson('我要读书')).toBe(true);
+describe('bài đọc HSK 2.0', () => {
+  it('nhận ra lời xin học', () => {
+    expect(wantsLesson('我想学新词')).toBe(true);
     expect(wantsLesson('你好')).toBe(false);
   });
-  it('dạy từ cấp thấp trước, khóa cấp quá cao', () => {
-    const p = nextLessonWord({}, 0);
-    expect(p.word?.hsk).toBe(1);
-    expect(p.open).toBe(1);
-    expect(p.locked).toBe(2);
+  it('người mới học từ HSK 1, ưu tiên từ của game', () => {
+    const r = readingReply({}, freshHsk());
+    expect(r.word).toBeTruthy();
+    expect(newWords(1).some((w) => w.zh === r.word)).toBe(true);
   });
-  it('đã biết hết cấp 1–2 và đang ở cấp 2 thì dạy từ HSK 3', () => {
-    const known = Object.fromEntries(WORDS.filter((w) => (w.hsk ?? 9) <= 2).map((w) => [w.zh, 1]));
-    const p = nextLessonWord(known, 2);
-    expect(p.word?.hsk).toBe(3);
+  it('không dạy từ HSK 2 khi chưa đậu HSK 1', () => {
+    let b: LearningBook = {};
+    for (const w of newWords(1)) b = introduce(b, w.zh, 0);
+    const r = readingReply(b, freshHsk());
+    expect(r.word).toBeNull();
+    expect(r.reply.vi).toContain('150');
   });
-  it('game có từ cho mọi cấp HSK 3–6', () => {
-    for (const l of [3, 4, 5, 6]) expect(WORDS.filter((w) => w.hsk === l).length).toBeGreaterThanOrEqual(10);
+  it('câu ví dụ chỉ hiện khi mọi từ khác đã học', () => {
+    // 茶: "我想喝一杯茶。"
+    expect(safeExample('茶', {})).toBeNull();
+    let b: LearningBook = {};
+    for (const w of ['我', '想', '喝', '一']) b = introduce(b, w, 0);
+    expect(safeExample('茶', b)).toBeNull(); // còn thiếu 杯
+    b = introduce(b, '杯子', 0); // 杯 nằm trong từ đã học 杯子
+    expect(safeExample('茶', b)?.zh).toBe('我想喝一杯茶。');
   });
 });
 

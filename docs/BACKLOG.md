@@ -103,3 +103,13 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [x] 3 mức đồ họa Cao / Trung bình / Thấp (`src/settings/quality.ts`)
 - [x] Âm thanh tổng hợp bằng Web Audio (đánh, bị đánh, nhặt xu, lên cấp, đúng/sai, kỹ năng, thắng), có nút tắt trong menu
 - [x] Dời cây che camera ở 藏书阁
+
+## Giáo trình từ vựng HSK 2.0 (yêu cầu 2026-12-13)
+
+- [x] GĐ1: nhập + kiểm định HSK 2.0 (4.993 từ, pinyin, từ loại, nghĩa Việt 98%), engine giáo trình, trạng thái học từng từ, bảng tiến độ (K), bài đọc theo cấp đang học
+- [ ] Đối chiếu văn bản gốc: HSK 3 thiếu 1 dòng, HSK 4 dư 1 dòng
+- [ ] Duyệt nghĩa Việt CVDICT (≈4.900 từ, ưu tiên HSK 1–2)
+- [ ] GĐ2: thầy + bài học dạng cuộn giấy, phát âm, viết nét, ví dụ theo ngữ cảnh, bài kiểm tra nhiều kiểu, bài thi lên cấp
+- [ ] GĐ3: khóa nhiệm vụ/kỹ năng theo từ đã thuộc, kiểm tra câu chữ NPC/nhiệm vụ/vật phẩm
+- [ ] GĐ4: giáo trình HSK 1–4 theo từng địa điểm trong 新手村
+- [ ] GĐ5: HSK 5–6

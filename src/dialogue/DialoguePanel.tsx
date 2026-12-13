@@ -11,12 +11,12 @@ import { TextFallback } from '../ui/TextFallback';
 import { villagerReply } from './villager';
 import { meaningReply } from '../reading/meaning';
 import { lookupSign } from '../reading/signs';
-import { CURRICULUM, GATHERS, GEAR, ITEMS, SKILL_DEFS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
+import { GATHERS, GEAR, ITEMS, SKILL_DEFS, JOBS, MISSIONS, QUESTS, STORY, VOCAB, thingName, useGame } from '../store/gameStore';
 import { missionFor, missionHsk, progressOf as missionProgress } from '../quest/missions';
 import { unintroduced, wordOf, levelLabel } from '../language/vocab';
 import { saysAny } from '../nlu/phrase';
-import { readingReply, wantsLesson } from '../language/lesson';
-import { languageLevel } from '../language/level';
+import { readingReply, safeExample, wantsLesson } from '../language/lesson';
+import { lookupWord } from '../curriculum/lookup';
 import { ArenaMenu } from '../arena/ArenaMenu';
 import { BREW, DOCTOR_PRICES } from '../economy/pharmacy';
 import { timeWeatherReply } from '../world/dayCycle';
@@ -57,7 +57,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   const [lesson, setLesson] = useState<string[]>(() => mission && !mission.active ? unintroduced(mission.def.teach, useGame.getState().wordbook) : []);
   const [reading, setReading] = useState(false);
   const lessonLine = (zh: string): Reply => {
-    const w = wordOf(zh);
+    const w = lookupWord(zh);
     return { zh: `先学一个新词：${zh}。请你说：${zh}。`, vi: `Học từ mới trước: ${zh} (${w?.pinyin ?? ''}) = ${w?.vi ?? ''}. Hãy nói: ${zh}`, mood: 'asking' };
   };
   const opening: Reply = myStep ? { ...myStep.intro, mood: 'asking' }
@@ -109,18 +109,20 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     if (lesson.length) {
       const word = lesson[0];
       const said = alternatives.some((a) => saysAny(a, [word]));
+      // lần nhắc lại trong bài: chấm như bài "chữ Hán → phát âm"
+      g.practice(word, 'speak', said);
       if (said) {
         g.meetWord(word);
         const rest = lesson.slice(1);
         setLesson(rest);
-        const w = wordOf(word);
+        const w = lookupWord(word);
         const next: Reply = rest.length ? lessonLine(rest[0])
           : mission ? { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint }
           : reading ? { zh: '很好！还想学吗？请说：新词。', vi: 'Tốt lắm! Muốn học tiếp thì nói: 新词 (xīncí).', mood: 'happy', tip: '新词' }
           : { zh: '很好！', vi: 'Tốt lắm!', mood: 'happy' };
         void say({ ...next, zh: `对！${word}。${next.zh}`, vi: `Đúng: ${word} = ${w?.vi ?? ''}. ${next.vi}` });
       } else {
-        void say({ zh: `再说一次：${word}。`, vi: `Nói lại nhé: ${word} (${wordOf(word)?.pinyin ?? ''}). Bấm 🔊 ở thẻ từ để nghe mẫu.`, mood: 'confused' });
+        void say({ zh: `再说一次：${word}。`, vi: `Nói lại nhé: ${word} (${lookupWord(word)?.pinyin ?? ''}). Bấm 🔊 ở thẻ từ để nghe mẫu.`, mood: 'confused' });
       }
       return;
     }
@@ -133,7 +135,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     const teach = where || mis || quiz || parrot || !teacher ? null : g.teachSkill(r.heard || alternatives[0] || '', skillPending, npc.role === 'librarian');
     if (teach) setSkillPending(teach.pending);
     // Bài đọc HSK: 我想学习新词 / 我要读书 ở 赵老师 và 书生
-    const read = where || mis || teach || quiz || parrot || !teacher || !alternatives.some(wantsLesson) ? null : (() => { const o = readingReply(g.wordbook, languageLevel(g.wordbook, CURRICULUM).level); return { word: o.word, reply: o.reply as Reply }; })();
+    const read = where || mis || teach || quiz || parrot || !teacher || !alternatives.some(wantsLesson) ? null : (() => { const o = readingReply(g.learning, g.hsk); return { word: o.word, reply: o.reply as Reply }; })();
     if (read?.word) { setLesson([read.word]); setReading(true); }
     const story = where || mis || teach || read || quiz || parrot ? null : g.storyTalk(npc.id, r.heard, intent);
     if (quiz) {
@@ -231,13 +233,14 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
           </div>
         )}
         {lesson.length > 0 && (() => {
-          const w = wordOf(lesson[0]);
+          const w = lookupWord(lesson[0]);
           return w ? (
             <div className="dl-quest lesson">
-              <b>Từ mới</b>{mission?.def.teach.length ? ` (${mission.def.teach.length - lesson.length + 1}/${mission.def.teach.length})` : ''} · {levelLabel(w)}
-              <div className="lesson-word"><span lang="zh-CN">{w.zh}</span> <span className="py">{w.pinyin}</span> <span>{w.vi}</span>
+              <b>Từ mới</b>{mission?.def.teach.length ? ` (${mission.def.teach.length - lesson.length + 1}/${mission.def.teach.length})` : ''} · {w.hsk ? `HSK ${w.hsk}` : 'từ riêng của game'}
+              <div className="lesson-word"><span lang="zh-CN">{w.zh}</span> <span className="py">{w.pinyin}</span> <span>{w.vi || w.en}{w.viMachine ? ' *' : ''}</span>
                 <button className="small" onClick={() => speak(w.zh)}>🔊</button></div>
-              {showHint && <div className="q-hint">Ví dụ: <b lang="zh-CN">{w.example.zh}</b> <span className="py">{pinyinMarks(w.example.zh)}</span> · {w.example.vi}</div>}
+              {(() => { const ex = safeExample(w.zh, useGame.getState().learning); return showHint && ex ? <div className="q-hint">Ví dụ: <b lang="zh-CN">{ex.zh}</b> <span className="py">{pinyinMarks(ex.zh)}</span> · {ex.vi}</div> : null; })()}
+              {w.viMachine && <div className="q-hint">* nghĩa tham khảo (CVDICT, chưa duyệt){w.pos ? ` · ${w.pos}` : ''}</div>}
             </div>
           ) : null;
         })()}

@@ -31,8 +31,8 @@ describe('dữ liệu nhiệm vụ', () => {
     }
   });
   it('cấp HSK của nhiệm vụ tính từ từ vựng', () => {
-    expect(missionHsk(DEFS.find((d) => d.id === 'cun_tiger')!)).toBe(6); // 消灭 là HSK 6
-    expect(missionHsk(DEFS.find((d) => d.id === 'cun_flowers')!)).toBe(5); // 朵 là HSK 5
+    expect(missionHsk(DEFS.find((d) => d.id === 'cun_tiger')!)).toBe(5); // 消灭 là HSK 5 (HSK 2.0)
+    expect(missionHsk(DEFS.find((d) => d.id === 'cun_flowers')!)).toBe(4); // 朵 là HSK 4 (HSK 2.0)
   });
 });
 

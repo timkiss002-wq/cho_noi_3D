@@ -4,8 +4,8 @@
   "pinyin": "lǎohǔ",
   "vi": "con hổ",
   "pos": "n",
-  "hsk": null,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": null,
   "measure": "只",
   "example": {
    "zh": "村子附近有一只老虎。",
@@ -18,7 +18,7 @@
   "vi": "răng",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "颗",
   "example": {
    "zh": "老虎的牙齿很大。",
@@ -30,8 +30,8 @@
   "pinyin": "tùzi",
   "vi": "con thỏ",
   "pos": "n",
-  "hsk": null,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": null,
   "measure": "只",
   "example": {
    "zh": "兔子跑得很快。",
@@ -43,8 +43,8 @@
   "pinyin": "láng",
   "vi": "con sói",
   "pos": "n",
-  "hsk": null,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": null,
   "measure": "只",
   "example": {
    "zh": "晚上森林里有狼。",
@@ -56,8 +56,8 @@
   "pinyin": "sēnlín",
   "vi": "khu rừng",
   "pos": "n",
-  "hsk": null,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": null,
   "example": {
    "zh": "森林里有很多树。",
    "vi": "Trong rừng có rất nhiều cây."
@@ -69,7 +69,7 @@
   "vi": "ngôi làng",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "个",
   "example": {
    "zh": "我们的村子很漂亮。",
@@ -81,8 +81,8 @@
   "pinyin": "fùjìn",
   "vi": "gần đây, lân cận",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 4,
   "example": {
    "zh": "附近有药店吗？",
    "vi": "Gần đây có tiệm thuốc không?"
@@ -93,8 +93,8 @@
   "pinyin": "dǎ",
   "vi": "đánh",
   "pos": "v",
-  "hsk": 1,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 1,
   "example": {
    "zh": "我去打老虎。",
    "vi": "Tôi đi đánh hổ."
@@ -105,8 +105,8 @@
   "pinyin": "xiǎoxīn",
   "vi": "cẩn thận",
   "pos": "v",
-  "hsk": 2,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 2,
   "example": {
    "zh": "小心！老虎来了！",
    "vi": "Cẩn thận! Hổ đến rồi!"
@@ -117,8 +117,8 @@
   "pinyin": "wēixiǎn",
   "vi": "nguy hiểm",
   "pos": "adj",
-  "hsk": 3,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 3,
   "example": {
    "zh": "森林里很危险。",
    "vi": "Trong rừng rất nguy hiểm."
@@ -129,8 +129,8 @@
   "pinyin": "xiāomiè",
   "vi": "tiêu diệt",
   "pos": "v",
-  "hsk": 6,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 6,
   "example": {
    "zh": "请你去消灭它！",
    "vi": "Mời bạn đi tiêu diệt nó!"
@@ -142,7 +142,7 @@
   "vi": "giúp đỡ",
   "pos": "v",
   "hsk": 2,
-  "hsk2": 2,
+  "hsk30": 2,
   "example": {
    "zh": "谢谢你的帮助。",
    "vi": "Cảm ơn sự giúp đỡ của bạn."
@@ -153,8 +153,8 @@
   "pinyin": "cǎo",
   "vi": "cỏ",
   "pos": "n",
-  "hsk": 2,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 2,
   "measure": "棵",
   "example": {
    "zh": "这里有很多草。",
@@ -166,8 +166,8 @@
   "pinyin": "huā",
   "vi": "hoa",
   "pos": "n",
-  "hsk": 1,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 1,
   "measure": "朵",
   "example": {
    "zh": "这朵花很漂亮。",
@@ -179,8 +179,8 @@
   "pinyin": "shù",
   "vi": "cây",
   "pos": "n",
-  "hsk": 1,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 1,
   "measure": "棵",
   "example": {
    "zh": "那棵树很高。",
@@ -193,7 +193,7 @@
   "vi": "trà",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": "杯",
   "example": {
    "zh": "我想喝一杯茶。",
@@ -206,7 +206,7 @@
   "vi": "nước",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": "杯",
   "example": {
    "zh": "请给我一杯水。",
@@ -218,8 +218,8 @@
   "pinyin": "bāozi",
   "vi": "bánh bao",
   "pos": "n",
-  "hsk": 1,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 1,
   "measure": "个",
   "example": {
    "zh": "我要两个包子。",
@@ -232,7 +232,7 @@
   "vi": "thuốc",
   "pos": "n",
   "hsk": 2,
-  "hsk2": 2,
+  "hsk30": 2,
   "example": {
    "zh": "这是你的药。",
    "vi": "Đây là thuốc của bạn."
@@ -243,8 +243,8 @@
   "pinyin": "huǒ",
   "vi": "lửa",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 3,
   "example": {
    "zh": "火很热。",
    "vi": "Lửa rất nóng."
@@ -255,8 +255,8 @@
   "pinyin": "zhìliáo",
   "vi": "chữa trị",
   "pos": "v",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "example": {
    "zh": "医生在治疗病人。",
    "vi": "Bác sĩ đang chữa trị cho bệnh nhân."
@@ -267,8 +267,8 @@
   "pinyin": "kuài",
   "vi": "nhanh",
   "pos": "adj",
-  "hsk": 1,
-  "hsk2": 2,
+  "hsk": 2,
+  "hsk30": 1,
   "example": {
    "zh": "快跑！",
    "vi": "Chạy nhanh lên!"
@@ -279,8 +279,8 @@
   "pinyin": "pǎo",
   "vi": "chạy",
   "pos": "v",
-  "hsk": 1,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 1,
   "example": {
    "zh": "兔子跑了。",
    "vi": "Con thỏ chạy mất rồi."
@@ -291,8 +291,8 @@
   "pinyin": "bǎohù",
   "vi": "bảo vệ",
   "pos": "v",
-  "hsk": 3,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 3,
   "example": {
    "zh": "我来保护你。",
    "vi": "Tôi sẽ bảo vệ bạn."
@@ -304,7 +304,7 @@
   "vi": "tiền",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "example": {
    "zh": "这是你的钱。",
    "vi": "Đây là tiền của bạn."
@@ -316,7 +316,7 @@
   "vi": "sách",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": "本",
   "example": {
    "zh": "这本书很好。",
@@ -329,7 +329,7 @@
   "vi": "thầy cô giáo",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": "位",
   "example": {
    "zh": "老师在教汉字。",
@@ -342,7 +342,7 @@
   "vi": "bác sĩ",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": "位",
   "example": {
    "zh": "我去看医生。",
@@ -355,7 +355,7 @@
   "vi": "một",
   "pos": "num",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "example": {
    "zh": "一只老虎。",
    "vi": "Một con hổ."
@@ -366,8 +366,8 @@
   "pinyin": "liǎng",
   "vi": "hai",
   "pos": "num",
-  "hsk": 1,
-  "hsk2": 2,
+  "hsk": 2,
+  "hsk30": 1,
   "example": {
    "zh": "两棵草。",
    "vi": "Hai cây cỏ."
@@ -378,8 +378,8 @@
   "pinyin": "duǒ",
   "vi": "bông (lượng từ cho hoa)",
   "pos": "m",
-  "hsk": 5,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 5,
   "example": {
    "zh": "我找到了三朵花。",
    "vi": "Tôi tìm được ba bông hoa."
@@ -390,8 +390,8 @@
   "pinyin": "lánsè",
   "vi": "màu xanh lam",
   "pos": "adj",
-  "hsk": 2,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 2,
   "example": {
    "zh": "这朵花是蓝色的。",
    "vi": "Bông hoa này màu xanh lam."
@@ -402,8 +402,8 @@
   "pinyin": "zhǎo",
   "vi": "tìm",
   "pos": "v",
-  "hsk": 1,
-  "hsk2": 2,
+  "hsk": 2,
+  "hsk30": 1,
   "example": {
    "zh": "请你找三朵花。",
    "vi": "Mời bạn tìm ba bông hoa."
@@ -414,8 +414,8 @@
   "pinyin": "wánchéng",
   "vi": "hoàn thành",
   "pos": "v",
-  "hsk": 2,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 2,
   "example": {
    "zh": "我完成了任务。",
    "vi": "Tôi đã hoàn thành nhiệm vụ."
@@ -426,8 +426,8 @@
   "pinyin": "dǎbài",
   "vi": "đánh bại",
   "pos": "v",
-  "hsk": 4,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 4,
   "example": {
    "zh": "我打败了老虎！",
    "vi": "Tôi đã đánh bại con hổ!"
@@ -438,8 +438,8 @@
   "pinyin": "rènwu",
   "vi": "nhiệm vụ",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 3,
   "measure": "个",
   "example": {
    "zh": "村长给我一个任务。",
@@ -452,7 +452,7 @@
   "vi": "mua",
   "pos": "v",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "example": {
    "zh": "我要买一把剑。",
    "vi": "Tôi muốn mua một thanh kiếm."
@@ -464,7 +464,7 @@
   "vi": "bán",
   "pos": "v",
   "hsk": 2,
-  "hsk2": 2,
+  "hsk30": 2,
   "example": {
    "zh": "我要卖老虎的牙齿。",
    "vi": "Tôi muốn bán răng hổ."
@@ -476,7 +476,7 @@
   "vi": "cái, thanh (lượng từ cho vật có cán)",
   "pos": "m",
   "hsk": 3,
-  "hsk2": 3,
+  "hsk30": 3,
   "example": {
    "zh": "一把木剑。",
    "vi": "Một thanh kiếm gỗ."
@@ -487,8 +487,8 @@
   "pinyin": "jiàn",
   "vi": "kiếm",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 6,
   "measure": "把",
   "example": {
    "zh": "这把剑很好。",
@@ -501,7 +501,7 @@
   "vi": "quần áo",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": "件",
   "example": {
    "zh": "这件衣服很便宜。",
@@ -513,8 +513,8 @@
   "pinyin": "màozi",
   "vi": "cái mũ",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 4,
   "measure": "顶",
   "example": {
    "zh": "我买一顶帽子。",
@@ -526,8 +526,8 @@
   "pinyin": "xié",
   "vi": "giày",
   "pos": "n",
-  "hsk": 2,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 2,
   "measure": "双",
   "example": {
    "zh": "一双鞋八块钱。",
@@ -540,7 +540,7 @@
   "vi": "rẻ",
   "pos": "adj",
   "hsk": 2,
-  "hsk2": 2,
+  "hsk30": 2,
   "example": {
    "zh": "这个很便宜。",
    "vi": "Cái này rất rẻ."
@@ -551,8 +551,8 @@
   "pinyin": "guì",
   "vi": "đắt",
   "pos": "adj",
-  "hsk": 1,
-  "hsk2": 2,
+  "hsk": 2,
+  "hsk30": 1,
   "example": {
    "zh": "铁剑太贵了！",
    "vi": "Kiếm sắt đắt quá!"
@@ -563,8 +563,8 @@
   "pinyin": "zhī",
   "vi": "con (lượng từ cho con vật)",
   "pos": "m",
-  "hsk": 2,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 2,
   "example": {
    "zh": "两只兔子。",
    "vi": "Hai con thỏ."
@@ -575,8 +575,8 @@
   "pinyin": "yàoshuǐ",
   "vi": "thuốc nước",
   "pos": "n",
-  "hsk": 2,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 2,
   "measure": "瓶",
   "example": {
    "zh": "我要买两瓶药水。",
@@ -588,8 +588,8 @@
   "pinyin": "píng",
   "vi": "bình, chai (lượng từ)",
   "pos": "m",
-  "hsk": 2,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 2,
   "example": {
    "zh": "一瓶水。",
    "vi": "Một chai nước."
@@ -600,8 +600,8 @@
   "pinyin": "shāngrén",
   "vi": "người buôn",
   "pos": "n",
-  "hsk": 2,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 2,
   "measure": "个",
   "example": {
    "zh": "商人在卖药水。",
@@ -614,7 +614,7 @@
   "vi": "sói chúa",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "只",
   "example": {
    "zh": "山谷里有一只狼王。",
@@ -626,8 +626,8 @@
   "pinyin": "wǔqì",
   "vi": "vũ khí",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "measure": "把",
   "example": {
    "zh": "铁匠卖很多武器。",
@@ -639,8 +639,8 @@
   "pinyin": "lìliàng",
   "vi": "sức mạnh",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "example": {
    "zh": "老虎的力量很大。",
    "vi": "Sức mạnh của con hổ rất lớn."
@@ -651,8 +651,8 @@
   "pinyin": "sùdù",
   "vi": "tốc độ",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 3,
   "example": {
    "zh": "快跑可以提高速度。",
    "vi": "Chạy nhanh có thể tăng tốc độ."
@@ -664,7 +664,7 @@
   "vi": "cuộc thi đấu",
   "pos": "n",
   "hsk": 3,
-  "hsk2": 3,
+  "hsk30": 3,
   "measure": "场",
   "example": {
    "zh": "明天有一场比赛。",
@@ -676,8 +676,8 @@
   "pinyin": "shènglì",
   "vi": "chiến thắng",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "example": {
    "zh": "我们一定会胜利！",
    "vi": "Chúng ta nhất định sẽ chiến thắng!"
@@ -688,8 +688,8 @@
   "pinyin": "tiānkōng",
   "vi": "bầu trời",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "example": {
    "zh": "天空中有一座城。",
    "vi": "Trên bầu trời có một tòa thành."
@@ -701,7 +701,7 @@
   "vi": "thành phố",
   "pos": "n",
   "hsk": 3,
-  "hsk2": 3,
+  "hsk30": 3,
   "measure": "座",
   "example": {
    "zh": "这座城市很漂亮。",
@@ -713,8 +713,8 @@
   "pinyin": "chuánshuō",
   "vi": "truyền thuyết",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "measure": "个",
   "example": {
    "zh": "这是一个古老的传说。",
@@ -726,8 +726,8 @@
   "pinyin": "qiáo",
   "vi": "cây cầu",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 3,
   "measure": "座",
   "example": {
    "zh": "过了这座桥就是森林。",
@@ -740,7 +740,7 @@
   "vi": "sợ",
   "pos": "v",
   "hsk": 3,
-  "hsk2": 3,
+  "hsk30": 3,
   "example": {
    "zh": "别害怕，我来帮你。",
    "vi": "Đừng sợ, tôi tới giúp bạn."
@@ -752,7 +752,7 @@
   "vi": "chú ý",
   "pos": "v",
   "hsk": 3,
-  "hsk2": 3,
+  "hsk30": 3,
   "example": {
    "zh": "晚上要注意安全。",
    "vi": "Buổi tối phải chú ý an toàn."
@@ -763,8 +763,8 @@
   "pinyin": "duìshǒu",
   "vi": "đối thủ",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "measure": "个",
   "example": {
    "zh": "他是一个很强的对手。",
@@ -777,7 +777,7 @@
   "vi": "dũng cảm",
   "pos": "adj",
   "hsk": 4,
-  "hsk2": 4,
+  "hsk30": 4,
   "example": {
    "zh": "你真勇敢！",
    "vi": "Bạn thật dũng cảm!"
@@ -788,8 +788,8 @@
   "pinyin": "lìshǐ",
   "vi": "lịch sử",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 4,
   "example": {
    "zh": "书生很喜欢历史。",
    "vi": "Thư sinh rất thích lịch sử."
@@ -800,8 +800,8 @@
   "pinyin": "zhàndòu",
   "vi": "chiến đấu",
   "pos": "v",
-  "hsk": 4,
-  "hsk2": 6,
+  "hsk": 6,
+  "hsk30": 4,
   "example": {
    "zh": "准备战斗！",
    "vi": "Chuẩn bị chiến đấu!"
@@ -812,8 +812,8 @@
   "pinyin": "dírén",
   "vi": "kẻ thù",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "measure": "个",
   "example": {
    "zh": "前面有三个敌人。",
@@ -825,8 +825,8 @@
   "pinyin": "tiǎozhàn",
   "vi": "thách đấu",
   "pos": "v",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "example": {
    "zh": "我想挑战你。",
    "vi": "Tôi muốn thách đấu bạn."
@@ -837,8 +837,8 @@
   "pinyin": "mìmì",
   "vi": "bí mật",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "measure": "个",
   "example": {
    "zh": "这本书里有一个秘密。",
@@ -850,8 +850,8 @@
   "pinyin": "bǎoshí",
   "vi": "đá quý",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 4,
   "measure": "颗",
   "example": {
    "zh": "山谷里有一颗宝石。",
@@ -863,8 +863,8 @@
   "pinyin": "shǎndiàn",
   "vi": "tia chớp",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "measure": "道",
   "example": {
    "zh": "天上有一道闪电。",
@@ -876,8 +876,8 @@
   "pinyin": "jùdà",
   "vi": "khổng lồ",
   "pos": "adj",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "example": {
    "zh": "那棵树非常巨大。",
    "vi": "Cái cây đó cực kỳ to lớn."
@@ -888,8 +888,8 @@
   "pinyin": "hēiàn",
   "vi": "tối tăm",
   "pos": "adj",
-  "hsk": 4,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 4,
   "example": {
    "zh": "森林深处很黑暗。",
    "vi": "Sâu trong rừng rất tối."
@@ -900,8 +900,8 @@
   "pinyin": "xúnzhǎo",
   "vi": "tìm kiếm",
   "pos": "v",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "example": {
    "zh": "我在寻找狼王。",
    "vi": "Tôi đang tìm sói chúa."
@@ -912,8 +912,8 @@
   "pinyin": "shìbīng",
   "vi": "người lính",
   "pos": "n",
-  "hsk": 4,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 4,
   "measure": "个",
   "example": {
    "zh": "守卫以前是一个士兵。",
@@ -926,7 +926,7 @@
   "vi": "nhà vô địch",
   "pos": "n",
   "hsk": 5,
-  "hsk2": 5,
+  "hsk30": 5,
   "measure": "个",
   "example": {
    "zh": "谁是今天的冠军？",
@@ -939,7 +939,7 @@
   "vi": "công trình kiến trúc",
   "pos": "n",
   "hsk": 5,
-  "hsk2": 5,
+  "hsk30": 5,
   "measure": "座",
   "example": {
    "zh": "藏书阁是一座古老的建筑。",
@@ -952,7 +952,7 @@
   "vi": "hồi phục",
   "pos": "v",
   "hsk": 5,
-  "hsk2": 5,
+  "hsk30": 5,
   "example": {
    "zh": "喝药水可以恢复力量。",
    "vi": "Uống thuốc có thể hồi phục sức lực."
@@ -963,8 +963,8 @@
   "pinyin": "xióng",
   "vi": "con gấu",
   "pos": "n",
-  "hsk": 5,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 5,
   "measure": "只",
   "example": {
    "zh": "山上有一只熊。",
@@ -977,7 +977,7 @@
   "vi": "cổ xưa",
   "pos": "adj",
   "hsk": 5,
-  "hsk2": 5,
+  "hsk30": 5,
   "example": {
    "zh": "这是一本古老的书。",
    "vi": "Đây là một cuốn sách cổ."
@@ -988,8 +988,8 @@
   "pinyin": "táopǎo",
   "vi": "bỏ chạy",
   "pos": "v",
-  "hsk": 5,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 5,
   "example": {
    "zh": "兔子看见你就逃跑了。",
    "vi": "Con thỏ thấy bạn là bỏ chạy."
@@ -1000,8 +1000,8 @@
   "pinyin": "shōují",
   "vi": "thu thập",
   "pos": "v",
-  "hsk": 5,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 5,
   "example": {
    "zh": "请帮我收集草药。",
    "vi": "Hãy giúp tôi thu thập thảo dược."
@@ -1012,8 +1012,8 @@
   "pinyin": "jiǎnglì",
   "vi": "phần thưởng",
   "pos": "n",
-  "hsk": 5,
-  "hsk2": 6,
+  "hsk": 6,
+  "hsk30": 5,
   "measure": "个",
   "example": {
    "zh": "完成任务有奖励。",
@@ -1025,8 +1025,8 @@
   "pinyin": "jǐnggào",
   "vi": "cảnh báo",
   "pos": "v",
-  "hsk": 5,
-  "hsk2": 6,
+  "hsk": 6,
+  "hsk30": 5,
   "example": {
    "zh": "守卫警告我们：小心狼！",
    "vi": "Người gác cảnh báo: coi chừng sói!"
@@ -1037,8 +1037,8 @@
   "pinyin": "zūnzhòng",
   "vi": "tôn trọng",
   "pos": "v",
-  "hsk": 5,
-  "hsk2": 4,
+  "hsk": 4,
+  "hsk30": 5,
   "example": {
    "zh": "我们要尊重对手。",
    "vi": "Chúng ta phải tôn trọng đối thủ."
@@ -1049,8 +1049,8 @@
   "pinyin": "shāngǔ",
   "vi": "thung lũng",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 6,
   "measure": "个",
   "example": {
    "zh": "狼王住在山谷里。",
@@ -1062,8 +1062,8 @@
   "pinyin": "yīngxióng",
   "vi": "anh hùng",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 6,
   "measure": "个",
   "example": {
    "zh": "你是我们村的英雄！",
@@ -1075,8 +1075,8 @@
   "pinyin": "zhìhuì",
   "vi": "trí tuệ",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 6,
   "example": {
    "zh": "书里有很多智慧。",
    "vi": "Trong sách có nhiều trí tuệ."
@@ -1088,7 +1088,7 @@
   "vi": "tấn công",
   "pos": "v",
   "hsk": 6,
-  "hsk2": 6,
+  "hsk30": 6,
   "example": {
    "zh": "狼开始攻击了！",
    "vi": "Sói bắt đầu tấn công rồi!"
@@ -1100,7 +1100,7 @@
   "vi": "phòng thủ",
   "pos": "v",
   "hsk": 6,
-  "hsk2": 6,
+  "hsk30": 6,
   "example": {
    "zh": "用保护来防守。",
    "vi": "Dùng khiên bảo vệ để phòng thủ."
@@ -1112,7 +1112,7 @@
   "vi": "khám phá",
   "pos": "v",
   "hsk": 6,
-  "hsk2": 6,
+  "hsk30": 6,
   "example": {
    "zh": "我们一起去探索森林吧。",
    "vi": "Chúng ta cùng đi khám phá khu rừng nhé."
@@ -1123,8 +1123,8 @@
   "pinyin": "dǎo",
   "vi": "hòn đảo",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 6,
   "measure": "座",
   "example": {
    "zh": "这座岛飞在天上。",
@@ -1136,8 +1136,8 @@
   "pinyin": "tǎ",
   "vi": "tòa tháp",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 6,
   "measure": "座",
   "example": {
    "zh": "藏书阁里有一座塔。",
@@ -1149,8 +1149,8 @@
   "pinyin": "shāngkǒu",
   "vi": "vết thương",
   "pos": "n",
-  "hsk": 6,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 6,
   "measure": "个",
   "example": {
    "zh": "医生帮我看伤口。",
@@ -1163,7 +1163,7 @@
   "vi": "đội ngũ",
   "pos": "n",
   "hsk": 6,
-  "hsk2": 6,
+  "hsk30": 6,
   "measure": "支",
   "example": {
    "zh": "我们的队伍很强。",
@@ -1176,7 +1176,7 @@
   "vi": "người gỗ (đối thủ tập võ)",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "个",
   "example": {
    "zh": "我先和木头人比赛。",
@@ -1189,7 +1189,7 @@
   "vi": "cọc gỗ (để tập võ)",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "根",
   "example": {
    "zh": "他每天打木桩练武。",
@@ -1202,7 +1202,7 @@
   "vi": "sân tập võ",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "example": {
    "zh": "练武场在村长家旁边。",
    "vi": "Sân tập võ ở cạnh nhà trưởng làng."
@@ -1214,7 +1214,7 @@
   "vi": "nấm",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "个",
   "example": {
    "zh": "森林里有很多蘑菇。",
@@ -1227,7 +1227,7 @@
   "vi": "phát sáng",
   "pos": "v",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": null,
   "example": {
    "zh": "这朵花晚上会发光。",
@@ -1240,7 +1240,7 @@
   "vi": "nấm linh chi",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "朵",
   "example": {
    "zh": "灵芝很少见，也很贵。",
@@ -1253,7 +1253,7 @@
   "vi": "thời tiết",
   "pos": "n",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": null,
   "example": {
    "zh": "今天天气怎么样？",
@@ -1265,8 +1265,8 @@
   "pinyin": "qíngtiān",
   "vi": "trời nắng",
   "pos": "n",
-  "hsk": 2,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 2,
   "measure": null,
   "example": {
    "zh": "今天是晴天。",
@@ -1278,8 +1278,8 @@
   "pinyin": "yīntiān",
   "vi": "trời âm u",
   "pos": "n",
-  "hsk": 2,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 2,
   "measure": null,
   "example": {
    "zh": "阴天，可能会下雨。",
@@ -1292,7 +1292,7 @@
   "vi": "mưa (trời mưa)",
   "pos": "v",
   "hsk": 1,
-  "hsk2": 1,
+  "hsk30": 1,
   "measure": null,
   "example": {
    "zh": "下雨了，路上很滑。",
@@ -1304,8 +1304,8 @@
   "pinyin": "fāxiàn",
   "vi": "phát hiện, tìm thấy",
   "pos": "v",
-  "hsk": 2,
-  "hsk2": 3,
+  "hsk": 3,
+  "hsk30": 2,
   "measure": null,
   "example": {
    "zh": "我发现了一个山洞。",
@@ -1317,8 +1317,8 @@
   "pinyin": "gǔdài",
   "vi": "cổ đại, thời xưa",
   "pos": "n",
-  "hsk": 3,
-  "hsk2": 5,
+  "hsk": 5,
+  "hsk30": 3,
   "measure": null,
   "example": {
    "zh": "这是古代的石头。",
@@ -1330,8 +1330,8 @@
   "pinyin": "dǎkāi",
   "vi": "mở ra",
   "pos": "v",
-  "hsk": 1,
-  "hsk2": null,
+  "hsk": null,
+  "hsk30": 1,
   "measure": null,
   "example": {
    "zh": "请打开宝箱。",
@@ -1344,7 +1344,7 @@
   "vi": "rương báu",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "个",
   "example": {
    "zh": "宝箱里有很多钱。",
@@ -1357,7 +1357,7 @@
   "vi": "hang núi, hang động",
   "pos": "n",
   "hsk": null,
-  "hsk2": null,
+  "hsk30": null,
   "measure": "个",
   "example": {
    "zh": "山洞里很黑。",

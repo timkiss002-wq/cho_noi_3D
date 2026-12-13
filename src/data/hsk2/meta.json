@@ -1,0 +1,77 @@
+{
+ "standard": "HSK 2.0 (汉语水平考试词汇, 2012/2013 — 150/150/300/600/1300/2500 dòng mới mỗi cấp)",
+ "official": [
+  150,
+  150,
+  300,
+  600,
+  1300,
+  2500
+ ],
+ "sources": {
+  "words": "drkameleon/complete-hsk-vocabulary (MIT), nhãn old-1…old-6",
+  "check": "clem109/hsk-vocabulary (chỉ đối chiếu số dòng, bù từ thiếu nhãn)",
+  "vi": "ph0ngp/CVDICT (CC BY-SA 4.0) — dịch máy từ CC-CEDICT, cần duyệt; nghĩa trong vocab.json ưu tiên"
+ },
+ "imported": "2026-12-13",
+ "patched": [
+  {
+   "zh": "称",
+   "level": 5
+  },
+  {
+   "zh": "志愿者",
+   "level": 5
+  }
+ ],
+ "per": [
+  {
+   "level": 1,
+   "words": 150,
+   "rows": 150,
+   "checkRows": 150,
+   "vi": 147,
+   "viGame": 11
+  },
+  {
+   "level": 2,
+   "words": 147,
+   "rows": 150,
+   "checkRows": 150,
+   "vi": 141,
+   "viGame": 8
+  },
+  {
+   "level": 3,
+   "words": 298,
+   "rows": 299,
+   "checkRows": 299,
+   "vi": 295,
+   "viGame": 16
+  },
+  {
+   "level": 4,
+   "words": 598,
+   "rows": 601,
+   "checkRows": 601,
+   "vi": 583,
+   "viGame": 11
+  },
+  {
+   "level": 5,
+   "words": 1300,
+   "rows": 1300,
+   "checkRows": 1300,
+   "vi": 1276,
+   "viGame": 27
+  },
+  {
+   "level": 6,
+   "words": 2500,
+   "rows": 2500,
+   "checkRows": 2500,
+   "vi": 2475,
+   "viGame": 7
+  }
+ ]
+}

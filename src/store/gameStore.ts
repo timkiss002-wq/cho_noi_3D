@@ -5,7 +5,6 @@ import { levelFromXp } from '../economy/level';
 import type { Loot } from '../combat/combat';
 import missionsJson from '../data/missions.json';
 import vocabJson from '../data/vocab.json';
-import { languageLevel } from '../language/level';
 import { playSfx, setSfxEnabled } from '../audio/sfx';
 import { hskLevel } from '../language/hsk';
 import monstersJson from '../data/monsters.json';
@@ -21,6 +20,9 @@ import { emptyGear, smithTalk as smithStep, BUYBACK, type GearDef, type GearStat
 import { missionTalk as missionStep, type MissionDef, type Missions } from '../quest/missions';
 import { addToInventory, type Inventory } from '../inventory/inventory';
 import { addWord, type Wordbook } from '../reading/wordbook';
+import { introduce, recordAttempt, type AssessKind, type LearningBook } from '../curriculum/mastery';
+import { freshHsk, studyLevel, submitExam, type HskRecord } from '../curriculum/curriculum';
+import { entryOf } from '../curriculum/vocabularyDatabase';
 import itemsJson from '../data/items.json';
 import questsJson from '../data/quests.json';
 import areasJson from '../data/areas.json';
@@ -106,6 +108,21 @@ export interface Settings {
 const SETTINGS_KEY = 'cho-noi.settings';
 const SAVE_KEY = 'cho-noi.save';
 const WORDS_KEY = 'cho-noi.wordbook';
+const LEARN_KEY = 'cho-noi.learning';
+
+interface Learning { book: LearningBook; hsk: HskRecord }
+/** Tải tiến độ học; lần đầu chuyển các từ đã gặp trong sổ từ cũ thành "đã giới thiệu" (không tính là đã thuộc). */
+function loadLearning(): Learning {
+  try {
+    const v = localStorage.getItem(LEARN_KEY);
+    if (v) { const j = JSON.parse(v) as Partial<Learning>; return { book: j.book ?? {}, hsk: { ...freshHsk(), ...j.hsk } }; }
+    const wb = JSON.parse(localStorage.getItem(WORDS_KEY) ?? '{}') as Wordbook;
+    const game = new Set((vocabJson as { zh: string }[]).map((w) => w.zh));
+    let book: LearningBook = {};
+    for (const [zh, e] of Object.entries(wb)) if (entryOf(zh) || game.has(zh)) book = introduce(book, zh, e.first || Date.now());
+    return { book, hsk: freshHsk() };
+  } catch { return { book: {}, hsk: freshHsk() }; }
+}
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -146,6 +163,17 @@ export interface GameState extends Progress {
   /** Biển đọc gần nhất (giữ lại khi mở hội thoại để hỏi 老板 这个是什么意思) */
   lastSign: string | null;
   wordbook: Wordbook;
+  /** Trạng thái học từng từ (HSK 2.0 + từ riêng của game) */
+  learning: LearningBook;
+  /** Cấp HSK đã đậu (tách khỏi cấp nhân vật) */
+  hsk: HskRecord;
+  /** Ghi một lần làm bài với một từ */
+  practice(zh: string, kind: AssessKind, ok: boolean): void;
+  /** Nộp bài thi lên cấp; chỉ ghi khi đủ điều kiện */
+  takeHskExam(level: number, score: number): { passed: boolean; why?: string };
+  /** Bảng tiến độ HSK đang mở */
+  hskOpen: boolean;
+  setHskOpen(v: boolean): void;
   setNearSign(zh: string | null): void;
   setTalking(id: string | null): void;
 
@@ -288,7 +316,7 @@ export const useGame = create<GameState>((set, get) => ({
     if (s.board && s.board.date === today()) return s.board;
     const all = candidates(s.wordbook, VOCAB);
     // Việc hằng ngày ưu tiên từ HSK 1–2, mở rộng theo cấp tiếng Trung (cấp L → tới HSK L+1)
-    const top = Math.max(2, languageLevel(s.wordbook, CURRICULUM).level + 1);
+    const top = Math.max(2, studyLevel(s.hsk));
     const easy = all.filter((w) => (hskLevel(w.zh) ?? 9) <= top);
     const words = easy.length ? easy : all;
     const npcs = (npcsJson as { id: string; name: string; role: string }[]).filter((n) => n.role !== 'parrot');
@@ -316,6 +344,8 @@ export const useGame = create<GameState>((set, get) => ({
     const ok = answers(text, v);
     playSfx(ok ? 'correct' : 'wrong');
     const review = grade(s.review, v.zh, ok, Date.now());
+    // câu đố: nghe nghĩa tiếng Việt → nói chữ Hán
+    s.practice(v.zh, 'vi2zh', ok);
     const progress = { ...progressOf(s), review, stall: ok ? { ...s.stall, coins: s.stall.coins + 1 } : s.stall };
     saveJson(SAVE_KEY, progress);
     set(progress);
@@ -325,7 +355,9 @@ export const useGame = create<GameState>((set, get) => ({
     const s = get();
     const wordbook = addWord(s.wordbook, zh);
     saveJson(WORDS_KEY, wordbook);
-    set({ wordbook });
+    const learning = introduce(s.learning, zh, Date.now());
+    if (learning !== s.learning) saveJson(LEARN_KEY, { book: learning, hsk: s.hsk });
+    set({ wordbook, learning });
   },
   teachParrot(zh) {
     const s = get();
@@ -347,6 +379,21 @@ export const useGame = create<GameState>((set, get) => ({
     return out?.reply ?? null;
   },
   wordbook: (() => { try { return JSON.parse(localStorage.getItem(WORDS_KEY) ?? '{}') as Wordbook; } catch { return {}; } })(),
+  ...(() => { const l = loadLearning(); return { learning: l.book, hsk: l.hsk }; })(),
+  practice(zh, kind, ok) {
+    const s = get();
+    const learning = recordAttempt(s.learning, zh, kind, ok, Date.now());
+    saveJson(LEARN_KEY, { book: learning, hsk: s.hsk });
+    set({ learning });
+  },
+  takeHskExam(level, score) {
+    const s = get();
+    const out = submitExam(s.learning, s.hsk, level, score, Date.now());
+    if (out.record !== s.hsk) { saveJson(LEARN_KEY, { book: s.learning, hsk: out.record }); set({ hsk: out.record }); }
+    return { passed: out.passed, why: out.why };
+  },
+  hskOpen: false,
+  setHskOpen: (hskOpen) => set({ hskOpen }),
   setNearSign(zh) {
     const s = get();
     if (s.nearSign === zh) return;

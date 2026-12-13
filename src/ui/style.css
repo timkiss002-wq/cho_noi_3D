@@ -265,3 +265,29 @@ button.big { font-size: 18px; padding: 14px; margin: 14px 0 6px; }
 .pk-hp > div { flex: 1; display: flex; align-items: center; gap: 8px; }
 .pk-bar { flex: 1; height: 12px; border-radius: 6px; background: rgba(0,0,0,.4); overflow: hidden; }
 .pk-bar > div { height: 100%; transition: width .4s; }
+
+/* Bảng tiến độ HSK (cuộn giấy) */
+.hud-stats button.level.lang { cursor: pointer; color: inherit; border: 0; text-align: left; font: inherit; font-weight: 700; }
+.hsk-panel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,8,18,.55); z-index: 30; }
+.hsk-panel .scroll { width: min(880px, 94vw); max-height: 88vh; overflow: auto; padding: 18px 26px; color: #2b2116;
+  background: linear-gradient(#f3e6c8, #ead8b0); border-radius: 6px; border-top: 14px solid #7a4a26; border-bottom: 14px solid #7a4a26;
+  box-shadow: 0 10px 40px rgba(0,0,0,.5), inset 0 0 40px rgba(120,80,30,.25); font-size: 15px; }
+.hsk-panel header { display: flex; justify-content: space-between; align-items: center; }
+.hsk-panel h2 { margin: 0; font-size: 22px; color: #7a2418; }
+.hsk-panel h3 { margin: 14px 0 6px; color: #7a2418; }
+.hsk-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.hsk-table th, .hsk-table td { padding: 4px 6px; border-bottom: 1px solid rgba(90,60,30,.25); text-align: center; }
+.hsk-table tr { cursor: pointer; }
+.hsk-table tr.sel { background: rgba(200,60,40,.12); font-weight: 700; }
+.hsk-table tr.locked { opacity: .55; }
+.hsk-gate, .hsk-now { margin: 6px 0; }
+.hsk-words { display: flex; flex-wrap: wrap; gap: 4px; }
+.hsk-words .hw { font-size: 17px; padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(90,60,30,.35); background: #fbf4e2; color: #8c7d66; cursor: pointer; }
+.hsk-words .hw.introduced, .hsk-words .hw.learning { color: #2b2116; background: #fff6d8; }
+.hsk-words .hw.practicing { color: #1d4f7a; background: #dcecff; }
+.hsk-words .hw.mastered { color: #fff; background: #3f8f4f; border-color: #2d6b3a; }
+.hsk-words .hw.needs_review { color: #fff; background: #c0602a; }
+.hsk-card { margin-top: 10px; padding: 10px; background: #fffaf0; border-left: 4px solid #b23a22; }
+.hsk-card .zh { font-size: 30px; font-weight: 800; }
+.hsk-card .warn { color: #a0521c; }
+.hsk-data { margin-top: 12px; font-size: 13px; }
