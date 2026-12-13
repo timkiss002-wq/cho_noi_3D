@@ -49,9 +49,9 @@ export function HskPanel() {
   const c = card ? lookupWord(card) : null;
   return (
     <div className="hsk-panel" role="dialog" aria-label="Tiến độ HSK">
-      <div className="scroll">
+      <div className="scroll bamboo">
         <header>
-          <h2><span lang="zh-CN">汉语水平</span> · Tiến độ HSK 2.0</h2>
+          <h2><span className="seal" lang="zh-CN" aria-hidden="true">学</span><span lang="zh-CN">汉语水平</span> · Tiến độ HSK 2.0</h2>
           <button className="small" onClick={() => useGame.getState().setHskOpen(false)}>Đóng (K)</button>
         </header>
         <p className="hsk-now">
