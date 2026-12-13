@@ -52,6 +52,19 @@ export function VoiceCommand() {
         pinyin: pinyinMarks(alts[0]), intent: `skill:${sk.id}`, understood: true, questId: null });
       return;
     }
+    // Rương báu ở gần: 打开
+    if (g.nearChest) {
+      const said = alts.find((a) => /开/.test(a)) ?? alts[0] ?? '';
+      const r = g.chestTalk(said);
+      if (r) {
+        setMsg({ heard: said, reply: r, id: Date.now() });
+        hideAt.current = Date.now() + 8000;
+        appendLog({ time: new Date().toISOString(), scene: 'world:chest', source: 'voice', heard: said, alternatives: alts,
+          pinyin: pinyinMarks(said), intent: 'open_chest', understood: /开/.test(said), questId: null });
+        await speak(r.zh);
+        return;
+      }
+    }
     const where = g.askWhere(alts[0]);
     if (where) {
       setMsg({ heard: alts[0], reply: where, id: Date.now() });

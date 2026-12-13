@@ -32,6 +32,8 @@ import type { GatherDef } from '../nlu/gather';
 import storyJson from '../data/story.json';
 import npcsJson from '../data/npcs.json';
 import placesJson from '../data/places.json';
+import treasuresJson from '../data/treasures.json';
+import { openChest as openChestStep, type TreasureDef } from '../world/treasure';
 import { currentStep, storyMinigame, storyStep, type Holding, type StoryStep } from '../story/story';
 import { directionReply, findPlace, isAskWhere, type Place } from '../story/directions';
 import { player } from '../characters/playerState';
@@ -46,6 +48,7 @@ export const GATHERS = gathersJson as GatherDef[];
 /** Cây hái rồi mọc lại sau chừng này mili giây */
 export const STORY = storyJson as StoryStep[];
 export const PLACES = placesJson as Place[];
+export const TREASURES = treasuresJson as TreasureDef[];
 /** Tên đồ nhiệm vụ (không phải đồ hái) */
 export const KEY_ITEMS: Record<string, { hanzi: string; pinyin: string; vi: string }> = {
   yao: { hanzi: '药', pinyin: 'yào', vi: 'thuốc' },
@@ -117,9 +120,9 @@ function saveJson(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
 }
 
-interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[]; arena: ArenaProgress }
-const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [], arena: freshArena() };
-const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills, arena: s.arena });
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[]; arena: ArenaProgress; chests: string[] }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [], arena: freshArena(), chests: [] };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills, arena: s.arena, chests: s.chests ?? [] });
 
 export interface GameState extends Progress {
   settings: Settings;
@@ -161,6 +164,11 @@ export interface GameState extends Progress {
   /** Cây hái được ở gần (khóa `id:i`) */
   nearSpot: string | null;
   setNearSpot(k: string | null): void;
+  /** Rương báu chưa mở ở gần (Stage 5) */
+  nearChest: string | null;
+  setNearChest(id: string | null): void;
+  /** Nói với rương: 打开 → mở, nhận thưởng */
+  chestTalk(text: string): Reply | null;
   /** Khóa chỗ hái → thời điểm mọc lại (ms) */
   taken: Record<string, number>;
   /** Giảm thanh đói theo thời gian chơi */
@@ -543,6 +551,26 @@ export const useGame = create<GameState>((set, get) => ({
   },
 
   setNearSpot(nearSpot) { if (get().nearSpot !== nearSpot) set({ nearSpot }); },
+  nearChest: null,
+  setNearChest(nearChest) { if (get().nearChest !== nearChest) set({ nearChest }); },
+  chestTalk(text) {
+    const s = get();
+    if (!s.nearChest) return null;
+    const out = openChestStep(TREASURES, s.chests ?? [], s.nearChest, text);
+    if (!out) return null;
+    if (out.opened !== (s.chests ?? [])) {
+      const keyItems = out.potions ? { ...s.keyItems, yaoshui: (s.keyItems.yaoshui ?? 0) + out.potions } : s.keyItems;
+      const bag = out.item ? addToBag(s.bag, out.item, out.n) : s.bag;
+      const progress = { ...progressOf(s), chests: out.opened, keyItems, bag, stall: { ...s.stall, coins: s.stall.coins + out.coins }, xp: s.xp + 20 };
+      saveJson(SAVE_KEY, progress);
+      set({ ...progress, nearChest: null });
+      get().meetWord('打开');
+      if (out.word) get().meetWord(out.word);
+      get().meetWord('宝箱');
+      playSfx('coin');
+    }
+    return out.reply;
+  },
 
   tickHunger(dt) {
     const s = get();

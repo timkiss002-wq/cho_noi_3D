@@ -40,6 +40,7 @@ export function Hud() {
   const jobId = useGame((s) => s.jobs.active);
   const bag = useGame((s) => s.bag);
   const nearSpot = useGame((s) => s.nearSpot);
+  const nearChest = useGame((s) => s.nearChest);
   const job = JOBS.find((j) => j.id === jobId);
   const storyAt = useGame((s) => s.story);
   const jobsDone = useGame((s) => s.jobs.done);
@@ -173,7 +174,10 @@ export function Hud() {
       {!dialogue && npc && (
         <div className="prompt"><kbd>E</kbd> <b lang="zh-CN">{npc.name}</b>{reveal && <> · {npc.nameVi}</>}</div>
       )}
-      {!dialogue && !npc && spotG && (
+      {!dialogue && !npc && nearChest && (
+        <div className="prompt pick">🎁 <kbd>T</kbd> <b lang="zh-CN">打开宝箱</b>{reveal && <> <span className="py">dǎkāi bǎoxiāng</span> (mở rương báu: nói 打开)</>}</div>
+      )}
+      {!dialogue && !npc && !nearChest && spotG && (
         <div className="prompt pick">🌿 <kbd>T</kbd> <b lang="zh-CN">{spotG.hanzi}</b>{reveal && <> <span className="py">{spotG.pinyin}</span> ({spotG.vi})</>}</div>
       )}
       {!dialogue && !npc && !spotG && gateArea && (

@@ -2,7 +2,8 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, type Group } from 'three';
 import { envTime } from '../environments/shared';
-import { GATHERS, JOBS, spotKey, useGame } from '../store/gameStore';
+import { GATHERS, JOBS, TREASURES, spotKey, useGame } from '../store/gameStore';
+import { nearestChest } from '../world/treasure';
 import { groundHeight } from '../physics/world';
 import { physics } from '../physics/current';
 import { player } from '../characters/playerState';
@@ -275,6 +276,7 @@ export function GatherSystem() {
       if (d < bd) { bd = d; best = s.key; }
     }
     g.setNearSpot(g.dialogueNpc ? null : best);
+    g.setNearChest(g.dialogueNpc ? null : nearestChest(TREASURES, g.chests ?? [], player.pos.x, player.pos.z));
   });
   return null;
 }

@@ -56,7 +56,7 @@ export const SMALL_TREES: [number, number, number][] = [
   // Rừng đảo E
   [-8.5, 27.5, 1.3], [-1.5, 33.5, 1.4], [3.5, 31.4, 1.2], [5.2, 25.0, 1.1], [-5.5, 21.5, 1], [2.5, 21.5, 1],
   // Rừng sâu đảo F
-  [-9, 44, 1.5], [-3.5, 51.5, 1.6], [1.5, 48.5, 1.3], [0.8, 42.5, 1.2], [-7.5, 40.5, 1.1],
+  [-9, 44, 1.5], [-6.4, 52.0, 1.5], [1.5, 48.5, 1.3], [0.8, 42.5, 1.2], [-7.5, 40.5, 1.1],
 ];
 
 /**
@@ -79,6 +79,17 @@ export const PHARMACY = { cabinet: { x: 8.05, z: -6.6 }, rack: { x: 8.5, z: -4.5
 export const FORGE = { bellows: { x: -11.3, z: -1.15 }, barrel: { x: -9.65, z: -1.55 } };
 export const INN_FLAG = { x: -6.2, z: -4.3 };
 export const CHIEF_LIONS: [number, number][] = [[-15.75, 3.55], [-15.75, 5.65]];
+
+/** Khu bí mật (Stage 5): hang đá ở rừng sâu F, phế tích 古庙 ở 山谷 C, góc sau tháp ở B. Rương: data/treasures.json */
+export const CAVE = { x: -2.4, z: 51.4, r: 1.75 };
+/** Góc (độ) các tảng đá vách hang; cửa hang quay về phía bắc (−z) */
+export const CAVE_ROCKS: [number, number][] = [-20, 10, 40, 65, 90, 115, 140, 170, 200].map((deg) => {
+  const a = (deg * Math.PI) / 180;
+  return [CAVE.x + Math.cos(a) * CAVE.r, CAVE.z + Math.sin(a) * CAVE.r];
+});
+export const RUINS = { pillars: [[22.1, -16.1], [25.1, -15.7], [24.6, -17.0]] as [number, number][], stele: { x: 21.8, z: -14.9, rot: 0.6 } };
+export const STONE_LANTERN = { x: -28.4, z: -12.0 };
+export const CHEST_SPOTS: [string, number, number][] = [['cave', -2.4, 52.2], ['ruins', 23.6, -16.3], ['pagoda', -27.0, -12.6]];
 
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
@@ -179,6 +190,19 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
   circles.push({ id: 'forge-barrel', x: FORGE.barrel.x, z: FORGE.barrel.z, r: 0.32, minY: 0, maxY: 1 });
   circles.push({ id: 'inn-flag', x: INN_FLAG.x, z: INN_FLAG.z, r: 0.12, minY: 0, maxY: 4 });
   for (const [x, z] of CHIEF_LIONS) circles.push({ id: 'stone-lion', x, z, r: 0.35, minY: -0.02, maxY: 1.4 });
+  {
+    const f = ISLANDS.find((i) => i.id === 'F')!;
+    for (const [x, z] of CAVE_ROCKS) circles.push({ id: 'cave-rock', x, z, r: 0.6, minY: f.y - 1, maxY: f.y + 4 });
+    const c = ISLANDS.find((i) => i.id === 'C')!;
+    for (const [x, z] of RUINS.pillars) circles.push({ id: 'ruin-pillar', x, z, r: 0.35, minY: c.y, maxY: c.y + 3 });
+    circles.push({ id: 'stele', x: RUINS.stele.x, z: RUINS.stele.z, r: 0.5, minY: c.y, maxY: c.y + 2.4 });
+    const b = ISLANDS.find((i) => i.id === 'B')!;
+    circles.push({ id: 'stone-lantern', x: STONE_LANTERN.x, z: STONE_LANTERN.z, r: 0.3, minY: b.y, maxY: b.y + 1.6 });
+    for (const [id, x, z] of CHEST_SPOTS) {
+      const isl = ISLANDS.find((i) => Math.hypot(x - i.x, z - i.z) < i.r)!;
+      circles.push({ id: `chest-${id}`, x, z, r: 0.45, minY: isl.y, maxY: isl.y + 0.8 });
+    }
+  }
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
   circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });

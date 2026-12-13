@@ -143,7 +143,7 @@ export function PurpleMushrooms({ count }: { count: number }) {
 }
 
 /** Đá có rêu, gộp thành một lưới (vách thác, bờ ao). */
-function rockPile(seed: number, items: { x: number; y: number; z: number; s: number; sy?: number }[]) {
+export function rockPile(seed: number, items: { x: number; y: number; z: number; s: number; sy?: number }[]) {
   const rand = rng(seed);
   const rock = new Color('#6f6a5e');
   const moss = new Color('#476f3a');
@@ -169,7 +169,7 @@ function rockPile(seed: number, items: { x: number; y: number; z: number; s: num
   return mergeGeometries(parts)!;
 }
 
-const rockMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true });
+export const rockMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true });
 
 /** Ao nhỏ: mặt nước động, bờ đá rêu, lá sen và hoa sen phát sáng. */
 function ForestPond({ y }: { y: number }) {

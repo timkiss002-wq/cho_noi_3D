@@ -1298,5 +1298,70 @@
    "zh": "下雨了，路上很滑。",
    "vi": "Trời mưa rồi, đường trơn lắm."
   }
+ },
+ {
+  "zh": "发现",
+  "pinyin": "fāxiàn",
+  "vi": "phát hiện, tìm thấy",
+  "pos": "v",
+  "hsk": 2,
+  "hsk2": 3,
+  "measure": null,
+  "example": {
+   "zh": "我发现了一个山洞。",
+   "vi": "Tôi phát hiện ra một hang động."
+  }
+ },
+ {
+  "zh": "古代",
+  "pinyin": "gǔdài",
+  "vi": "cổ đại, thời xưa",
+  "pos": "n",
+  "hsk": 3,
+  "hsk2": 5,
+  "measure": null,
+  "example": {
+   "zh": "这是古代的石头。",
+   "vi": "Đây là đá thời cổ đại."
+  }
+ },
+ {
+  "zh": "打开",
+  "pinyin": "dǎkāi",
+  "vi": "mở ra",
+  "pos": "v",
+  "hsk": 1,
+  "hsk2": null,
+  "measure": null,
+  "example": {
+   "zh": "请打开宝箱。",
+   "vi": "Hãy mở rương báu ra."
+  }
+ },
+ {
+  "zh": "宝箱",
+  "pinyin": "bǎoxiāng",
+  "vi": "rương báu",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "宝箱里有很多钱。",
+   "vi": "Trong rương báu có nhiều tiền."
+  }
+ },
+ {
+  "zh": "山洞",
+  "pinyin": "shāndòng",
+  "vi": "hang núi, hang động",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "个",
+  "example": {
+   "zh": "山洞里很黑。",
+   "vi": "Trong hang rất tối."
+  }
  }
 ]

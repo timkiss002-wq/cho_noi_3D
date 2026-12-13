@@ -19,6 +19,7 @@ import { FloatingLanterns, Fireflies, GlowParticles } from './Particles';
 import { Sky, EnvironmentLighting, AtmosphericFog, Clouds } from './Atmosphere';
 import { KarstLandscape } from './Karst';
 import { Rain } from './Weather';
+import { Treasures } from './Treasures';
 import { rebuildPhysics } from '../physics/current';
 import { lockedBridges, selectLevel, useGame } from '../store/gameStore';
 
@@ -50,6 +51,7 @@ export function World() {
       <Library />
       <Arena />
       <TrainingGround />
+      <Treasures />
       <Grass count={q.grass} />
       <GlowingPlants count={q.glowPlants} />
       <Bushes count={q.bushes} />

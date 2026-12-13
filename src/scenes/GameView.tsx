@@ -131,6 +131,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         dpr={q.dpr}
         gl={{ antialias: q.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 55, near: 0.1, far: 900, position: [0, 4, 12] }}
+        onCreated={(st) => { const w = window as unknown as Record<string, Record<string, unknown> | undefined>; if (w.__cn) w.__cn.three = st; }}
       >
         <Suspense fallback={null}>
           <World />

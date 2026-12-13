@@ -1,3 +1,4 @@
+import { ISLANDS } from './layout';
 import { useMemo } from 'react';
 import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -119,6 +120,13 @@ function place(g: BufferGeometry, x: number, y: number, z: number, rotY: number)
   return g;
 }
 
+/** Đẩy một điểm trên tia góc a (tâm (0, −10)) ra xa cho tới khi cách mọi đảo ít nhất `gap` + bán kính đảo. */
+export function clearRadius(a: number, d: number, gap: number): number {
+  let dd = d;
+  for (let k = 0; k < 40 && ISLANDS.some((i) => Math.hypot(Math.cos(a) * dd - i.x, Math.sin(a) * dd - 10 - i.z) < i.r + gap); k++) dd += 3;
+  return dd;
+}
+
 /** Ba vòng cột đá quanh thế giới + đảo đá treo ở tầng trời, tạo chiều sâu nhiều lớp. */
 export function KarstLandscape({ detail = 1 }: { detail?: number }) {
   const geos = useMemo(() => {
@@ -133,9 +141,11 @@ export function KarstLandscape({ detail = 1 }: { detail?: number }) {
       const parts: BufferGeometry[] = [];
       for (let i = 0; i < ring.n; i++) {
         const a = (i / ring.n) * Math.PI * 2 + rand() * 0.25;
-        const d = ring.d * (0.88 + rand() * 0.28);
+        let d = ring.d * (0.88 + rand() * 0.28);
         const h = ring.h[0] + rand() * (ring.h[1] - ring.h[0]);
         const r = ring.r[0] + rand() * (ring.r[1] - ring.r[0]);
+        // Không để cột đá đâm vào đảo chơi được (rừng sâu F ở xa tâm): đẩy cột ra xa hơn
+        d = clearRadius(a, d, r * 1.5 + 6);
         // Chân cột chìm trong biển mây bên dưới các đảo
         parts.push(place(pillarGeometry(h, r, 100 + parts.length + ring.d), Math.cos(a) * d, -45 + rand() * 6, Math.sin(a) * d - 10, rand() * 6));
       }
@@ -144,8 +154,9 @@ export function KarstLandscape({ detail = 1 }: { detail?: number }) {
     const hang: BufferGeometry[] = [];
     for (let i = 0; i < Math.round(9 * detail); i++) {
       const a = (i / 9) * Math.PI * 2 + 0.4 + rand() * 0.4;
-      const d = 75 + rand() * 45;
+      const d0 = 75 + rand() * 45;
       const r = 4 + rand() * 6;
+      const d = clearRadius(a, d0, r * 2 + 6);
       hang.push(place(hangingGeometry(r, r * (2.4 + rand() * 1.5), 900 + i), Math.cos(a) * d, 18 + rand() * 26, Math.sin(a) * d - 10, rand() * 6));
     }
     out.push(haze(mergeGeometries(hang)!, 0.25));

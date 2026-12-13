@@ -1008,5 +1008,56 @@
         "rượu"
       ]
     ]
+  },
+  {
+    "zh": "古庙",
+    "pinyin": "gǔmiào",
+    "vi": "ngôi miếu cổ",
+    "words": [
+      [
+        "古",
+        "gǔ",
+        "cổ, xưa"
+      ],
+      [
+        "庙",
+        "miào",
+        "miếu"
+      ]
+    ]
+  },
+  {
+    "zh": "宝箱",
+    "pinyin": "bǎoxiāng",
+    "vi": "rương báu",
+    "words": [
+      [
+        "宝",
+        "bǎo",
+        "báu vật"
+      ],
+      [
+        "箱",
+        "xiāng",
+        "cái rương, hộp"
+      ]
+    ]
+  },
+  {
+    "zh": "山洞",
+    "pinyin": "shāndòng",
+    "vi": "hang núi",
+    "words": [
+      [
+        "山",
+        "shān",
+        "núi"
+      ],
+      [
+        "洞",
+        "dòng",
+        "hang, lỗ"
+      ]
+    ]
   }
 ]
