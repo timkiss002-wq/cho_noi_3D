@@ -5,6 +5,7 @@ import { player, resetPlayer } from '../characters/playerState';
 import { cam } from '../camera/cameraState';
 import { physics } from '../physics/current';
 import { ISLANDS } from '../environments/layout';
+import { bird } from '../mount/birdRuntime';
 import { groundHeight, pushOut } from '../physics/world';
 import { selectLevel, useGame } from '../store/gameStore';
 import { stepMonster, damageMonster } from './ai';
@@ -29,7 +30,7 @@ let blockMouse = false;
 /** Có đang được phép đánh nhau không (không mở menu, hội thoại, mini-game…) */
 function combatAllowed() {
   const g = useGame.getState();
-  return g.started && !g.paused && !g.dialogueNpc && !g.minigame && !g.cinematic;
+  return g.started && !g.paused && !g.dialogueNpc && !g.minigame && !g.cinematic && bird.mode !== 'riding';
 }
 
 /** Phím: F đánh thường, G đánh mạnh, Q né, giữ V đỡ. Chuột (khi đã khoá chuột): trái đánh, phải đỡ. */

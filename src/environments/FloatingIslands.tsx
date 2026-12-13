@@ -80,6 +80,7 @@ const PATHS: [number, number, number, number, number][] = [
   [1.6, 0.4, 0.4, -11.4, 1.5], // phố → cầu lên 天空之城
   [8.2, 1.4, 10.6, -4.6, 1.5], // phố → cầu sang 山谷
   [-10.6, 0.6, -11.4, -2.6, 1.4], // phố → cầu sang 藏书阁
+  [8.4, 3.0, 11.0, 5.2, 1.5], // phố → cầu sang 云巢
 ];
 
 function GroundPaths() {
@@ -129,7 +130,7 @@ export function FloatingIslands() {
       const a = (i / 7) * Math.PI * 2 + rand() * 0.4;
       const d = 48 + rand() * 30;
       return { id: `bg${i}`, x: Math.cos(a) * d, y: -4 + rand() * 22, z: Math.sin(a) * d - 12, r: 3 + rand() * 5, depth: 8 + rand() * 10, grass: '#53805a' };
-    });
+    }).filter((b) => !ISLANDS.some((i) => Math.hypot(b.x - i.x, b.z - i.z) < b.r + i.r + 6));
   }, []);
   return (
     <group>

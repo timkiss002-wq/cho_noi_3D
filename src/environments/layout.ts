@@ -15,6 +15,10 @@ export const ISLANDS: (Island & { depth: number; grass: string })[] = [
   { id: 'F', x: -4, y: 0.4, z: 46, r: 7.5, depth: 12, grass: '#2f5a3c' },
   // Xóm tây của làng (nối liền đảo A, thấp hơn 2 cm để mặt cỏ không chồng hình): 村长家 và 练武场
   { id: 'V', x: -15.5, y: -0.02, z: 6.5, r: 6.2, depth: 9, grass: '#4b7a4f' },
+  // 云巢: đảo tổ chim phía đông nam (cầu từ làng), nơi chim cưỡi 小云 sống
+  { id: 'G', x: 27, y: 1.5, z: 13, r: 10, depth: 15, grass: '#5a8a5a' },
+  // 天湖: đảo hồ trên trời ở phía tây nam, chỉ bay tới được
+  { id: 'H', x: -38, y: 14, z: 30, r: 9, depth: 14, grass: '#5f9068' },
 ];
 
 /** Cầu đá nối đảo A với các đảo khác (đầu a ở đảo A). */
@@ -24,6 +28,7 @@ export const BRIDGES: Bridge[] = [
   { id: 'AD', ax: 0, ay: 0, az: -12, bx: 0, by: 6, bz: -24.6, w: 2.2 },
   { id: 'AE', ax: -1, ay: 0, az: 12.3, bx: -1.6, by: -0.6, bz: 19.4, w: 2.2 },
   { id: 'EF', ax: -2.6, ay: -0.6, az: 34.6, bx: -3.6, by: 0.4, bz: 39.4, w: 2.2 },
+  { id: 'AG', ax: 11.3, ay: 0, az: 5.4, bx: 18.4, by: 1.5, bz: 8.8, w: 2.2 },
 ];
 
 export const STREET = { minX: -11.5, maxX: 8.5, minZ: 0.6, maxZ: 3.4 };
@@ -89,7 +94,16 @@ export const CAVE_ROCKS: [number, number][] = [-20, 10, 40, 65, 90, 115, 140, 17
 });
 export const RUINS = { pillars: [[22.1, -16.1], [25.1, -15.7], [24.6, -17.0]] as [number, number][], stele: { x: 21.8, z: -14.9, rot: 0.6 } };
 export const STONE_LANTERN = { x: -28.4, z: -12.0 };
-export const CHEST_SPOTS: [string, number, number][] = [['cave', -2.4, 52.2], ['ruins', 23.6, -16.3], ['pagoda', -27.0, -12.6]];
+export const CHEST_SPOTS: [string, number, number][] = [['cave', -2.4, 52.2], ['ruins', 23.6, -16.3], ['pagoda', -27.0, -12.6], ['skylake', -42.6, 27.6]];
+
+/** 云巢 (đảo G): tổ chim lớn, cột đậu, biển tên. 天湖 (đảo H): hồ, đình nghỉ. */
+export const NEST = { x: 29.5, z: 15.0, r: 2.1 };
+export const PERCHES: [number, number][] = [[23.5, 18.5], [33.5, 9.5], [31.5, 20.0]];
+export const NEST_SIGN = { x: 20.6, z: 10.6, rot: -2.1 };
+export const NEST_TREES: [number, number, number][] = [[24.5, 6.5, 1.2], [34.5, 14.5, 1.1], [22.0, 15.5, 1.0], [27.5, 21.0, 1.3]];
+export const SKY_LAKE = { x: -37.0, z: 31.5, r: 3.6 };
+export const SKY_PAVILION = { x: -41.5, z: 25.2, rot: 0.6 };
+export const SKY_LANTERNS: [number, number][] = [[-33.5, 26.5], [-40.5, 34.5]];
 
 /** Bảng tin làng 公告栏 bên đường */
 export const NOTICE_BOARD = { x: 7.6, z: 1.8, rot: -0.5 };
@@ -132,6 +146,8 @@ export const WATERFALLS: { x: number; y: number; z: number; w: number; h: number
   { x: -30.6, y: 2.9, z: -4.5, w: 1.6, h: 22, rot: -Math.PI / 2 - 0.5 },
   { x: 3.6, y: 5.9, z: -24.9, w: 2.2, h: 26, rot: 0.25 },
   { x: 40, y: 18, z: -58, w: 6, h: 60, rot: 0.3 },
+  // tràn từ 天湖 xuống biển mây
+  { x: -29.1, y: 14.02, z: 31, w: 2.4, h: 34, rot: Math.PI / 2 },
 ];
 
 export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 5.2];
@@ -202,6 +218,18 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
       const isl = ISLANDS.find((i) => Math.hypot(x - i.x, z - i.z) < i.r)!;
       circles.push({ id: `chest-${id}`, x, z, r: 0.45, minY: isl.y, maxY: isl.y + 0.8 });
     }
+  }
+  {
+    const g = ISLANDS.find((i) => i.id === 'G')!;
+    circles.push({ id: 'nest', x: NEST.x, z: NEST.z, r: NEST.r, minY: g.y, maxY: g.y + 1.2 });
+    for (const [x, z] of PERCHES) circles.push({ id: 'perch', x, z, r: 0.25, minY: g.y, maxY: g.y + 4 });
+    for (const [x, z, s] of NEST_TREES) circles.push({ id: 'nest-tree', x, z, r: 0.4 * s, minY: g.y, maxY: g.y + 6 });
+    circles.push({ id: 'nest-sign', x: NEST_SIGN.x, z: NEST_SIGN.z, r: 0.2, minY: g.y, maxY: g.y + 2.4 });
+    const h = ISLANDS.find((i) => i.id === 'H')!;
+    circles.push({ id: 'sky-lake', x: SKY_LAKE.x, z: SKY_LAKE.z, r: SKY_LAKE.r, minY: h.y - 1, maxY: h.y + 0.4 });
+    const c = Math.cos(SKY_PAVILION.rot), sn = Math.sin(SKY_PAVILION.rot);
+    for (const [dx, dz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) circles.push({ id: 'pavilion', x: SKY_PAVILION.x + dx * c + dz * sn, z: SKY_PAVILION.z - dx * sn + dz * c, r: 0.2, minY: h.y, maxY: h.y + 3 });
+    for (const [x, z] of SKY_LANTERNS) circles.push({ id: 'sky-lantern', x, z, r: 0.3, minY: h.y, maxY: h.y + 1.2 });
   }
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });

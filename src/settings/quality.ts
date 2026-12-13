@@ -24,12 +24,14 @@ export interface QualityPreset {
   rain: number;
   /** Số đèn điểm trong bể đèn */
   lights: number;
+  /** Chim bay quanh đảo */
+  birds: number;
 }
 
 export const QUALITY: Record<Quality, QualityPreset> = {
-  high: { shadows: true, shadowMap: 1024, dpr: [1, 1.5], postfx: 'full', antialias: false, lite: false, grass: 2600, glowPlants: 160, lanterns: 36, fireflies: 220, sparkles: 120, clouds: 40, bushes: 160, rocks: 90, ferns: 140, mushrooms: 90, rain: 1400, lights: 4 },
-  medium: { shadows: true, shadowMap: 512, dpr: 1, postfx: 'light', antialias: false, lite: false, grass: 1500, glowPlants: 100, lanterns: 24, fireflies: 130, sparkles: 0, clouds: 28, bushes: 110, rocks: 60, ferns: 100, mushrooms: 60, rain: 900, lights: 3 },
-  low: { shadows: false, shadowMap: 512, dpr: 1, postfx: 'none', antialias: true, lite: true, grass: 700, glowPlants: 60, lanterns: 14, fireflies: 70, sparkles: 0, clouds: 16, bushes: 60, rocks: 35, ferns: 50, mushrooms: 30, rain: 400, lights: 2 },
+  high: { shadows: true, shadowMap: 1024, dpr: [1, 1.5], postfx: 'full', antialias: false, lite: false, grass: 2600, glowPlants: 160, lanterns: 36, fireflies: 220, sparkles: 120, clouds: 40, bushes: 160, rocks: 90, ferns: 140, mushrooms: 90, rain: 1400, lights: 4, birds: 36 },
+  medium: { shadows: true, shadowMap: 512, dpr: 1, postfx: 'light', antialias: false, lite: false, grass: 1500, glowPlants: 100, lanterns: 24, fireflies: 130, sparkles: 0, clouds: 28, bushes: 110, rocks: 60, ferns: 100, mushrooms: 60, rain: 900, lights: 3, birds: 24 },
+  low: { shadows: false, shadowMap: 512, dpr: 1, postfx: 'none', antialias: true, lite: true, grass: 700, glowPlants: 60, lanterns: 14, fireflies: 70, sparkles: 0, clouds: 16, bushes: 60, rocks: 35, ferns: 50, mushrooms: 30, rain: 400, lights: 2, birds: 12 },
 };
 
 export const QUALITY_LABEL: Record<Quality, string> = {

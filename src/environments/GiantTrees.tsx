@@ -7,7 +7,7 @@ import { envTime, flat, rng } from './shared';
 import { StaticMerge } from './StaticMerge';
 
 /** Cây nhỏ (thông/đào) lay theo gió, mỗi cây lệch pha. */
-function SmallTree({ x, y, z, s, kind, phase }: { x: number; y: number; z: number; s: number; kind: number; phase: number }) {
+export function SmallTree({ x, y, z, s, kind, phase }: { x: number; y: number; z: number; s: number; kind: number; phase: number }) {
   const top = useRef<Group>(null);
   useFrame((st) => {
     if (top.current) top.current.rotation.z = Math.sin(st.clock.elapsedTime * 0.9 + phase) * 0.04;

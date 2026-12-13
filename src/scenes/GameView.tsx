@@ -33,15 +33,19 @@ import { MonsterLayer } from '../combat/MonsterLayer';
 import { CombatHud } from '../combat/CombatHud';
 import * as combatRuntime from '../combat/runtime';
 import { npcPositions } from '../npc/registry';
+import { SkyBird } from '../mount/SkyBird';
+import { bird, birdCommand, mountBird } from '../mount/birdRuntime';
+import { useAmbience } from '../audio/ambience';
 
 // Móc kiểm thử tự động: chỉ bật khi URL có ?debug
 if (typeof location !== 'undefined' && location.search.includes('debug')) {
-  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions, cam };
+  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions, cam, bird, birdCommand, mountBird };
 }
 
 export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => void; hidden?: boolean }) {
   const canvasHost = useRef<HTMLDivElement>(null);
   const started = useGame((s) => s.started);
+  useAmbience(started);
   const paused = useGame((s) => s.paused);
   const dialogueNpc = useGame((s) => s.dialogueNpc);
   const minigame = useGame((s) => s.minigame);
@@ -138,6 +142,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         <Suspense fallback={null}>
           <World />
           <Player />
+          <SkyBird />
           <NpcLayer />
           <InteractionSystem />
           <ReadingSystem />

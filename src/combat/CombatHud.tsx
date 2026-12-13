@@ -5,12 +5,14 @@ import { hourZh, worldHour } from '../npc/schedule';
 import { dayLight, weatherAt, WEATHER_ZH } from '../world/dayCycle';
 import { STAMINA_MAX } from './combat';
 import { selectReveal, useGame } from '../store/gameStore';
+import { useMount } from '../mount/mountStore';
 
 /** Thanh máu, thể lực và màn hình gục ngã (đọc trạng thái khung hình ~10 lần/giây). */
 export function CombatHud() {
   const [, tick] = useState(0);
   const reveal = useGame(selectReveal);
   const learned = useGame((s) => s.skills);
+  const riding = useMount((s) => s.riding);
   useEffect(() => {
     const id = window.setInterval(() => tick((n) => n + 1), 100);
     return () => window.clearInterval(id);
@@ -22,12 +24,12 @@ export function CombatHud() {
   const wIcon = wNow.kind === 'yu' ? '🌧' : wNow.kind === 'yin' ? '☁️' : dayLight(worldHour(clock.now)).day < 0.5 ? '🌙' : '☀️';
   return (
     <>
-      <div className={`combat-bars${hurt ? ' hurt' : ''}`}>
+      {!riding && <div className={`combat-bars${hurt ? ' hurt' : ''}`}>
         <div className="bar hp" title="Máu"><i style={{ width: `${(fighter.hp / fighter.maxHp) * 100}%` }} /><span>♥ {hp}/{fighter.maxHp}</span></div>
         <div className="bar st" title="Thể lực: đánh mạnh, né, đỡ"><i style={{ width: `${(fighter.stamina / STAMINA_MAX) * 100}%` }} /></div>
         {fighter.blocking && <div className="stance">🛡 挡</div>}
-      </div>
-      {learned.length > 0 && (
+      </div>}
+      {learned.length > 0 && !riding && (
         <div className="skillbar">
           {SKILL_DEFS.map((sk) => {
             const has = learned.includes(sk.id);

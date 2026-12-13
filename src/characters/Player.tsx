@@ -12,6 +12,7 @@ import { useGame } from '../store/gameStore';
 import { speedFactor } from '../game/hunger';
 import { clock, fighter } from '../combat/runtime';
 import { DODGE } from '../combat/combat';
+import { bird } from '../mount/birdRuntime';
 
 
 const WALK = 2.6;
@@ -36,7 +37,7 @@ export function naturalHeight(o: Object3D): number {
   return h;
 }
 
-type Anim = 'Idle' | 'Walking' | 'Running' | 'Jump' | 'Wave' | 'Punch' | 'Death';
+type Anim = 'Idle' | 'Walking' | 'Running' | 'Jump' | 'Wave' | 'Punch' | 'Death' | 'Sitting';
 
 /** Nhân vật người chơi: mô hình RobotExpressive (CC0) với AnimationMixer. */
 export function Player() {
@@ -74,6 +75,16 @@ export function Player() {
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const g = useGame.getState();
+    // Đang cưỡi chim: vị trí do chim đặt (SkyBird chạy trước), chỉ đổi hoạt ảnh và nghiêng theo chim
+    if (bird.mode === 'riding') {
+      play('Sitting');
+      player.speed = 0;
+      if (root.current) {
+        root.current.position.copy(player.pos);
+        root.current.rotation.set(0, player.heading, (bird.flight?.bank ?? 0) * 0.6, 'YXZ');
+      }
+      return;
+    }
     const canMove = g.started && !g.paused && !g.dialogueNpc && !g.cinematic && !g.minigame && !fighter.dead;
     const dodging = canMove && clock.now < fighter.dodgeUntil;
 
@@ -159,7 +170,7 @@ export function Player() {
 
     if (root.current) {
       root.current.position.copy(player.pos);
-      root.current.rotation.y = player.heading;
+      root.current.rotation.set(0, player.heading, 0);
     }
   });
 

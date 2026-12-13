@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
 import { levelProgress as hskProgress, studyLevel } from '../curriculum/curriculum';
@@ -6,10 +6,29 @@ import { hskLevel } from '../language/hsk';
 import { AREAS, GATHERS, JOBS, KEY_ITEMS, MISSIONS, QUESTS, STORY, selectLevel, selectReveal, thingName, useGame } from '../store/gameStore';
 import { missionFor, progressOf as missionProgress } from '../quest/missions';
 import { currentStep } from '../story/story';
-import { NPCS as ALL_NPCS } from '../npc/NpcLayer';
 import { HUNGER_LOW } from '../game/hunger';
 import { NPCS } from '../npc/NpcLayer';
+import { useMount } from '../mount/mountStore';
+import { BIRD_NAME } from '../mount/mount';
+import { IconBowl, IconChevron, IconCoin, IconFeather, IconGift, IconKeyboard, IconLeaf, IconLock, IconScroll, IconStar, IconTarget } from './icons';
 
+type Tab = 'main' | 'story' | 'mission' | 'board' | 'job';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'main', label: 'Chợ sáng' },
+  { id: 'story', label: 'Câu chuyện' },
+  { id: 'mission', label: 'Nhiệm vụ' },
+  { id: 'board', label: 'Bảng tin' },
+  { id: 'job', label: 'Việc làm' },
+];
+
+interface Objective { tab: Tab; kicker: ReactNode; title: ReactNode; lines: { text: ReactNode; done?: boolean }[] }
+
+const zh = (t: string) => <b lang="zh-CN">{t}</b>;
+
+/**
+ * HUD gọn: góc trái là thẻ "mục tiêu đang theo" (1 việc quan trọng nhất), J mở rộng thành sổ nhiệm vụ có tab;
+ * góc phải là cụm chỉ số nhỏ; giữa dưới là gợi ý tương tác. Chữ Hán luôn hiện, pinyin/nghĩa khi giữ Tab.
+ */
 export function Hud() {
   const coins = useGame((s) => s.stall.coins);
   const xp = useGame((s) => s.xp);
@@ -24,13 +43,19 @@ export function Hud() {
   const cinematic = useGame((s) => s.cinematic);
   const dialogue = useGame((s) => s.dialogueNpc || s.minigame);
   const reveal = useGame(selectReveal);
-  const questOpen = useGame((s) => s.settings.hudQuestOpen);
+  const trackerOn = useGame((s) => s.settings.hudQuestOpen);
   const helpOpen = useGame((s) => s.settings.hudHelpOpen);
+  const [expanded, setExpanded] = useState(false);
+  const [tab, setTab] = useState<Tab | null>(null);
   const toggle = (k: 'hudQuestOpen' | 'hudHelpOpen') => { const g = useGame.getState(); g.setSettings({ [k]: !g.settings[k] }); };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.target instanceof HTMLInputElement) return;
-      if (e.code === 'KeyJ') toggle('hudQuestOpen');
+      if (e.code === 'KeyJ') {
+        const g = useGame.getState();
+        if (!g.settings.hudQuestOpen) { g.setSettings({ hudQuestOpen: true }); setExpanded(true); }
+        else setExpanded((x) => !x);
+      }
       if (e.code === 'KeyH') toggle('hudHelpOpen');
     };
     window.addEventListener('keydown', onKey);
@@ -51,11 +76,62 @@ export function Hud() {
   const step = currentStep(storyAt, STORY, jobsDone);
   const board = useGame((s) => s.board);
   useEffect(() => { useGame.getState().ensureBoard(); }, []);
-  const stepNpc = step ? ALL_NPCS.find((n) => n.id === step.npc) : undefined;
+  const bird = useMount();
+  const stepNpc = step ? NPCS.find((n) => n.id === step.npc) : undefined;
   const jobG = job ? GATHERS.find((g) => g.id === job.item)! : null;
   const spotG = nearSpot ? GATHERS.find((g) => g.id === nearSpot.split(':')[0]) : undefined;
   const npc = NPCS.find((n) => n.id === nearNpc);
   const gateArea = nearGate ? AREAS.find((a) => a.bridge === nearGate) : undefined;
+
+  // ---- Dựng danh sách mục tiêu theo tab ----
+  const activeMissions = MISSIONS.filter((d) => missions[d.id]?.status === 'active');
+  const nextMission = !activeMissions.length ? missionFor(MISSIONS, missions, 'cunzhang') : null;
+  const objectives: Objective[] = [];
+  if (quest) objectives.push({
+    tab: 'main', kicker: 'Chợ sáng', title: quest.title,
+    lines: [
+      { text: <>Đến quầy {zh('王记早点')}, gặp {zh('老板')}</>, done: dialogue === 'boss' },
+      { text: <>Nói {zh(quest.hint)} {reveal && <span className="py">{pinyinMarks(quest.hint)}</span>}</> },
+      { text: <>Nói {zh('就这些')} để tính tiền · +{quest.reward} xu</> },
+    ],
+  });
+  if (step && stepNpc) objectives.push({
+    tab: 'story', kicker: `Câu chuyện ${storyAt + 1}/${STORY.length}`, title: step.title,
+    lines: [
+      { text: <>Gặp {zh(stepNpc.name)}{reveal && <> ({stepNpc.nameVi})</>} · <kbd>E</kbd></> },
+      { text: step.hint },
+      ...Object.entries(keyItems).map(([id, n]) => ({ text: <>Đang cầm {zh(KEY_ITEMS[id]?.hanzi ?? id)} ×{n}</> })),
+    ],
+  });
+  for (const d of activeMissions) objectives.push({
+    tab: 'mission', kicker: 'Nhiệm vụ 任务', title: <>{zh(d.titleZh)} · {d.title}</>,
+    lines: [
+      ...missionProgress(d, missions[d.id], kills, { ...bag, ...keyItems }, thingName).map((p) => ({ text: <>{p.label}: {p.have}/{p.need}</>, done: p.ok })),
+      { text: d.turnInHint },
+    ],
+  });
+  if (nextMission && !nextMission.active) objectives.push({
+    tab: 'mission', kicker: 'Nhiệm vụ 任务', title: <>Gặp {zh('村长')} (trưởng làng)</>,
+    lines: [{ text: <>Trước {zh('村长家')}, cuối phố phía tây · <kbd>E</kbd></> }],
+  });
+  if (job && jobG) objectives.push({
+    tab: 'job', kicker: <>Việc làm · {zh('王奶奶')}</>, title: <>Hái {zh(jobG.hanzi)} {Math.min(bag[job.item] ?? 0, job.count)}/{job.count}</>,
+    lines: [
+      { text: <>Đứng cạnh cây có vòng sáng, giữ <kbd>T</kbd>, nói {zh(jobG.hanzi)}{reveal && <span className="py"> {jobG.pinyin}</span>}</>, done: (bag[job.item] ?? 0) >= job.count },
+      { text: <>Về gặp {zh('王奶奶')}, nói {zh('给你')} · +{job.reward} xu</> },
+    ],
+  });
+  else objectives.push({
+    tab: 'job', kicker: 'Việc làm', title: <>Nhận việc ở {zh('王奶奶')}</>,
+    lines: [{ text: <>Sau quầy ăn sáng · <kbd>E</kbd>, nói {zh('你好')} rồi {zh('好的')}</> }],
+  });
+  const focus = objectives[0];
+  const boardDone = board ? board.tasks.filter((t) => t.done).length : 0;
+  const counts: Record<Tab, number> = {
+    main: quest ? 1 : 0, story: step ? 1 : 0, mission: activeMissions.length + (nextMission && !nextMission.active ? 1 : 0),
+    board: board ? board.tasks.length - boardDone : 0, job: 1,
+  };
+  const curTab: Tab = tab ?? focus?.tab ?? 'main';
 
   if (cinematic) {
     return (
@@ -66,143 +142,146 @@ export function Hud() {
     );
   }
 
+  const renderObjective = (o: Objective, i: number) => (
+    <div className="obj" key={i}>
+      <div className="obj-kicker">{o.kicker}</div>
+      <div className="obj-title">{o.title}</div>
+      <ul>{o.lines.map((l, j) => <li key={j} className={l.done ? 'done' : ''}>{l.text}</li>)}</ul>
+    </div>
+  );
+
   return (
     <div className="hud">
-      {questOpen ? (
-        <div className="hud-quest">
-          <button className="hud-burger" onClick={() => toggle('hudQuestOpen')} title="Thu gọn (J)">☰</button>
-        <div className="hq-label">Nhiệm vụ</div>
-        {quest ? (
-          <>
-            <div className="hq-title">{quest.title}</div>
-            <ul>
-              <li className={dialogue === 'boss' ? 'done' : ''}>Đến quầy <b lang="zh-CN">王记早点</b>, gặp <b lang="zh-CN">老板</b> (dấu vàng)</li>
-              <li>Nói: <b lang="zh-CN">{quest.hint}</b> <span className="py">{pinyinMarks(quest.hint)}</span></li>
-              <li>Nói <b lang="zh-CN">就这些</b> để tính tiền · thưởng {quest.reward} xu</li>
-            </ul>
-          </>
-        ) : (
-          <div className="hq-title">Đã xong mọi nhiệm vụ ở chợ ăn sáng 🎉</div>
-        )}
-        {step && stepNpc && (
-          <>
-            <div className="hq-label job">Câu chuyện · {storyAt + 1}/{STORY.length}</div>
-            <div className="hq-title small">{step.title}</div>
-            <ul>
-              <li>Gặp <b lang="zh-CN">{stepNpc.name}</b> ({stepNpc.nameVi}) · nhấn <kbd>E</kbd></li>
-              <li>{step.hint}</li>
-              {Object.entries(keyItems).map(([id, n]) => <li key={id}>Đang cầm: <b lang="zh-CN">{KEY_ITEMS[id]?.hanzi ?? id}</b> ×{n}</li>)}
-            </ul>
-          </>
-        )}
-        {(() => {
-          const ms = MISSIONS.filter((d) => missions[d.id]?.status === 'active');
-          const next = !ms.length ? missionFor(MISSIONS, missions, 'cunzhang') : null;
-          if (!ms.length && !next) return null;
-          return (
+      {/* ---------- Mục tiêu / sổ nhiệm vụ ---------- */}
+      {trackerOn ? (
+        <section className={`tracker panel-glass${expanded ? ' open' : ''}`} aria-label="Nhiệm vụ">
+          <div className="tracker-head">
+            <IconTarget size={14} className="accent" />
+            <span>{expanded ? 'Sổ nhiệm vụ' : 'Mục tiêu'}</span>
+            <button className="icon-btn" onClick={() => setExpanded((x) => !x)} aria-label={expanded ? 'Thu gọn sổ nhiệm vụ' : 'Mở sổ nhiệm vụ'} title={expanded ? 'Thu gọn (J)' : 'Mở sổ nhiệm vụ (J)'}>
+              <IconChevron size={16} up={expanded} />
+            </button>
+            <button className="icon-btn" onClick={() => { toggle('hudQuestOpen'); setExpanded(false); }} aria-label="Ẩn bảng nhiệm vụ" title="Ẩn">×</button>
+          </div>
+          {!expanded && focus && (
             <>
-              <div className="hq-label job">⚔ Nhiệm vụ <span lang="zh-CN">任务</span></div>
-              {ms.map((d) => (
-                <ul key={d.id}>
-                  <li><b lang="zh-CN">{d.titleZh}</b> · {d.title}</li>
-                  {missionProgress(d, missions[d.id], kills, { ...bag, ...keyItems }, thingName).map((p) => (
-                    <li key={p.label} className={p.ok ? 'done' : ''}>{p.label}: {p.have}/{p.need}</li>
-                  ))}
-                  <li>{d.turnInHint}</li>
-                </ul>
-              ))}
-              {next && !next.active && <ul><li>Gặp <b lang="zh-CN">村长</b> (trưởng làng) trước 村长家, cuối phố về phía tây · nhấn <kbd>E</kbd></li></ul>}
+              {renderObjective(focus, 0)}
+              {objectives.length + (board ? 1 : 0) > 1 && (
+                <button className="tracker-more" onClick={() => setExpanded(true)}>
+                  +{objectives.length - 1 + (board && board.tasks.length - boardDone > 0 ? 1 : 0)} việc khác · <kbd>J</kbd>
+                </button>
+              )}
             </>
-          );
-        })()}
-        {!step && storyAt >= STORY.length && <div className="hq-label job">Câu chuyện: đã xong phần hiện có ✔ (còn tiếp)</div>}
-        {board && (
-          <>
-            <div className="hq-label job">📜 Bảng tin hôm nay <span lang="zh-CN">公告栏</span> · {board.tasks.filter((t) => t.done).length}/{board.tasks.length}</div>
-            <ul className="board">
-              {board.tasks.map((t) => (
-                <li key={t.id} className={t.done ? 'done' : ''}>
-                  {t.kind === 'say' && <>Nói <b lang="zh-CN">{t.word.zh}</b> <span className="py">{t.word.pinyin}</span> ({t.word.vi}) với <b lang="zh-CN">{t.npcName}</b>{hskLevel(t.word.zh) ? <span className="hsk-tag">HSK {hskLevel(t.word.zh)}</span> : null}</>}
-                  {t.kind === 'pick' && <>Hái {t.need} <b lang="zh-CN">{t.itemZh}</b> ({Math.min(t.have, t.need)}/{t.need})</>}
-                  {t.kind === 'hunt' && <>Hạ {t.need} <b lang="zh-CN">{t.monsterZh}</b> ở rừng 森林 ({Math.min(t.have, t.need)}/{t.need})</>}
-                  {t.kind === 'count' && <>Nói với ai đó: <b lang="zh-CN">{t.phrase}</b> ({t.vi}) · nhớ lượng từ</>}
-                  {t.kind === 'ask' && <>Hỏi nghĩa một biển: <b lang="zh-CN">这个汉字是什么意思？</b></>}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <div className="hq-label job">Việc kiếm xu · <span lang="zh-CN">王奶奶</span></div>
-        {job && jobG ? (
-          <ul>
-            <li className={(bag[job.item] ?? 0) >= job.count ? 'done' : ''}>
-              Hái <b lang="zh-CN">{jobG.hanzi}</b> <span className="py">{jobG.pinyin}</span>: {Math.min(bag[job.item] ?? 0, job.count)}/{job.count}
-            </li>
-            <li>Đến gần cây có vòng sáng, giữ <kbd>T</kbd>, nói <b lang="zh-CN">{jobG.hanzi}</b></li>
-            <li>Về gặp <b lang="zh-CN">王奶奶</b>, nói <b lang="zh-CN">给你</b> · thưởng {job.reward} xu</li>
-          </ul>
-        ) : (
-          <ul><li>Gặp <b lang="zh-CN">王奶奶</b> sau quầy ăn sáng, nhấn <kbd>E</kbd>, nói <b lang="zh-CN">你好</b> rồi <b lang="zh-CN">好的</b> để nhận việc</li></ul>
-        )}
+          )}
+          {expanded && (
+            <>
+              <nav className="tabs" role="tablist">
+                {TABS.map((t) => (
+                  <button key={t.id} role="tab" aria-selected={curTab === t.id} className={curTab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+                    {t.label}{counts[t.id] > 0 && <span className="badge">{counts[t.id]}</span>}
+                  </button>
+                ))}
+              </nav>
+              <div className="tab-body">
+                {curTab === 'board' ? (
+                  board ? (
+                    <div className="obj">
+                      <div className="obj-kicker">Bảng tin hôm nay {zh('公告栏')} · {boardDone}/{board.tasks.length}</div>
+                      <ul className="board">
+                        {board.tasks.map((t) => (
+                          <li key={t.id} className={t.done ? 'done' : ''}>
+                            {t.kind === 'say' && <>Nói {zh(t.word.zh)} {reveal && <span className="py">{t.word.pinyin} ({t.word.vi})</span>} với {zh(t.npcName)}{hskLevel(t.word.zh) ? <span className="hsk-tag">HSK {hskLevel(t.word.zh)}</span> : null}</>}
+                            {t.kind === 'pick' && <>Hái {t.need} {zh(t.itemZh)} ({Math.min(t.have, t.need)}/{t.need})</>}
+                            {t.kind === 'hunt' && <>Hạ {t.need} {zh(t.monsterZh)} ở rừng ({Math.min(t.have, t.need)}/{t.need})</>}
+                            {t.kind === 'count' && <>Nói với ai đó: {zh(t.phrase)} {reveal && <>({t.vi})</>}</>}
+                            {t.kind === 'ask' && <>Hỏi nghĩa một biển: {zh('这个汉字是什么意思？')}</>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : <p className="empty">Chưa có bảng tin.</p>
+                ) : (
+                  objectives.filter((o) => o.tab === curTab).map(renderObjective).concat(
+                    curTab === 'main' && !quest ? [<p key="e" className="empty">Đã xong mọi nhiệm vụ ở chợ ăn sáng.</p>] :
+                    curTab === 'story' && !step ? [<p key="e" className="empty">{storyAt >= STORY.length ? 'Đã xong phần truyện hiện có.' : 'Làm việc cho 王奶奶 để mở bước truyện tiếp.'}</p>] :
+                    curTab === 'mission' && counts.mission === 0 ? [<p key="e" className="empty">Không có nhiệm vụ đang làm.</p>] : [],
+                  )
+                )}
               </div>
+            </>
+          )}
+        </section>
       ) : (
-        <button className="hud-burger closed quest" onClick={() => toggle('hudQuestOpen')} title="Mở bảng nhiệm vụ (J)">☰ Nhiệm vụ <kbd>J</kbd></button>
+        <button className="chip-btn tracker-closed panel-glass" onClick={() => { toggle('hudQuestOpen'); }} title="Hiện mục tiêu (J)">
+          <IconScroll size={15} /> Nhiệm vụ <kbd>J</kbd>
+        </button>
       )}
 
-      <div className="hud-stats">
-        <div className="coins">🪙 {coins}</div>
-        <div className={`hunger ${hunger < HUNGER_LOW ? 'low' : ''}`} title="Thanh no: giảm dần theo thời gian. Ăn đồ mua ở quầy để hồi.">
-          <span>🍚</span>
-          <div className="hbar"><div style={{ width: `${hunger}%` }} /></div>
-          <small>{hunger < HUNGER_LOW ? 'Đói!' : 'No'} {hunger}</small>
+      {/* ---------- Chỉ số ---------- */}
+      <div className="stats panel-glass" role="group" aria-label="Chỉ số">
+        <div className="stat coin" title="Xu">
+          <IconCoin size={16} /><b>{coins}</b>
         </div>
-        <div className="level">
-          <span>Cấp {level}</span>
-          <div className="xpbar"><div style={{ width: `${Math.round(levelProgress(xp) * 100)}%` }} /></div>
-          <small>{xp} XP</small>
+        <div className={`stat hunger${hunger < HUNGER_LOW ? ' low' : ''}`} title={`Độ no ${hunger}/100 · ăn đồ mua ở quầy để hồi`}>
+          <IconBowl size={16} />
+          <div className="meter"><i style={{ width: `${hunger}%` }} /></div>
+          {hunger < HUNGER_LOW && <small>Đói!</small>}
         </div>
-        <button className="level lang" title="Bảng tiến độ HSK 2.0 (phím K)" onClick={() => useGame.getState().setHskOpen(true)}>
-          <span>汉语 HSK {lang.level}</span>
-          <div className="xpbar"><div style={{ width: `${Math.round(lang.percent * 100)}%` }} /></div>
-          <small>{lang.mastered}/{lang.total} thuộc · {lang.introduced} đã học{lang.review ? ` · ${lang.review} cần ôn` : ''}</small>
+        <div className="stat lv" title={`${xp} XP`}>
+          <IconStar size={16} /><span>Cấp {level}</span>
+          <div className="meter xp"><i style={{ width: `${Math.round(levelProgress(xp) * 100)}%` }} /></div>
+        </div>
+        <button className="stat hsk" title={`Tiến độ HSK 2.0 (K): ${lang.mastered}/${lang.total} thuộc · ${lang.introduced} đã học${lang.review ? ` · ${lang.review} cần ôn` : ''}`} onClick={() => useGame.getState().setHskOpen(true)}>
+          <span className="hanzi-badge" lang="zh-CN">汉</span><span>HSK {lang.level}</span>
+          <div className="meter hskm"><i style={{ width: `${Math.round(lang.percent * 100)}%` }} /></div>
+          {lang.review > 0 && <span className="dot-badge" aria-label={`${lang.review} từ cần ôn`}>{lang.review}</span>}
         </button>
       </div>
 
-      {!dialogue && <div className="crosshair" />}
+      {!dialogue && !bird.riding && <div className="crosshair" />}
 
-      {!dialogue && npc && (
-        <div className="prompt"><kbd>E</kbd> <b lang="zh-CN">{npc.name}</b>{reveal && <> · {npc.nameVi}</>}</div>
-      )}
-      {!dialogue && !npc && nearChest && (
-        <div className="prompt pick">🎁 <kbd>T</kbd> <b lang="zh-CN">打开宝箱</b>{reveal && <> <span className="py">dǎkāi bǎoxiāng</span> (mở rương báu: nói 打开)</>}</div>
-      )}
-      {!dialogue && !npc && !nearChest && spotG && (
-        <div className="prompt pick">🌿 <kbd>T</kbd> <b lang="zh-CN">{spotG.hanzi}</b>{reveal && <> <span className="py">{spotG.pinyin}</span> ({spotG.vi})</>}</div>
-      )}
-      {!dialogue && !npc && !spotG && gateArea && (
-        <div className="prompt locked">🔒 {gateArea.name} ({gateArea.zh}) chưa mở · cần cấp {gateArea.requiredLevel} (hiện tại cấp {level})</div>
-      )}
+      {/* ---------- Gợi ý tương tác (chỉ 1 cái, theo thứ tự ưu tiên) ---------- */}
+      {!dialogue && (() => {
+        if (bird.riding) return (
+          <div className="prompt bird flying"><IconFeather size={14} /> {zh(BIRD_NAME)}
+            <span className="pkeys"><kbd>W</kbd> bay theo hướng nhìn · <kbd>A</kbd><kbd>D</kbd> rẽ · <kbd>Space</kbd> lên · <kbd>Shift</kbd> nhanh · <kbd>E</kbd> đáp</span>
+            <span className="pkeys">giữ <kbd>T</kbd> nói {zh('快')} {zh('慢')} {zh('上去')} {zh('下来')} {zh('回家')}{reveal && <span className="py"> kuài · màn · shàngqu · xiàlai · huí jiā</span>}</span>
+          </div>
+        );
+        if (npc) return <div className="prompt"><kbd>E</kbd> {zh(npc.name)}{reveal && <span className="py"> {npc.nameVi}</span>}</div>;
+        if (bird.near === 'ready') return (
+          <div className="prompt bird"><IconFeather size={16} /> <kbd>E</kbd> cưỡi {zh(BIRD_NAME)}{reveal && <span className="py"> Xiǎo Yún</span>}</div>
+        );
+        if (bird.near === 'nest') return (
+          <div className="prompt bird"><IconFeather size={16} /> <kbd>T</kbd> {zh(`${BIRD_NAME}，过来！`)}{reveal && <span className="py"> Xiǎo Yún, guòlái! (Tiểu Vân, lại đây!)</span>}</div>
+        );
+        if (nearChest) return <div className="prompt pick"><IconGift size={16} /> <kbd>T</kbd> {zh('打开宝箱')}{reveal && <span className="py"> dǎkāi bǎoxiāng · nói 打开</span>}</div>;
+        if (spotG) return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh(spotG.hanzi)}{reveal && <span className="py"> {spotG.pinyin} ({spotG.vi})</span>}</div>;
+        if (gateArea) return <div className="prompt locked"><IconLock size={16} /> {gateArea.name} {zh(gateArea.zh)} · cần cấp {gateArea.requiredLevel}</div>;
+        return null;
+      })()}
       {toast && <div className="toast" key={toast.id}>{toast.text}</div>}
 
+      {/* ---------- Phím ---------- */}
       {!dialogue && (
         helpOpen ? (
-          <div className="controls-help">
-            <button className="hud-burger" onClick={() => toggle('hudHelpOpen')} title="Thu gọn (H)">☰</button>
-            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> đi</span>
-            <span><kbd>Shift</kbd> chạy</span>
-            <span><kbd>Space</kbd> nhảy</span>
-            <span>🖱 xoay camera · lăn: gần/xa</span>
-            <span><kbd>E</kbd> tương tác</span>
-            <span><kbd>F</kbd>/chuột trái đánh · <kbd>G</kbd> đánh mạnh · <kbd>Q</kbd> né · giữ <kbd>V</kbd>/chuột phải đỡ · <kbd>1</kbd>–<kbd>6</kbd> kỹ năng · <kbd>X</kbd> uống 药水</span>
-            <span>Giữ <kbd>Tab</kbd> xem pinyin, nghĩa, thẻ đọc</span>
-            <span>Giữ <kbd>T</kbd> nói: hái cây · ăn (我要吃包子) · hỏi nghĩa biển · hỏi đường (药店在哪儿？)</span>
-            <span><kbd>R</kbd> nghe biển đang nhìn</span>
-            <span><kbd>C</kbd> camera điện ảnh</span>
-            <span><kbd>J</kbd> bảng nhiệm vụ · <kbd>K</kbd> tiến độ HSK · <kbd>H</kbd> dòng này</span>
-            <span><kbd>Esc</kbd> menu</span>
+          <div className="controls-help panel-glass">
+            <div className="tracker-head"><IconKeyboard size={14} className="accent" /><span>Phím</span>
+              <button className="icon-btn" onClick={() => toggle('hudHelpOpen')} aria-label="Đóng hướng dẫn phím" title="Đóng (H)">×</button>
+            </div>
+            <dl>
+              <dt>Đi lại</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy · chuột xoay, lăn gần/xa</dd>
+              <dt>Nói</dt><dd><kbd>E</kbd> trò chuyện · giữ <kbd>T</kbd> nói (hái cây, ăn, hỏi đường, gọi chim) · <kbd>R</kbd> nghe biển</dd>
+              <dt>Học</dt><dd>giữ <kbd>Tab</kbd> xem pinyin + nghĩa · <kbd>K</kbd> tiến độ HSK · <kbd>J</kbd> sổ nhiệm vụ</dd>
+              <dt>Đánh</dt><dd><kbd>F</kbd> đánh · <kbd>G</kbd> mạnh · <kbd>Q</kbd> né · <kbd>V</kbd> đỡ · <kbd>1</kbd>–<kbd>6</kbd> kỹ năng · <kbd>X</kbd> 药水</dd>
+              <dt>Bay</dt><dd>gần chim: giữ <kbd>T</kbd> nói {zh('小云，过来')} rồi <kbd>E</kbd> cưỡi · <kbd>W</kbd> bay theo hướng nhìn</dd>
+              <dt>Khác</dt><dd><kbd>C</kbd> camera điện ảnh · <kbd>Esc</kbd> menu</dd>
+            </dl>
           </div>
         ) : (
-          <button className="hud-burger closed help" onClick={() => toggle('hudHelpOpen')} title="Mở hướng dẫn phím (H)">☰ Phím <kbd>H</kbd> · giữ <kbd>Tab</kbd> xem nghĩa</button>
+          <button className="chip-btn help-closed panel-glass" onClick={() => toggle('hudHelpOpen')} title="Hướng dẫn phím (H)">
+            <IconKeyboard size={15} /> <kbd>H</kbd> phím · giữ <kbd>Tab</kbd> xem nghĩa
+          </button>
         )
       )}
     </div>
