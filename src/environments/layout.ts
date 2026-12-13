@@ -13,6 +13,8 @@ export const ISLANDS: (Island & { depth: number; grass: string })[] = [
   { id: 'E', x: -2, y: -0.6, z: 27, r: 8.5, depth: 13, grass: '#3f6b46' },
   // Rừng sâu 森林深处 (sói), sau rừng phát sáng
   { id: 'F', x: -4, y: 0.4, z: 46, r: 7.5, depth: 12, grass: '#2f5a3c' },
+  // Xóm tây của làng (nối liền đảo A, thấp hơn 2 cm để mặt cỏ không chồng hình): 村长家 và 练武场
+  { id: 'V', x: -15.5, y: -0.02, z: 6.5, r: 6.2, depth: 9, grass: '#4b7a4f' },
 ];
 
 /** Cầu đá nối đảo A với các đảo khác (đầu a ở đảo A). */
@@ -38,6 +40,7 @@ export const HOUSES: HouseDef[] = [
   { id: 'h1', x: -8.6, z: -6.2, w: 4.4, d: 3.4, h: 2.8, rot: 0, wall: '#e9dcc2', sign: '客栈', island: 'A', y: 0 },
   { id: 'h2', x: 5.6, z: -6.6, w: 4.2, d: 3.2, h: 2.6, rot: 0, wall: '#ead8b8', sign: '药店', island: 'A', y: 0 },
   { id: 'h3', x: 23, z: -12.5, w: 4, d: 3, h: 2.4, rot: -0.4, wall: '#e5d6bd', island: 'C', y: -2 },
+  { id: 'h5', x: -18.2, z: 4.6, w: 4, d: 3, h: 2.6, rot: Math.PI / 2, wall: '#efe3c8', sign: '村长家', island: 'V', y: -0.02 },
   { id: 'h4', x: 25.5, z: -8.4, w: 3, d: 2.6, h: 2.2, rot: -0.9, wall: '#efe0c6', island: 'C', y: -2 },
 ];
 
@@ -71,6 +74,13 @@ export const ARENA_PILLARS: [number, number][] = [45, 135, 225, 315].map((deg) =
   return [Math.sin(a) * 5.1, -32 + Math.cos(a) * 5.1];
 });
 export const ARENA_SIGN = { x: 2.1, z: -26.0, rot: 0 };
+
+/** 练武场: sân đất nện với cọc gỗ (木桩, đánh được) và giá binh khí */
+export const TRAINING = { x: -15.2, z: 10.2, r: 2.6, rack: { x: -12.6, z: 11.4, rot: -0.6 }, sign: { x: -12.4, z: 8.6, rot: Math.PI / 2 } };
+
+/** Cổng chào 牌坊 新手村 ở đầu cầu nhỏ qua sông (lối vào làng từ phía rừng) */
+export const VILLAGE_GATE = { x: -1, z: 7.25, rot: 0, width: 5.2 };
+export const VILLAGE_GATE_POSTS: number[] = [-0.5, -1 / 6, 1 / 6, 0.5].map((k) => VILLAGE_GATE.x + k * VILLAGE_GATE.width);
 
 /** Đe và lò của 铁匠 */
 export const ANVIL = { x: -10.4, z: -2.2 };
@@ -127,6 +137,9 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
   circles.push({ id: 'forest-sign', x: FOREST_SIGN.x, z: FOREST_SIGN.z, r: 0.2, minY: -1, maxY: 2.4 });
   for (const [x, z] of ARENA_PILLARS) circles.push({ id: 'arena-pillar', x, z, r: 0.4, minY: 6, maxY: 10 });
   circles.push({ id: 'arena-sign', x: ARENA_SIGN.x, z: ARENA_SIGN.z, r: 0.2, minY: 6, maxY: 8.4 });
+  for (const x of VILLAGE_GATE_POSTS) circles.push({ id: 'village-gate', x, z: VILLAGE_GATE.z, r: 0.3, minY: 0, maxY: 4 });
+  circles.push({ id: 'weapon-rack', x: TRAINING.rack.x, z: TRAINING.rack.z, r: 0.6, minY: 0, maxY: 2 });
+  circles.push({ id: 'training-sign', x: TRAINING.sign.x, z: TRAINING.sign.z, r: 0.2, minY: 0, maxY: 2.4 });
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });
   circles.push({ id: 'tricycle', x: 7.4, z: 4.6, r: 0.9, minY: 0, maxY: 1.2 });

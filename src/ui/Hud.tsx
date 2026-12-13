@@ -109,7 +109,7 @@ export function Hud() {
                   <li>{d.turnInHint}</li>
                 </ul>
               ))}
-              {next && !next.active && <ul><li>Gặp <b lang="zh-CN">村长</b> (trưởng làng) ở bên kia cầu nhỏ phía nam · nhấn <kbd>E</kbd></li></ul>}
+              {next && !next.active && <ul><li>Gặp <b lang="zh-CN">村长</b> (trưởng làng) trước 村长家, cuối phố về phía tây · nhấn <kbd>E</kbd></li></ul>}
             </>
           );
         })()}

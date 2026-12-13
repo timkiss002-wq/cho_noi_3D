@@ -94,7 +94,11 @@ function hitMonster(m: Monster, dmg: number, color: string, big: boolean) {
   playSfx(died ? 'win' : 'hit');
   const y = (groundHeight(m.x, m.z, physics.world) ?? 0) + 1.2 * m.def.size + 0.6;
   addFloat({ x: m.x, y, z: m.z, text: `${dmg}`, color, big });
-  if (died) {
+  if (died && m.def.training) {
+    addFloat({ x: m.x, y: y + 0.4, z: m.z, text: `好！${m.def.zh}倒了！`, color: '#ffe066', big: true });
+    g.meetWord(m.def.zh);
+    g.recordKill(m.def.id);
+  } else if (died) {
     const loot = rollLoot(m.def);
     const label = [m.def.zh, ...Object.keys(loot.items).map((k) => KEY_ITEMS[k]?.hanzi ?? k)].join(' · ');
     addDrop({ x: m.x, y: y - 1.1 * m.def.size - 0.4, z: m.z, loot, label: `${m.def.zh}|${label}` });

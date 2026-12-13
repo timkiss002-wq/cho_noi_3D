@@ -3,6 +3,7 @@ import { Forest } from './Forest';
 import { Smithy } from './Smithy';
 import { Library } from './Library';
 import { Arena } from './Arena';
+import { TrainingGround } from './TrainingGround';
 import { useEffect } from 'react';
 import { FloatingIslands } from './FloatingIslands';
 import { ChineseBuildings } from './ChineseBuildings';
@@ -11,9 +12,10 @@ import { Market } from './Market';
 import { River } from './River';
 import { Waterfalls } from './Waterfalls';
 import { GiantTrees } from './GiantTrees';
-import { Grass, GlowingPlants } from './Vegetation';
+import { Bushes, Grass, GlowingPlants, MossRocks } from './Vegetation';
 import { FloatingLanterns, Fireflies, GlowParticles } from './Particles';
-import { Sky, EnvironmentLighting, AtmosphericFog, Clouds, Mountains } from './Atmosphere';
+import { Sky, EnvironmentLighting, AtmosphericFog, Clouds } from './Atmosphere';
+import { KarstLandscape } from './Karst';
 import { rebuildPhysics } from '../physics/current';
 import { lockedBridges, selectLevel, useGame } from '../store/gameStore';
 
@@ -28,7 +30,7 @@ export function World() {
       <Sky />
       <EnvironmentLighting shadows={q.shadows} low={q.shadowMap < 1024} />
       <AtmosphericFog low={low} />
-      <Mountains />
+      <KarstLandscape detail={low ? 0.6 : 1} />
       <Clouds count={q.clouds} />
       <FloatingIslands />
       <StoneBridges />
@@ -41,8 +43,11 @@ export function World() {
       <Smithy />
       <Library />
       <Arena />
+      <TrainingGround />
       <Grass count={q.grass} />
       <GlowingPlants count={q.glowPlants} />
+      <Bushes count={q.bushes} />
+      <MossRocks count={q.rocks} />
       <FloatingLanterns count={q.lanterns} />
       <Fireflies count={q.fireflies} />
       {q.sparkles > 0 && <GlowParticles count={q.sparkles} />}

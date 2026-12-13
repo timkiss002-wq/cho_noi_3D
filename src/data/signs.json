@@ -917,5 +917,45 @@
     "pinyin": "guànjūn",
     "vi": "nhà vô địch",
     "words": []
+  },
+  {
+    "zh": "练武场",
+    "pinyin": "liànwǔchǎng",
+    "vi": "sân tập võ",
+    "words": [
+      [
+        "练武",
+        "liànwǔ",
+        "luyện võ"
+      ],
+      [
+        "场",
+        "chǎng",
+        "sân"
+      ]
+    ]
+  },
+  {
+    "zh": "村长家",
+    "pinyin": "cūnzhǎng jiā",
+    "vi": "nhà trưởng làng",
+    "words": [
+      [
+        "村长",
+        "cūnzhǎng",
+        "trưởng làng"
+      ],
+      [
+        "家",
+        "jiā",
+        "nhà"
+      ]
+    ]
+  },
+  {
+    "zh": "木桩",
+    "pinyin": "mùzhuāng",
+    "vi": "cọc gỗ tập võ",
+    "words": []
   }
 ]

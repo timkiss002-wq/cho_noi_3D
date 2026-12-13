@@ -49,7 +49,7 @@ describe('lịch NPC', () => {
     expect([w.x, w.z]).toEqual([3.6, 24.0]);
     for (let i = 0; i < 2000; i++) w = stepWalker(w, sch, 20, 0.05, 1.4, false);
     expect(activeEntry(sch, 20)).toBe(1);
-    expect([w.x, w.z]).toEqual([0.2, 6.6]);
+    expect([w.x, w.z]).toEqual([0.2, 5.9]);
   });
   it('tuần tra qua lại, đứng lại khi nói chuyện', () => {
     const sch = scheduled.find((n) => n.id === 'shouwei')!.schedule!;

@@ -1,3 +1,4 @@
+import { cam } from '../camera/cameraState';
 import { presetOf } from '../settings/quality';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
@@ -34,7 +35,7 @@ import { npcPositions } from '../npc/registry';
 
 // Móc kiểm thử tự động: chỉ bật khi URL có ?debug
 if (typeof location !== 'undefined' && location.search.includes('debug')) {
-  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions };
+  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions, cam };
 }
 
 export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => void; hidden?: boolean }) {

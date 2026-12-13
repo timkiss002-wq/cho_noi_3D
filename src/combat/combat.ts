@@ -29,7 +29,9 @@ export interface MonsterDef {
   /** Đối thủ đấu trường (bậc 1–3): không tự xuất hiện, chỉ ra sân khi được thách đấu */
   arena?: number;
   /** Màu người đấu (đối thủ hình người) */
-  look?: { body: string; trim: string };
+  look?: { body: string; trim: string; kind?: 'dummy' };
+  /** Cọc tập ở 练武场: không đánh trả, không rơi đồ, dựng lại ngay */
+  training?: boolean;
 }
 
 export interface PlayerStats { maxHp: number; attack: number; defense: number }

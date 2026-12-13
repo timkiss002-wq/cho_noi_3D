@@ -1,11 +1,11 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { BackSide, Color, FogExp2, ShaderMaterial, Vector3, type DirectionalLight, type Group, type HemisphereLight, type Mesh } from 'three';
-import { envTime, NOISE_GLSL, flat, rng } from './shared';
+import { BackSide, CanvasTexture, Color, FogExp2, SRGBColorSpace, ShaderMaterial, SpriteMaterial, Vector3, type DirectionalLight, type Group, type HemisphereLight, type Mesh } from 'three';
+import { envTime, NOISE_GLSL, rng } from './shared';
 import { player } from '../characters/playerState';
 
-export const SUN_DIR = new Vector3(0.75, 0.16, 0.45).normalize();
-const FOG_COLOR = new Color('#8e86b4');
+export const SUN_DIR = new Vector3(0.7, 0.42, 0.45).normalize();
+const FOG_COLOR = new Color('#a9c6cc');
 
 /** Bầu trời hoàng hôn: tím xanh ở đỉnh, cam ấm ở chân trời phía mặt trời, có quầng mặt trời. */
 export function Sky() {
@@ -18,19 +18,17 @@ export function Sky() {
       ${NOISE_GLSL}
       void main(){
         float h = vDir.y;
-        vec3 zenith = vec3(0.10,0.12,0.30);
-        vec3 mid = vec3(0.42,0.36,0.62);
-        vec3 horizon = vec3(0.98,0.66,0.45);
+        vec3 zenith = vec3(0.22,0.45,0.72);
+        vec3 mid = vec3(0.55,0.74,0.86);
+        vec3 horizon = vec3(0.96,0.90,0.76);
         float s = max(dot(vDir, uSun), 0.0);
-        vec3 col = mix(mid, zenith, smoothstep(0.05, 0.65, h));
-        col = mix(mix(vec3(0.55,0.52,0.72), horizon, pow(s, 3.0)), col, smoothstep(-0.05, 0.28, h));
-        col += vec3(1.0,0.8,0.55) * pow(s, 60.0) * 1.6 + vec3(1.0,0.6,0.35) * pow(s, 8.0) * 0.35;
-        // dải mây mỏng trôi chậm
-        float c = fbm(vec2(atan(vDir.z, vDir.x)*3.0 + uTime*0.01, h*8.0));
-        col = mix(col, col*1.15 + vec3(0.06,0.04,0.05), smoothstep(0.55,0.8,c) * smoothstep(0.0,0.15,h) * smoothstep(0.4,0.1,h));
-        // sao lấp lánh ở đỉnh trời
-        float st = step(0.996, hash(floor(vDir.xz*400.0))) * smoothstep(0.35, 0.7, h);
-        col += st * (0.5 + 0.5*sin(uTime*2.0 + vDir.x*100.0));
+        vec3 col = mix(mid, zenith, smoothstep(0.08, 0.7, h));
+        // chân trời mờ sương xanh ngọc, ấm dần về phía mặt trời
+        col = mix(mix(vec3(0.66,0.79,0.82), horizon, pow(s, 4.0)), col, smoothstep(-0.05, 0.3, h));
+        col += vec3(1.0,0.9,0.7) * pow(s, 80.0) * 1.4 + vec3(1.0,0.82,0.55) * pow(s, 10.0) * 0.25;
+        // mây cao trôi chậm
+        float c = fbm(vec2(atan(vDir.z, vDir.x)*3.0 + uTime*0.01, h*6.0));
+        col = mix(col, vec3(0.97,0.97,0.96), smoothstep(0.55,0.85,c) * smoothstep(0.02,0.18,h) * smoothstep(0.55,0.15,h) * 0.75);
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -62,12 +60,12 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
   });
   return (
     <>
-      <hemisphereLight ref={hemi} args={['#9fa7ff', '#4a3a52', 1.05]} />
-      <ambientLight color="#6a5fa8" intensity={0.25} />
+      <hemisphereLight ref={hemi} args={['#cfe4ff', '#3e4f33', 1.05]} />
+      <ambientLight color="#9db8c8" intensity={0.22} />
       <directionalLight
         ref={sun}
-        color="#ffc58a"
-        intensity={2.3}
+        color="#ffe3b8"
+        intensity={2.4}
         castShadow={shadows}
         shadow-mapSize={low ? [512, 512] : [1024, 1024]}
         shadow-camera-left={-16}
@@ -90,10 +88,10 @@ const GIANT_TREE_LIGHT = [-3.6, -7];
 /** Sương: fog mũ toàn cảnh (phối cảnh khí quyển) + các tấm sương trôi giữa các đảo. */
 export function AtmosphericFog({ low }: { low: boolean }) {
   const { scene } = useThree();
-  useMemo(() => { scene.fog = new FogExp2(FOG_COLOR, low ? 0.014 : 0.0105); }, [scene, low]);
+  useMemo(() => { scene.fog = new FogExp2(FOG_COLOR, low ? 0.011 : 0.0075); }, [scene, low]);
   const mat = useMemo(() => new ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uTime: envTime, uColor: { value: new Color('#c9b8e0') } },
+    uniforms: { uTime: envTime, uColor: { value: new Color('#eef4f3') } },
     vertexShader: /* glsl */ `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: /* glsl */ `
       varying vec2 vUv; varying vec3 vW; uniform float uTime; uniform vec3 uColor;
@@ -117,66 +115,50 @@ export function AtmosphericFog({ low }: { low: boolean }) {
   );
 }
 
-/** Mây low-poly trôi chậm bên dưới và quanh các đảo. */
+/** Kết cấu một đám mây mềm (vẽ bằng canvas, dùng chung). */
+let cloudTex: CanvasTexture | null = null;
+function cloudTexture() {
+  if (cloudTex) return cloudTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const rand = rng(77);
+  for (let i = 0; i < 14; i++) {
+    const x = 30 + rand() * 68, y = 44 + rand() * 40, r = 16 + rand() * 26;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, 'rgba(255,255,255,0.55)');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  cloudTex = new CanvasTexture(c);
+  cloudTex.colorSpace = SRGBColorSpace;
+  return cloudTex;
+}
+
+/** Mây mềm dạng tấm luôn quay về camera: biển mây dưới các đảo và vài dải mây giữa các cột đá. */
 export function Clouds({ count }: { count: number }) {
   const group = useRef<Group>(null);
   const clouds = useMemo(() => {
     const rand = rng(31);
-    return Array.from({ length: count }, () => ({
-      x: (rand() - 0.5) * 140, y: -14 + rand() * 10 + (rand() < 0.3 ? 24 : 0), z: -20 + (rand() - 0.5) * 120,
-      s: 2 + rand() * 4, speed: 0.15 + rand() * 0.25,
-      puffs: Array.from({ length: 4 }, () => [(rand() - 0.5) * 2.4, rand() * 0.6, (rand() - 0.5) * 1.4, 0.7 + rand() * 0.6]),
-    }));
+    return Array.from({ length: count }, () => {
+      const high = rand() < 0.3;
+      return { x: (rand() - 0.5) * 150, y: high ? 14 + rand() * 18 : -16 + rand() * 9, z: -20 + (rand() - 0.5) * 130, s: high ? 10 + rand() * 10 : 16 + rand() * 18, speed: 0.2 + rand() * 0.3 };
+    });
   }, [count]);
+  const mat = useMemo(() => new SpriteMaterial({ map: cloudTexture(), color: '#f4f7f6', transparent: true, depthWrite: false, opacity: 0.85, fog: false }), []);
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
     g.children.forEach((c, i) => {
       c.position.x += clouds[i].speed * Math.min(dt, 0.05);
-      if (c.position.x > 75) c.position.x = -75;
+      if (c.position.x > 80) c.position.x = -80;
     });
   });
-  const mat = flat('#e9e1f2');
   return (
     <group ref={group}>
       {clouds.map((c, i) => (
-        <group key={i} position={[c.x, c.y, c.z]} scale={c.s}>
-          {c.puffs.map(([x, y, z, s], k) => (
-            <mesh key={k} position={[x, y, z]} scale={[s * 1.3, s * 0.7, s]} material={mat}>
-              <icosahedronGeometry args={[1, 0]} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-    </group>
-  );
-}
-
-/** Dãy núi xa nhiều lớp: lớp càng xa càng nhạt vào sương (phối cảnh khí quyển). */
-export function Mountains() {
-  const peaks = useMemo(() => {
-    const rand = rng(1234);
-    const out: { x: number; z: number; h: number; r: number; c: string }[] = [];
-    const rings = [
-      { d: 95, n: 14, c: '#4b4a72', h: 30 },
-      { d: 140, n: 18, c: '#5b5a86', h: 45 },
-      { d: 170, n: 20, c: '#6f6b98', h: 60 },
-    ];
-    for (const ring of rings) {
-      for (let i = 0; i < ring.n; i++) {
-        const a = (i / ring.n) * Math.PI * 2 + rand() * 0.3;
-        const d = ring.d * (0.9 + rand() * 0.2);
-        out.push({ x: Math.cos(a) * d, z: Math.sin(a) * d - 10, h: ring.h * (0.6 + rand() * 0.8), r: ring.h * (0.35 + rand() * 0.25), c: ring.c });
-      }
-    }
-    return out;
-  }, []);
-  return (
-    <group>
-      {peaks.map((p, i) => (
-        <mesh key={i} position={[p.x, p.h / 2 - 25, p.z]} material={flat(p.c)}>
-          <coneGeometry args={[p.r, p.h, 5]} />
-        </mesh>
+        <sprite key={i} position={[c.x, c.y, c.z]} scale={[c.s * 1.8, c.s * 0.7, 1]} material={mat} renderOrder={1} />
       ))}
     </group>
   );

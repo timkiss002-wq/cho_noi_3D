@@ -1182,5 +1182,30 @@
    "zh": "我先和木头人比赛。",
    "vi": "Tôi đấu với người gỗ trước."
   }
+ },
+ {
+  "zh": "木桩",
+  "pinyin": "mùzhuāng",
+  "vi": "cọc gỗ (để tập võ)",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "measure": "根",
+  "example": {
+   "zh": "他每天打木桩练武。",
+   "vi": "Ngày nào anh ấy cũng đánh cọc gỗ để luyện võ."
+  }
+ },
+ {
+  "zh": "练武场",
+  "pinyin": "liànwǔchǎng",
+  "vi": "sân tập võ",
+  "pos": "n",
+  "hsk": null,
+  "hsk2": null,
+  "example": {
+   "zh": "练武场在村长家旁边。",
+   "vi": "Sân tập võ ở cạnh nhà trưởng làng."
+  }
  }
 ]

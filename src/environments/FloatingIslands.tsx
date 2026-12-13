@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { ConeGeometry, CylinderGeometry, type Group } from 'three';
 import { BRIDGES, ISLANDS, STREET, RIVER } from './layout';
 import { flat, rng } from './shared';
+import { texMat } from './textures';
 
 /** Khối đá treo dưới đảo: hình nón úp ngược, đỉnh được làm méo để trông như đá tự nhiên. */
 function rockGeometry(r: number, depth: number, seed: number) {
@@ -58,12 +59,12 @@ export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; 
   return (
     <group ref={ref} position={[x, y, z]}>
       <mesh geometry={top} material={flat(grass)} receiveShadow />
-      <mesh geometry={rock} material={flat('#5d5466')} castShadow />
+      <mesh geometry={rock} material={flat('#7c7464')} castShadow />
       <mesh position={[0, -1.1, 0]} material={flat('#6e5a4c')}>
         <cylinderGeometry args={[r * 0.985, r * 0.9, 1.2, 28, 1, true]} />
       </mesh>
       {shards.map((s, i) => (
-        <mesh key={i} position={[s.x, s.y, s.z]} rotation={[s.rot, s.rot * 2, 0]} scale={s.s} material={flat('#5d5466')}>
+        <mesh key={i} position={[s.x, s.y, s.z]} rotation={[s.rot, s.rot * 2, 0]} scale={s.s} material={flat('#7c7464')}>
           <dodecahedronGeometry args={[1, 0]} />
         </mesh>
       ))}
@@ -71,23 +72,51 @@ export function Island({ id, x, y, z, r, depth, grass, bob = 0 }: { id: string; 
   );
 }
 
-/** Đường lát đá của khu chợ và lòng sông trên đảo A. */
-function MarketGround() {
+/** Lối đất nện nối phố chợ với các cầu và xóm tây (dẫn mắt người chơi tới điểm quan trọng). */
+const PATHS: [number, number, number, number, number][] = [
+  // x1, z1, x2, z2, rộng
+  [-11.2, 2.0, -14.0, 5.2, 1.6], // phố → 村长家
+  [-14.0, 5.2, -14.2, 8.4, 1.4], // 村长家 → 练武场
+  [1.6, 0.4, 0.4, -11.4, 1.5], // phố → cầu lên 天空之城
+  [8.2, 1.4, 10.6, -4.6, 1.5], // phố → cầu sang 山谷
+  [-10.6, 0.6, -11.4, -2.6, 1.4], // phố → cầu sang 藏书阁
+];
+
+function GroundPaths() {
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(STREET.minX + STREET.maxX) / 2, 0.012, (STREET.minZ + STREET.maxZ) / 2]} receiveShadow material={flat('#a39684')}>
-        <planeGeometry args={[STREET.maxX - STREET.minX, STREET.maxZ - STREET.minZ]} />
+      {PATHS.map(([x1, z1, x2, z2, w], i) => {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        return (
+          <mesh key={i} position={[(x1 + x2) / 2, 0.009, (z1 + z2) / 2]} rotation={[-Math.PI / 2, 0, Math.atan2(x2 - x1, z2 - z1)]} receiveShadow material={texMat('dirt', w / 2, len / 2)}>
+            <planeGeometry args={[w, len + w * 0.5]} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+/** Đường lát đá của khu chợ, sân trước quầy và bờ sông. */
+function MarketGround() {
+  const sw = STREET.maxX - STREET.minX;
+  const sd = STREET.maxZ - STREET.minZ;
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(STREET.minX + STREET.maxX) / 2, 0.012, (STREET.minZ + STREET.maxZ) / 2]} receiveShadow material={texMat('flagstone', sw / 2.2, sd / 2.2)}>
+        <planeGeometry args={[sw, sd]} />
       </mesh>
-      {/* sân trước quầy */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1, 0.011, 4.8]} receiveShadow material={flat('#b2a490')}>
-        <planeGeometry args={[12, 3.4]} />
+      {/* quảng trường trước quầy: đá lát, viền đá */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1, 0.011, 4.9]} receiveShadow material={texMat('flagstone', 12 / 2.6, 3.6 / 2.6, '#e8e0d0')}>
+        <planeGeometry args={[12, 3.6]} />
       </mesh>
       {/* bờ sông bằng đá */}
       {[RIVER.minZ - 0.15, RIVER.maxZ + 0.15].map((zz) => (
-        <mesh key={zz} position={[(RIVER.minX + RIVER.maxX) / 2 - 0.4, 0.06, zz]} castShadow receiveShadow material={flat('#7d7468')}>
+        <mesh key={zz} position={[(RIVER.minX + RIVER.maxX) / 2 - 0.4, 0.06, zz]} castShadow receiveShadow material={texMat('stone', 8, 0.2)}>
           <boxGeometry args={[RIVER.maxX - RIVER.minX - 0.8, 0.16, 0.3]} />
         </mesh>
       ))}
+      <GroundPaths />
     </group>
   );
 }

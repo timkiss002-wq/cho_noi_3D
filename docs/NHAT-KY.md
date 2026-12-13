@@ -28,3 +28,4 @@ Quyết định kỹ thuật và lưu ý: xem README.md (mục Cấu trúc, Gi�
 | 2026-12-12 | Master prompt Phase 8 | 44 từ HSK 3–6 (HSK 3.0) gắn với thế giới; bài đọc HSK ở 赵老师 / 书生 (我想学新词), học lần lượt theo cấp; bảng tin và ôn tập dùng từ cấp cao hơn khi người chơi lên cấp |
 | 2026-12-12 | Master prompt Phase 9 | Đấu trường 竞技场 trên 天空之城: thách đấu 3 đối thủ hình người theo bậc (我要挑战), 词语PK 3 bậc nói từ theo nghĩa, có thưởng và ghi log |
 | 2026-12-12 | Master prompt Phase 10–11 | Bỏ Phase 10 (chơi một người). Phase 11: thêm mức đồ họa trung bình, âm thanh tổng hợp có nút tắt |
+| 2026-12-13 | Mỹ thuật GĐ1: làng | Trời xanh ngọc, núi đá vôi kiểu Trương Gia Giới, mây mềm; nhà gỗ mái ngói cong, cổng 牌坊 新手村, đá lát, lối đất; xóm tây có 村长家 (村长 dời về đây) và 练武场 với cọc 木桩 đánh được; bụi cây, đá rêu |
