@@ -31,6 +31,7 @@ export function makeIslets(count: number): Islet[] {
     const y = 7 + rand() * 34;
     if (ISLANDS.some((i) => Math.hypot(x - i.x, z - i.z) < i.r + r + 7 && Math.abs(y - i.y) < 22)) continue;
     if (Math.hypot(x - MOTHER_TREE.x, z - MOTHER_TREE.z) < MOTHER_TREE.r + r + 14) continue;
+    if (ARCHES.some((A) => Math.hypot(x - A.x, z - A.z) < A.span * 0.6 + r)) continue;
     if (out.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + r + 4 && Math.abs(y - o.y) < 12)) continue;
     out.push({ x, y, z, r, depth: r * (1.7 + rand() * 1.3), seed: 300 + out.length * 7, fall: r > 4.5 || rand() < 0.3, tree: r > 5.2, bob: rand() * 6.28 });
   }
@@ -482,4 +483,87 @@ export function MotherTree({ strands }: { strands: number }) {
       <GlowStrands items={built.strands} seed={4040} width={0.2} palette={[0, 0, 2, 1]} sway={0.25} base={0.04} />
     </group>
   );
+}
+
+/**
+ * Vòm đá tự nhiên: dải đá khổng lồ uốn cong mọc lên từ biển mây, đỉnh phủ rêu và cây,
+ * mặt dưới rủ rèm sợi sáng. Chỉ là phông cảnh xa (vành ngoài, cách đảo chơi được ≥ 25 m).
+ */
+export const ARCHES = [
+  { x: -98, z: -16, rot: 0.9, span: 50, top: 40, seed: 11 },
+  { x: 86, z: -60, rot: -0.8, span: 42, top: 34, seed: 23 },
+  { x: -58, z: 106, rot: 0.3, span: 56, top: 44, seed: 37 },
+  { x: 100, z: 62, rot: 2.0, span: 40, top: 30, seed: 41 },
+];
+const ARCH_BASE = -26;
+
+function buildArch(A: (typeof ARCHES)[number]) {
+  const rand = rng(A.seed);
+  const pts: Vector3[] = [];
+  for (let k = 0; k <= 12; k++) {
+    const u = k / 12;
+    pts.push(new Vector3((u - 0.5) * A.span, ARCH_BASE + (A.top - ARCH_BASE) * Math.pow(Math.sin(Math.PI * u), 0.7), Math.sin(u * 7 + A.seed) * 1.6));
+  }
+  const curve = new CatmullRomCurve3(pts);
+  const g = new TubeGeometry(curve, 48, 1, 9, false).toNonIndexed();
+  const p = g.attributes.position; const uv = g.attributes.uv;
+  const c = new Vector3();
+  const ph = rand() * 6.28;
+  for (let i = 0; i < p.count; i++) {
+    const u = Math.min(1, uv.getX(i)); const v = uv.getY(i);
+    curve.getPointAt(u, c);
+    const r = (2.6 + 4.4 * Math.pow(1 - Math.sin(Math.PI * u), 1.6)) * (1 + 0.18 * Math.sin(v * 6.28 * 3 + u * 20 + ph) + 0.1 * Math.sin(u * 53 + v * 17));
+    p.setXYZ(i, c.x + (p.getX(i) - c.x) * r, c.y + (p.getY(i) - c.y) * r * 0.85, c.z + (p.getZ(i) - c.z) * r);
+  }
+  g.computeVertexNormals();
+  const nrm = g.attributes.normal;
+  const rock = paint(g, (x, y, _z, i) => {
+    const up = nrm.getY(i);
+    const s = 0.5 + 0.5 * Math.sin(x * 0.7 + y * 0.3);
+    if (up > 0.45 && y > ARCH_BASE + 10) return MOSS_A.clone().lerp(MOSS_B, s);
+    const c2 = ROCK_A.clone().lerp(ROCK_B, 0.2 + s * 0.5);
+    return y < ARCH_BASE + 14 ? c2.multiplyScalar(0.75) : c2;
+  });
+  // rừng trên sống lưng vòm + đèn sáng nhỏ
+  const leaves: BufferGeometry[] = []; const glow: BufferGeometry[] = []; const strands: Strand[] = [];
+  for (let k = 0; k < 46; k++) {
+    const u = 0.12 + rand() * 0.76;
+    curve.getPointAt(u, c);
+    const r = 2.2 + 3.8 * Math.pow(1 - Math.sin(Math.PI * u), 1.6);
+    const s = 0.9 + rand() * 1.8;
+    const b = new IcosahedronGeometry(s, 0); b.scale(1.2, 0.8, 1.2);
+    b.translate(c.x + (rand() - 0.5) * r, c.y + r * 0.75 + s * 0.4, c.z + (rand() - 0.5) * r);
+    const col = LEAF[Math.floor(rand() * 3.999)];
+    leaves.push(paint(b, () => col));
+    if (k % 2 === 0) {
+      const bc = BIO_COLORS[Math.floor(rand() * 3.999)];
+      const gl = new IcosahedronGeometry(0.18 + rand() * 0.2, 0).toNonIndexed();
+      gl.translate(c.x + (rand() - 0.5) * r, c.y + r * 0.8 + 0.3, c.z + (rand() - 0.5) * r);
+      glow.push(paint(gl, () => new Color(bc[0], bc[1], bc[2])));
+    }
+  }
+  for (let k = 0; k < 70; k++) {
+    const u = 0.2 + rand() * 0.6;
+    curve.getPointAt(u, c);
+    const r = 2.2 + 3.8 * Math.pow(1 - Math.sin(Math.PI * u), 1.6);
+    const a = rand() * 6.28;
+    strands.push({ x: c.x + Math.cos(a) * r * 0.6, y: c.y - r * 0.7, z: c.z + Math.sin(a) * r * 0.6, len: 3 + rand() * 12, rot: rand() * 3 });
+  }
+  return { rock, leaves: mergeGeometries(leaves.map((l) => (l.index ? l.toNonIndexed() : l)))!, glow: mergeGeometries(glow)!, strands };
+}
+
+function ArchView({ A, low }: { A: (typeof ARCHES)[number]; low: boolean }) {
+  const parts = useMemo(() => buildArch(A), [A]);
+  return (
+    <group position={[A.x, 0, A.z]} rotation={[0, A.rot, 0]}>
+      <mesh geometry={parts.rock} material={rockMat} />
+      <mesh geometry={parts.leaves} material={rockMat} />
+      <mesh geometry={parts.glow} material={glowVertexMat} />
+      {!low && <GlowStrands items={parts.strands} seed={A.seed * 13} width={0.12} sway={0.4} base={0.05} />}
+    </group>
+  );
+}
+
+export function StoneArches({ low = false }: { low?: boolean }) {
+  return <>{ARCHES.map((A) => <ArchView key={A.seed} A={A} low={low} />)}</>;
 }

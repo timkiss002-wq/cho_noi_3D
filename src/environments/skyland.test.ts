@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { makeIslets } from './Skyland';
+import { ARCHES, makeIslets } from './Skyland';
 import { ISLANDS } from './layout';
 import { jellyAnchors } from './SkyJellies';
 
@@ -25,5 +25,11 @@ describe('đèn mây', () => {
     const a = jellyAnchors(40);
     expect(a.length).toBe(40);
     for (const j of a) expect(j.y).toBeGreaterThan(8);
+  });
+});
+
+describe('vòm đá', () => {
+  it('ở vành ngoài, cách đảo chơi được', () => {
+    for (const A of ARCHES) for (const i of ISLANDS) expect(Math.hypot(A.x - i.x, A.z - i.z)).toBeGreaterThan(i.r + A.span / 2 + 10);
   });
 });

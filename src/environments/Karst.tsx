@@ -1,4 +1,5 @@
 import { ISLANDS, MOTHER_TREE } from './layout';
+import { ARCHES } from './Skyland';
 import { useMemo } from 'react';
 import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -148,6 +149,8 @@ export function KarstLandscape({ detail = 1 }: { detail?: number }) {
         d = clearRadius(a, d, r * 1.5 + 6);
         // chừa chỗ cho cây cổ thụ Hồn Sương
         if (Math.hypot(Math.cos(a) * d - MOTHER_TREE.x, Math.sin(a) * d - 10 - MOTHER_TREE.z) < MOTHER_TREE.r + r + 18) continue;
+        // chừa chỗ cho vòm đá
+        if (ARCHES.some((A) => Math.hypot(Math.cos(a) * d - A.x, Math.sin(a) * d - 10 - A.z) < A.span * 0.6 + r + 4)) continue;
         // Chân cột chìm trong biển mây bên dưới các đảo
         parts.push(place(pillarGeometry(h, r, 100 + parts.length + ring.d), Math.cos(a) * d, -45 + rand() * 6, Math.sin(a) * d - 10, rand() * 6));
       }

@@ -25,7 +25,7 @@ import { SkyIslands } from './SkyIslands';
 import { AmbientBirds } from '../mount/AmbientBirds';
 import { LightPool } from './LightPool';
 import { CoilTorches, FanLeaves } from './Undergrowth';
-import { CloudSea, DriftingRocks, FloatingIslets, MotherTree } from './Skyland';
+import { CloudSea, DriftingRocks, FloatingIslets, MotherTree, StoneArches } from './Skyland';
 import { SkyJellies } from './SkyJellies';
 import { ForestShafts, LumenMoths, RootVeins, SkyRays, TreeVeils } from './WorldDetail';
 import { DriftSpores, GlowMoss, GlowSteps, HangingVines, LumenBells, LumenFronds } from './Bioluminescence';
@@ -89,6 +89,7 @@ export function World() {
       <SkyJellies count={q.jellies} />
       <ForestShafts count={q.shafts} />
       <FloatingIslets count={q.islets} low={low} />
+      <StoneArches low={low} />
       <DriftingRocks count={q.driftRocks} />
       <CloudSea />
       <MotherTree strands={q.motherStrands} />
