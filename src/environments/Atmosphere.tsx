@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BackSide, CanvasTexture, Color, FogExp2, SRGBColorSpace, ShaderMaterial, SpriteMaterial, Vector3, type AmbientLight, type DirectionalLight, type Group, type HemisphereLight, type Mesh, type PointLight } from 'three';
-import { dayU, envTime, forestMood, NOISE_GLSL, rng, sky, wind } from './shared';
+import { dayU, envTime, forestMood, glowU, NOISE_GLSL, playerU, rng, sky, wind } from './shared';
 import { clock } from '../combat/runtime';
 import { worldHour } from '../npc/schedule';
 import { dayLight, weatherAt } from '../world/dayCycle';
@@ -9,21 +9,21 @@ import { ISLANDS } from './layout';
 import { player } from '../characters/playerState';
 
 export const SUN_DIR = new Vector3(0.7, 0.42, 0.45).normalize();
-const FOG_COLOR = new Color('#a9c6cc');
-const FOG_FOREST = new Color('#557a92');
+const FOG_COLOR = new Color('#9fc8cf');
+const FOG_FOREST = new Color('#3d6f8c');
 const MIST_DAY = new Color('#eef4f3');
 const CLOUD_DUSK = new Color('#ffb48a');
-const CLOUD_NIGHT = new Color('#2a3450');
-const FOG_DUSK = new Color('#d8a98c');
-const FOG_NIGHT = new Color('#16243a');
+const CLOUD_NIGHT = new Color('#2a2c5c');
+const FOG_DUSK = new Color('#c99aa6');
+const FOG_NIGHT = new Color('#101838');
 const FOG_RAIN = new Color('#8d9ba3');
-const HEMI_NIGHT = new Color('#3d4f88');
+const HEMI_NIGHT = new Color('#4b4fb4');
 const SUN_DAY = new Color('#fff0d6');
 const SUN_DUSK = new Color('#ff9a55');
-const MOON = new Color('#9fb6ff');
+const MOON = new Color('#a7b0ff');
 const RIM_DAY = new Color('#bfe0ff');
 const HEMI_SKY = new Color('#cfe4ff');
-const HEMI_FOREST = new Color('#8fa6ff');
+const HEMI_FOREST = new Color('#86b4ff');
 const FOREST_ISLANDS = ISLANDS.filter((i) => i.id === 'E' || i.id === 'F');
 
 /** Người chơi đang ở sâu trong rừng tới đâu (0..1), mờ dần ở mép đảo. */
@@ -47,21 +47,36 @@ export function Sky() {
       ${NOISE_GLSL}
       void main(){
         float h = vDir.y;
-        vec3 zenith = vec3(0.22,0.45,0.72);
-        vec3 mid = vec3(0.55,0.74,0.86);
+        vec3 zenith = vec3(0.16,0.40,0.74);
+        vec3 mid = vec3(0.47,0.76,0.87);
         vec3 horizon = vec3(0.96,0.90,0.76);
         float s = max(dot(vDir, uSun), 0.0);
         vec3 col = mix(mid, zenith, smoothstep(0.08, 0.7, h));
         // chân trời mờ sương xanh ngọc, ấm dần về phía mặt trời
         col = mix(mix(vec3(0.66,0.79,0.82), horizon, pow(s, 4.0)), col, smoothstep(-0.05, 0.3, h));
         // hoàng hôn: chân trời cam hồng, đỉnh tím
-        vec3 duskCol = mix(mix(vec3(0.98,0.55,0.38), vec3(0.55,0.38,0.62), smoothstep(0.0, 0.5, h)), vec3(1.0,0.75,0.45), pow(s, 3.0));
+        vec3 duskCol = mix(mix(vec3(0.98,0.52,0.45), vec3(0.42,0.32,0.68), smoothstep(0.0, 0.5, h)), vec3(1.0,0.72,0.5), pow(s, 3.0));
         col = mix(col, duskCol, uDusk * 0.75);
         // đêm: xanh thẫm, có sao và trăng (đối diện mặt trời)
-        vec3 nightCol = mix(vec3(0.07,0.11,0.2), vec3(0.015,0.03,0.08), smoothstep(0.0, 0.6, h));
-        float star = step(0.9965, hash(floor(vDir.xz / max(h, 0.05) * 90.0))) * smoothstep(0.05, 0.3, h);
+        vec3 nightCol = mix(vec3(0.07,0.07,0.21), vec3(0.012,0.018,0.07), smoothstep(0.0, 0.6, h));
+        vec2 sg = floor(vDir.xz / max(h, 0.05) * 90.0);
+        float star = step(0.9955, hash(sg)) * smoothstep(0.05, 0.3, h);
+        vec3 starCol = mix(vec3(0.75,0.85,1.0), mix(vec3(0.6,1.0,0.95), vec3(1.0,0.7,0.95), hash(sg + 3.1)), hash(sg + 7.7) * 0.8);
         float m = max(dot(vDir, -uSun), 0.0);
-        nightCol += vec3(0.9,0.93,1.0) * (star * (0.6 + 0.4 * sin(uTime * 2.0 + vDir.x * 50.0)) + pow(m, 900.0) * 2.0 + pow(m, 30.0) * 0.12);
+        // dải tinh vân chéo trời (tím + lam ngọc)
+        float nd = dot(vDir, normalize(vec3(0.35, 0.55, -0.75)));
+        float neb = exp(-nd * nd * 28.0) * smoothstep(0.0, 0.25, h);
+        float nn = fbm(vDir.xz * 5.0 / max(h + 0.4, 0.2) + 3.0);
+        nightCol += neb * (mix(vec3(0.22,0.10,0.42), vec3(0.05,0.32,0.40), nn) * (0.55 + nn) + vec3(0.6,0.7,1.0) * step(0.985, hash(sg * 1.7)) * 0.6);
+        // cực quang: những dải rèm lam ngọc - tím lượn chậm ở phía bắc trời
+        float az = atan(vDir.z, vDir.x);
+        float warp = fbm(vec2(az * 1.6 + uTime * 0.015, uTime * 0.02));
+        float rib = pow(0.5 + 0.5 * sin(az * 7.0 + warp * 6.0 + uTime * 0.04), 3.0);
+        float curtain = smoothstep(0.12, 0.3, h) * smoothstep(0.75, 0.35, h + warp * 0.2) * smoothstep(0.1, -0.6, vDir.z);
+        float streak = 0.55 + 0.45 * fbm(vec2(az * 22.0, h * 2.0 - uTime * 0.05));
+        vec3 aur = mix(vec3(0.1,0.95,0.75), vec3(0.6,0.3,1.0), smoothstep(0.2, 0.6, h + warp * 0.15));
+        nightCol += aur * rib * curtain * streak * 0.55;
+        nightCol += starCol * star * (0.6 + 0.4 * sin(uTime * 2.0 + vDir.x * 50.0)) + vec3(0.85,0.88,1.0) * (pow(m, 900.0) * 2.0 + pow(m, 30.0) * 0.14);
         col = mix(nightCol, col, uDay);
         col += vec3(1.0,0.9,0.7) * (pow(s, 80.0) * 1.4 + pow(s, 10.0) * 0.25) * uDay;
         // mây cao trôi chậm; trời âm u thì mây phủ xám
@@ -107,6 +122,8 @@ export function EnvironmentLighting({ shadows, low }: { shadows: boolean; low: b
     sky.rain += (w.rain - sky.rain) * k;
     sky.cloud += (w.cloud - sky.cloud) * k;
     dayU.value = 0.22 + 0.78 * sky.day;
+    glowU.value = Math.min(1.35, 0.32 + 0.78 * (1 - sky.day) + 0.3 * fm + 0.15 * sky.cloud + 0.12 * sky.dusk);
+    playerU.value.copy(player.pos);
     // gió: giật nhẹ theo thời gian, mạnh lên khi mưa
     wind.value = 0.8 + 0.35 * Math.sin(t * 0.21) * Math.sin(t * 0.53 + 1) + 1.1 * sky.rain;
     const az = ((h - 6) / 12) * Math.PI;

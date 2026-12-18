@@ -1,17 +1,23 @@
-import { Bloom, EffectComposer, Vignette, SMAA } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, Vignette, SMAA, HueSaturation, BrightnessContrast } from '@react-three/postprocessing';
 
-/** Hậu kỳ nhẹ: bloom cho vật phát sáng (ngưỡng cao để không chói), viền tối nhẹ. Tắt ở chế độ đồ họa thấp. */
+/**
+ * Hậu kỳ: bloom mềm cho mọi thứ phát quang (ngưỡng vừa để cây/bào tử sáng lan), tăng nhẹ độ bão hòa cho
+ * rừng tươi, viền tối mềm. Tắt ở chế độ đồ họa thấp.
+ */
 export function PostFX({ light = false }: { light?: boolean }) {
   if (light) return (
     <EffectComposer multisampling={0}>
-      <Bloom intensity={0.5} luminanceThreshold={0.9} luminanceSmoothing={0.2} />
+      <Bloom mipmapBlur intensity={0.7} luminanceThreshold={0.88} luminanceSmoothing={0.25} radius={0.6} />
+      <HueSaturation saturation={0.1} />
     </EffectComposer>
   );
   return (
     <EffectComposer multisampling={0}>
       <SMAA />
-      <Bloom mipmapBlur intensity={0.75} luminanceThreshold={0.85} luminanceSmoothing={0.2} radius={0.7} />
-      <Vignette eskil={false} offset={0.25} darkness={0.55} />
+      <Bloom mipmapBlur intensity={1.0} luminanceThreshold={0.86} luminanceSmoothing={0.28} radius={0.78} />
+      <HueSaturation saturation={0.14} />
+      <BrightnessContrast contrast={0.06} />
+      <Vignette eskil={false} offset={0.22} darkness={0.6} />
     </EffectComposer>
   );
 }

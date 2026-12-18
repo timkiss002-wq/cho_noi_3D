@@ -9,7 +9,7 @@ import { physics } from '../physics/current';
 import { pushOut } from '../physics/world';
 
 /** Chọn điểm rải cỏ/cây trên đảo, tránh đường đi, nhà, sông. */
-function scatter(count: number, seed: number, avoidStreet: boolean) {
+export function scatter(count: number, seed: number, avoidStreet: boolean) {
   const rand = rng(seed);
   const out: [number, number, number][] = [];
   const w = physics.world;

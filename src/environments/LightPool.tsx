@@ -18,7 +18,7 @@ export function lightAnchors(): LightAnchor[] {
   const yf = ISLANDS.find((i) => i.id === 'F')!.y;
   const [te, tf] = ANCIENT_TREES;
   return [
-    { id: 'market', pos: [-1, 2.6, 2.5], color: '#ff9a4a', intensity: 6, distance: 9, night: 14 },
+    { id: 'market', pos: [-1, 3.2, 3.2], color: '#ffa860', intensity: 5, distance: 9, night: 7 },
     { id: 'giant', pos: [-3.6, 3, -7], color: '#6fa8ff', intensity: 5, distance: 10 },
     { id: 'forge', pos: [ANVIL.x - 0.9, 1.1, ANVIL.z + 0.3], color: '#ff7a30', intensity: 3, distance: 4, night: 3 },
     { id: 'pond', pos: [FOREST_POND.x, e.y + 0.9, FOREST_POND.z], color: '#4fe3ff', intensity: 4, distance: 7 },
