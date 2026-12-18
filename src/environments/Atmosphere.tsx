@@ -55,8 +55,17 @@ export function Sky() {
         // chân trời mờ sương xanh ngọc, ấm dần về phía mặt trời
         col = mix(mix(vec3(0.66,0.79,0.82), horizon, pow(s, 4.0)), col, smoothstep(-0.05, 0.3, h));
         // hoàng hôn: chân trời cam hồng, đỉnh tím
-        vec3 duskCol = mix(mix(vec3(0.98,0.52,0.45), vec3(0.42,0.32,0.68), smoothstep(0.0, 0.5, h)), vec3(1.0,0.72,0.5), pow(s, 3.0));
-        col = mix(col, duskCol, uDusk * 0.75);
+        // ba tầng: vàng mật sát chân trời → san hô hồng → tím oải hương → chàm ở đỉnh; phía mặt trời rực hơn
+        vec3 duskCol = mix(vec3(1.0,0.70,0.40), vec3(0.98,0.46,0.50), smoothstep(-0.02, 0.12, h));
+        duskCol = mix(duskCol, vec3(0.56,0.36,0.74), smoothstep(0.08, 0.34, h));
+        duskCol = mix(duskCol, vec3(0.20,0.20,0.48), smoothstep(0.3, 0.85, h));
+        duskCol = mix(duskCol * (0.8 + 0.2 * s), vec3(1.0,0.80,0.52), pow(s, 6.0) * smoothstep(0.45, 0.0, h));
+        // tia sáng chiều toả từ mặt trời (mờ)
+        vec3 sunFlat = normalize(vec3(uSun.x, 0.0, uSun.z) + 1e-4);
+        float sAz = atan(dot(cross(sunFlat, vec3(0.0,1.0,0.0)), vDir), dot(sunFlat, vDir));
+        float rays = pow(0.5 + 0.5 * sin(sAz * 26.0 + fbm(vec2(sAz * 4.0, 1.0)) * 4.0), 6.0) * pow(s, 2.0) * smoothstep(0.5, 0.05, h);
+        duskCol += vec3(1.0,0.75,0.55) * rays * 0.18;
+        col = mix(col, duskCol, uDusk * 0.82);
         // đêm: xanh thẫm, có sao và trăng (đối diện mặt trời)
         vec3 nightCol = mix(vec3(0.07,0.07,0.21), vec3(0.012,0.018,0.07), smoothstep(0.0, 0.6, h));
         vec2 sg = floor(vDir.xz / max(h, 0.05) * 90.0);
@@ -82,6 +91,8 @@ export function Sky() {
         // mây cao trôi chậm; trời âm u thì mây phủ xám
         float c = fbm(vec2(atan(vDir.z, vDir.x)*3.0 + uTime*0.01, h*6.0));
         vec3 cloudCol = mix(vec3(0.12,0.14,0.2), vec3(0.97,0.97,0.96), uDay) * mix(1.0, 0.72, uCloud);
+        // hoàng hôn/bình minh: mây phía mặt trời viền vàng hồng, phía đối diện tím nhạt
+        cloudCol = mix(cloudCol, mix(vec3(0.62,0.48,0.78), vec3(1.0,0.62,0.48), pow(s, 1.5)), uDusk * 0.8 * (1.0 - uCloud * 0.6));
         col = mix(col, cloudCol, clamp(smoothstep(0.55 - uCloud * 0.4, 0.85, c) * smoothstep(0.02,0.18,h) * smoothstep(0.55 + uCloud * 0.4, 0.15,h) * 0.75 + uCloud * 0.45, 0.0, 1.0));
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
