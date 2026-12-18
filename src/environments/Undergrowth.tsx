@@ -1,10 +1,11 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, InstancedMesh, Object3D, ShaderMaterial } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CircleGeometry, DoubleSide, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Object3D, ShaderMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { dayU, envTime, glowU, rng, sky } from './shared';
 import { BIO_COLORS, FOG, forestBiased, inForest } from './Bioluminescence';
 import { player } from '../characters/playerState';
+import { FOOTBRIDGE, ISLANDS, RIVER, SKY_LAKE } from './layout';
 
 /**
  * Tầng thực vật dưới tán (đợt 3):
@@ -307,4 +308,95 @@ export function WakeSpores({ count }: { count: number }) {
   });
   if (!count) return null;
   return <points geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+/** Vị trí lá súng sáng: dọc hai mép sông (tránh cầu tre) và vòng trong hồ trời. */
+export function lilySpots(seed = 4711) {
+  const rand = rng(seed);
+  const out: { x: number; y: number; z: number; s: number; bud: boolean }[] = [];
+  let guard = 0;
+  while (out.length < 26 && guard++ < 400) {
+    const x = RIVER.minX + 0.6 + rand() * (RIVER.maxX - RIVER.minX - 1.2);
+    if (Math.abs(x - FOOTBRIDGE.x) < FOOTBRIDGE.w + 0.6) continue;
+    const near = rand() < 0.5;
+    const z = near ? RIVER.minZ + 0.3 + rand() * 0.35 : RIVER.maxZ - 0.3 - rand() * 0.35;
+    if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 0.55)) continue;
+    out.push({ x, y: RIVER.y + 0.05, z, s: 0.18 + rand() * 0.16, bud: rand() < 0.35 });
+  }
+  const H = ISLANDS.find((i) => i.id === 'H');
+  if (H) for (let k = 0; k < 16; k++) {
+    const a = rand() * 6.28; const d = SKY_LAKE.r * (0.35 + rand() * 0.5);
+    out.push({ x: SKY_LAKE.x + Math.cos(a) * d, y: H.y + 0.06, z: SKY_LAKE.z + Math.sin(a) * d, s: 0.22 + rand() * 0.2, bud: rand() < 0.4 });
+  }
+  return out;
+}
+
+/** Lá súng có gân và viền phát sáng ban đêm, nụ hoa nhỏ sáng hồng/lam; dập dềnh nhẹ trên mặt nước. */
+export function GlowLilies({ on }: { on: boolean }) {
+  const ref = useRef<InstancedMesh>(null);
+  const spots = useMemo(() => lilySpots(), []);
+  const { geo, mat } = useMemo(() => {
+    const pad = new CircleGeometry(1, 16, 0.25, Math.PI * 2 - 0.5); pad.rotateX(-Math.PI / 2);
+    const pk = new Float32Array(pad.attributes.position.count).fill(0);
+    pad.setAttribute('aPart', new BufferAttribute(pk, 1));
+    const bud = new IcosahedronGeometry(0.22, 0); bud.scale(1, 1.4, 1); bud.translate(0.05, 0.16, 0.05);
+    bud.deleteAttribute('uv'); bud.setAttribute('uv', new BufferAttribute(new Float32Array(bud.attributes.position.count * 2).fill(0.5), 2));
+    bud.setAttribute('aPart', new BufferAttribute(new Float32Array(bud.attributes.position.count).fill(1), 1));
+    const geo = mergeGeometries([pad.toNonIndexed(), bud])!;
+    const rand = rng(12);
+    const bio = new Float32Array(spots.length * 4);
+    spots.forEach((sp, i) => {
+      const c = BIO_COLORS[sp.bud ? [3, 2][i % 2] : 0];
+      bio.set([c[0], c[1], c[2], sp.bud ? 1 + rand() : rand()], i * 4);
+    });
+    geo.setAttribute('aBio', new InstancedBufferAttribute(bio, 4));
+    const mat = new ShaderMaterial({
+      side: DoubleSide, fog: true,
+      uniforms: { ...FOG(), uTime: envTime, uGlow: glowU, uDay: dayU },
+      vertexShader: /* glsl */ `
+        attribute vec4 aBio; attribute float aPart; varying vec2 vUv; varying vec3 vCol; varying float vPart; varying float vBud;
+        uniform float uTime;
+        #include <fog_pars_vertex>
+        void main(){
+          vUv = uv; vCol = aBio.rgb; vPart = aPart; vBud = step(1.0, aBio.a);
+          float s = fract(aBio.a);
+          vec3 p = position;
+          if (aPart > 0.5 && vBud < 0.5) p *= 0.0; // không có nụ
+          vec4 wp = modelMatrix * instanceMatrix * vec4(p, 1.0);
+          wp.y += sin(uTime * 1.3 + s * 30.0 + wp.x) * 0.012;
+          vec4 mvPosition = viewMatrix * wp;
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: /* glsl */ `
+        varying vec2 vUv; varying vec3 vCol; varying float vPart; varying float vBud;
+        uniform float uGlow; uniform float uDay;
+        #include <fog_pars_fragment>
+        void main(){
+          vec3 col;
+          if (vPart > 0.5) {
+            col = mix(vec3(0.9, 0.55, 0.75), vCol * 1.6, 0.4 + 0.6 * uGlow);
+          } else {
+            vec2 c = vUv - 0.5; float r = length(c) * 2.0; float a = atan(c.y, c.x);
+            float vein = pow(abs(sin(a * 7.0)), 30.0) * smoothstep(0.15, 0.6, r);
+            float rim = smoothstep(0.82, 1.0, r);
+            vec3 leaf = mix(vec3(0.07, 0.2, 0.12), vec3(0.12, 0.3, 0.16), r) * (0.35 + 0.65 * uDay);
+            col = leaf + vCol * (rim * 0.9 + vein * 0.5) * max(uGlow - 0.25, 0.0) * 1.3;
+          }
+          gl_FragColor = vec4(col, 1.0);
+          #include <fog_fragment>
+        }`,
+    });
+    return { geo, mat };
+  }, [spots]);
+  const done = useRef<unknown>(null);
+  useFrame(() => {
+    if (done.current === geo || !ref.current) return;
+    const o = new Object3D(); const rand = rng(99);
+    spots.forEach((sp, i) => { o.position.set(sp.x, sp.y, sp.z); o.rotation.set(0, rand() * 6.28, 0); o.scale.setScalar(sp.s * 1.25); o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix); });
+    ref.current.instanceMatrix.needsUpdate = true;
+    done.current = geo;
+  });
+  if (!on) return null;
+  return <instancedMesh ref={ref} args={[geo, mat, spots.length]} frustumCulled={false} />;
 }

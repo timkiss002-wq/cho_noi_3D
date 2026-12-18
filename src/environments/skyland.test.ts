@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARCHES, makeIslets } from './Skyland';
-import { ISLANDS } from './layout';
+import { FOOTBRIDGE, ISLANDS, RIVER, SKY_LAKE } from './layout';
+import { lilySpots } from './Undergrowth';
 import { jellyAnchors } from './SkyJellies';
 
 describe('đảo bay trang trí', () => {
@@ -31,5 +32,18 @@ describe('đèn mây', () => {
 describe('vòm đá', () => {
   it('ở vành ngoài, cách đảo chơi được', () => {
     for (const A of ARCHES) for (const i of ISLANDS) expect(Math.hypot(A.x - i.x, A.z - i.z)).toBeGreaterThan(i.r + A.span / 2 + 10);
+  });
+});
+
+describe('lá súng sáng', () => {
+  it('nằm trong lòng sông hoặc hồ trời, không dưới cầu', () => {
+    const s = lilySpots();
+    expect(s.length).toBeGreaterThan(30);
+    for (const l of s) {
+      const inRiver = l.x > RIVER.minX && l.x < RIVER.maxX && l.z > RIVER.minZ && l.z < RIVER.maxZ;
+      const inLake = Math.hypot(l.x - SKY_LAKE.x, l.z - SKY_LAKE.z) < SKY_LAKE.r;
+      expect(inRiver || inLake).toBe(true);
+      if (inRiver) expect(Math.abs(l.x - FOOTBRIDGE.x)).toBeGreaterThan(FOOTBRIDGE.w);
+    }
   });
 });
