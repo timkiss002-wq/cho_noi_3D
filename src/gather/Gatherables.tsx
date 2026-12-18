@@ -1,3 +1,4 @@
+import { jobNeeds } from '../game/jobs';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, type Group } from 'three';
@@ -231,7 +232,7 @@ const CULL_DIST = 34;
 /** Cây hái được: ẩn khi đã hái, mọc lại sau RESPAWN_MS. */
 export function Gatherables() {
   const taken = useGame((s) => s.taken);
-  const jobItem = useGame((s) => JOBS.find((j) => j.id === s.jobs.active)?.item ?? null);
+  const jobItems = useGame((s) => { const j = JOBS.find((x) => x.id === s.jobs.active); return j ? jobNeeds(j).map((n) => n.item).join(',') : ''; });
   const near = useGame((s) => s.nearSpot);
   const now = Date.now();
   const live = useMemo(() => SPOTS.filter((s) => (taken[s.key] ?? 0) <= Date.now()), [taken]);
@@ -253,7 +254,7 @@ export function Gatherables() {
         return (
           <group key={s.key} ref={(el) => { if (el) refs.current.set(s.key, el); else refs.current.delete(s.key); }} position={[s.x, s.y, s.z]} scale={near === s.key ? 1.15 : 1}>
             <StaticMerge><M /></StaticMerge>
-            {jobItem === s.id && <JobRing />}
+            {jobItems.split(',').includes(s.id) && <JobRing />}
           </group>
         );
       })}

@@ -29,7 +29,7 @@ import areasJson from '../data/areas.json';
 import jobsJson from '../data/jobs.json';
 import gathersJson from '../data/gatherables.json';
 import { eat as eatFood, tickHunger, HUNGER_MAX, HUNGER_LOW } from '../game/hunger';
-import { addToBag, initialJobs, jobStep, type Bag, type JobDef, type JobState } from '../game/jobs';
+import { addToBag, initialJobs, jobNeeds, jobReady, jobStep, type Bag, type JobDef, type JobState } from '../game/jobs';
 import type { GatherDef } from '../nlu/gather';
 import storyJson from '../data/story.json';
 import npcsJson from '../data/npcs.json';
@@ -43,7 +43,23 @@ import signsJson from '../data/signs.json';
 import { answers, candidates, grade, type ReviewState, type VocabEntry } from '../review/review';
 import { COUNT_NOUNS, boardReward, makeBoard, onAsk, onKill, onPick, onSay, today, type Board } from '../review/board';
 import { cam } from '../camera/cameraState';
+import produceJson from '../data/produce.json';
+import friendshipJson from '../data/friendship.json';
+import { farmCommand, freshFarm, type FarmSpot, type FarmState } from '../farm/farm';
+import { tradeTalk, type Goods, type TraderDef } from '../economy/trader';
+import { cast as castLine, idleFish, pull as pullLine, saysCast, tickFish, type FishState } from '../fishing/fishing';
+import { FRIEND_LEVELS, addPoints, freshFriendship, giftIn, giveGift, greetDaily, pendingRequest, type FriendDef, type Friendship } from '../npc/friendship';
 
+/** Nông sản, cá, hạt giống, đồ nghề (để trong giỏ `bag`) */
+export const PRODUCE = produceJson as (Goods & { kind: string; grows?: string })[];
+export const FRIENDS = friendshipJson as FriendDef[];
+/** Mọi thứ để trong giỏ: cây hái + nông sản/cá */
+export const BAG_DEFS: Goods[] = [...(gathersJson as Goods[]), ...PRODUCE];
+export const isBagItem = (id: string) => BAG_DEFS.some((g) => g.id === id);
+export const TRADERS: Record<string, TraderDef> = {
+  liudashu: { sells: ['cai_zhongzi', 'xigua_zhongzi'], buys: ['cai', 'xigua', 'jidan', 'niunai'] },
+  lishifu: { sells: ['yugan'], buys: ['xiaoyu', 'dayu', 'jinyu'] },
+};
 export const ITEMS = itemsJson as (ItemDef & { food?: number })[];
 export const JOBS = jobsJson as JobDef[];
 export const GATHERS = gathersJson as GatherDef[];
@@ -80,6 +96,8 @@ export function thingName(id: string): { zh: string; vi: string } {
   if (m) return { zh: m.zh, vi: m.vi };
   const g = (gathersJson as { id: string; hanzi: string; vi: string }[]).find((x) => x.id === id);
   if (g) return { zh: g.hanzi, vi: g.vi };
+  const p = PRODUCE.find((x) => x.id === id);
+  if (p) return { zh: p.hanzi, vi: p.vi };
   const k = KEY_ITEMS[id];
   return k ? { zh: k.hanzi, vi: k.vi } : { zh: id, vi: id };
 }
@@ -137,9 +155,9 @@ function saveJson(key: string, v: unknown) {
   try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ bị chặn */ }
 }
 
-interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[]; arena: ArenaProgress; chests: string[] }
-const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [], arena: freshArena(), chests: [] };
-const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills, arena: s.arena, chests: s.chests ?? [] });
+interface Progress { stall: StallState; xp: number; inventory: Inventory; hunger: number; bag: Bag; jobs: JobState; story: number; keyItems: Holding; review: ReviewState; board: Board | null; parrot: string[]; kills: Record<string, number>; missions: Missions; gear: GearState; skills: string[]; arena: ArenaProgress; chests: string[]; farm: FarmState; friendship: Friendship }
+const freshProgress: Progress = { stall: stallInitial, xp: 0, inventory: {}, hunger: 80, bag: {}, jobs: initialJobs, story: 0, keyItems: {}, review: {}, board: null, parrot: [], kills: {}, missions: {}, gear: emptyGear, skills: [], arena: freshArena(), chests: [], farm: freshFarm(), friendship: freshFriendship() };
+const progressOf = (s: Progress): Progress => ({ stall: s.stall, xp: s.xp, inventory: s.inventory, hunger: s.hunger, bag: s.bag, jobs: s.jobs, story: s.story, keyItems: s.keyItems, review: s.review, board: s.board, parrot: s.parrot, kills: s.kills, missions: s.missions, gear: s.gear, skills: s.skills, arena: s.arena, chests: s.chests ?? [], farm: s.farm ?? freshFarm(), friendship: { ...freshFriendship(), ...s.friendship } });
 
 export interface GameState extends Progress {
   settings: Settings;
@@ -257,6 +275,27 @@ export interface GameState extends Progress {
   finishMinigame(g: 'shop' | 'riddle', score: number, coins: number): Reply | null;
   /** Cột sáng dẫn đường */
   guide: { x: number; z: number; until: number } | null;
+  /** Đang đứng cạnh ô ruộng ('plot:0'..), chuồng gà ('coop') hay bò ('cow') */
+  nearFarm: string | null;
+  setNearFarm(k: string | null): void;
+  /** Đứng ở bờ nước câu được cá */
+  nearWater: boolean;
+  setNearWater(v: boolean): void;
+  fishing: FishState;
+  /** Lệnh giọng nói ở nông trại */
+  farmTalk(text: string): Reply | null;
+  /** Câu cá: 钓鱼 thả câu, 拉 kéo; null nếu câu không liên quan */
+  fishVoice(text: string): Reply | null;
+  fishTick(now: number): void;
+  /** Mua bán với 刘大叔 / 李师傅 */
+  tradeWith(npcId: string, text: string): Reply | null;
+  /** Tặng quà: 送你一个鸡蛋 */
+  giftTalk(npcId: string, text: string): Reply | null;
+  /** Chào NPC (mở hội thoại): +1 thân thiết mỗi ngày */
+  greetNpc(npcId: string): void;
+  /** Lời nhờ vả của NPC thân (nhiệm vụ quan hệ) nếu đến lúc */
+  friendOpening(npcId: string): Reply | null;
+  addFriend(npcId: string, n: number): void;
 }
 
 export const useGame = create<GameState>((set, get) => ({
@@ -544,7 +583,7 @@ export const useGame = create<GameState>((set, get) => ({
     const bag = { ...s.bag };
     const keyItems = { ...s.keyItems };
     for (const [id, n] of Object.entries(out.delta)) {
-      const target = GATHERS.some((g) => g.id === id) ? bag : keyItems;
+      const target = isBagItem(id) ? bag : keyItems;
       target[id] = (target[id] ?? 0) + n;
       if (target[id] <= 0) delete target[id];
     }
@@ -557,6 +596,7 @@ export const useGame = create<GameState>((set, get) => ({
     const def = MISSIONS.find((d) => out.missions[d.id] !== s.missions[d.id]);
     if (out.event === 'accepted' && def) s.showToast(`Nhận nhiệm vụ: ${def.titleZh} · ${def.title}`);
     if (out.event === 'completed' && def) {
+      get().addFriend(def.giver, 3);
       const after = levelFromXp(xp);
       s.showToast(`Xong nhiệm vụ: ${def.titleZh} · +${out.coins} xu · +${out.xp} XP${after > before ? ` · Lên cấp ${after}!` : ''}`);
     }
@@ -659,8 +699,9 @@ export const useGame = create<GameState>((set, get) => ({
     get().meetWord(g.hanzi);
     get().boardEvent({ kind: 'pick', item: id });
     const n = bag[id];
-    const counter = job && job.item === id ? ` (${Math.min(n, job.count)}/${job.count})` : '';
-    if (job && job.item === id && n === job.count) s.showToast(`Đủ ${job.count} ${g.vi}! Quay về gặp 王奶奶, nói 给你 (gěi nǐ).`);
+    const need = job ? jobNeeds(job).find((x) => x.item === id) : undefined;
+    const counter = need ? ` (${Math.min(n, need.count)}/${need.count})` : '';
+    if (job && need && n === need.count && jobReady(job, bag)) s.showToast(`Đủ đồ rồi! Quay về gặp 王奶奶, nói 找到了 (zhǎodào le).`);
     return { zh: `${g.hanzi}！你采了一${g.measure}${g.hanzi}。`, vi: `${g.vi}! Bạn đã hái 1 ${g.vi} (一${g.measure}${g.hanzi}). Trong giỏ: ${n}${counter}`, mood: 'happy' };
   },
 
@@ -714,6 +755,124 @@ export const useGame = create<GameState>((set, get) => ({
     return directionReply(place, player.pos.x, player.pos.z, cam.yaw);
   },
 
+  nearFarm: null,
+  setNearFarm(nearFarm) { if (get().nearFarm !== nearFarm) set({ nearFarm }); },
+  nearWater: false,
+  setNearWater(nearWater) { if (get().nearWater !== nearWater) set({ nearWater }); },
+  fishing: idleFish,
+  farmTalk(text) {
+    const s = get();
+    if (!s.nearFarm) return null;
+    const spot: FarmSpot = s.nearFarm.startsWith('plot:') ? { kind: 'plot', index: Number(s.nearFarm.slice(5)) } : { kind: s.nearFarm as 'coop' | 'cow' };
+    const out = farmCommand(text, spot, s.farm, s.bag, Date.now());
+    if (out.ok) {
+      const progress = { ...progressOf(s), farm: out.farm, bag: out.bag };
+      saveJson(SAVE_KEY, progress);
+      set(progress);
+      playSfx(out.got ? 'coin' : 'correct');
+      if (out.got) { const g = BAG_DEFS.find((x) => x.id === out.got!.id); if (g) get().meetWord(g.hanzi); }
+      for (const w of ['种', '浇水', '收']) if (text.includes(w)) get().meetWord(w);
+    }
+    return out.reply;
+  },
+  fishVoice(text) {
+    const s = get();
+    const now = Date.now();
+    if (s.fishing.phase !== 'idle') {
+      const out = pullLine(s.fishing, text, now, Math.random());
+      set({ fishing: out.st });
+      if (out.fish) {
+        const g = PRODUCE.find((x) => x.id === out.fish)!;
+        const bag = addToBag(s.bag, g.id);
+        const progress = { ...progressOf(s), bag };
+        saveJson(SAVE_KEY, progress);
+        set(progress);
+        playSfx('coin');
+        get().meetWord('鱼');
+        get().boardEvent({ kind: 'pick', item: g.id });
+        return { ...out.reply, zh: `拉！钓到了一条${g.hanzi}！`, vi: `Kéo! Câu được một con ${g.vi} (一条${g.hanzi}). Trong giỏ: ${bag[g.id]}` };
+      }
+      playSfx(out.st.phase === 'idle' ? 'wrong' : 'correct');
+      return out.reply;
+    }
+    if (!s.nearWater || !saysCast(text)) return null;
+    const out = castLine(now, Math.random(), (s.bag.yugan ?? 0) > 0);
+    set({ fishing: out.st });
+    if (out.st.phase === 'wait') get().meetWord('钓鱼');
+    return out.reply;
+  },
+  fishTick(now) {
+    const s = get();
+    if (s.fishing.phase === 'idle') return;
+    if (!s.nearWater && s.fishing.phase === 'wait') { set({ fishing: idleFish }); s.showToast('Rời bờ nước: thu câu.'); return; }
+    const t = tickFish(s.fishing, now);
+    if (t.event) set({ fishing: t.st });
+    if (t.event === 'bite') { playSfx('hit'); s.showToast('鱼上钩了！Cá cắn câu! Giữ T nói 拉 (lā)!'); }
+    if (t.event === 'escaped') s.showToast('鱼跑了… Cá chạy mất. Nói 钓鱼 để thả câu lại.');
+  },
+  tradeWith(npcId, text) {
+    const def = TRADERS[npcId];
+    if (!def) return null;
+    const s = get();
+    const out = tradeTalk(text, def, BAG_DEFS, s.stall.coins, s.bag);
+    if (!out) return null;
+    if (out.changed) {
+      const progress = { ...progressOf(s), stall: { ...s.stall, coins: out.coins }, bag: out.bag };
+      saveJson(SAVE_KEY, progress);
+      set(progress);
+      playSfx('coin');
+      for (const g of BAG_DEFS) if ((out.bag[g.id] ?? 0) > (s.bag[g.id] ?? 0)) get().meetWord(g.hanzi);
+    }
+    return out.reply;
+  },
+  giftTalk(npcId, text) {
+    const s = get();
+    const g = giftIn(text, s.bag, BAG_DEFS);
+    if (!g) return null;
+    if (g === 'none') return { zh: '你想送我什么？', vi: 'Bạn muốn tặng gì? Nói 送你 + tên món có trong giỏ, ví dụ 送你一个鸡蛋.', mood: 'asking' };
+    const out = giveGift(s.friendship, FRIENDS.find((f) => f.npc === npcId), npcId, g, s.bag, today());
+    const stall = out.reward ? { ...s.stall, coins: s.stall.coins + out.reward.coins } : s.stall;
+    const progress = { ...progressOf(s), friendship: out.f, bag: out.bag, stall, xp: s.xp + (out.reward?.xp ?? 0) };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    if (out.gained) playSfx('correct');
+    get().meetWord('送');
+    if (out.reward) s.showToast(`Xong việc nhờ của bạn thân · +${out.reward.coins} xu · +${out.reward.xp} XP`);
+    else if (out.levelUp != null) s.showToast(`Thân thiết hơn: ${FRIEND_LEVELS[out.levelUp].zh} (${FRIEND_LEVELS[out.levelUp].vi})`);
+    return out.reply;
+  },
+  greetNpc(npcId) {
+    const s = get();
+    if (!FRIENDS.some((f) => f.npc === npcId) && !TRADERS[npcId] && npcId !== 'wangnainai') return;
+    const out = greetDaily(s.friendship, npcId, today());
+    if (!out.gained) return;
+    const progress = { ...progressOf(s), friendship: out.f };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    if (out.levelUp != null) s.showToast(`Thân thiết hơn: ${FRIEND_LEVELS[out.levelUp].zh} (${FRIEND_LEVELS[out.levelUp].vi})`);
+  },
+  friendOpening(npcId) {
+    const s = get();
+    const def = FRIENDS.find((f) => f.npc === npcId);
+    const req = pendingRequest(s.friendship, def);
+    if (!req) return null;
+    if (!s.friendship.asked.includes(npcId)) {
+      const progress = { ...progressOf(s), friendship: { ...s.friendship, asked: [...s.friendship.asked, npcId] } };
+      saveJson(SAVE_KEY, progress);
+      set(progress);
+    }
+    const g = BAG_DEFS.find((x) => x.id === req.item)!;
+    return { ...req.ask, mood: 'asking', tip: `Có ${g.hanzi} trong giỏ thì nói: 送你${req.count === 1 ? '一' : '两'}${g.measure}${g.hanzi}` };
+  },
+  addFriend(npcId, n) {
+    const s = get();
+    const out = addPoints(s.friendship, npcId, n);
+    const progress = { ...progressOf(s), friendship: out.f };
+    saveJson(SAVE_KEY, progress);
+    set(progress);
+    if (out.levelUp != null) setTimeout(() => get().showToast(`Thân thiết hơn với NPC: ${FRIEND_LEVELS[out.levelUp!].zh} (${FRIEND_LEVELS[out.levelUp!].vi})`), 1500);
+  },
+
   jobIntent(intent) {
     const s = get();
     const out = jobStep(s.jobs, s.bag, intent, JOBS, GATHERS);
@@ -723,6 +882,7 @@ export const useGame = create<GameState>((set, get) => ({
     const progress = { ...progressOf(s), stall, xp, bag: out.bag, jobs: out.js };
     saveJson(SAVE_KEY, progress);
     set(progress);
+    if (out.js.done > s.jobs.done) get().addFriend('wangnainai', 3);
     if (out.coins) {
       const after = levelFromXp(xp);
       s.showToast(`+${out.coins} xu${out.xp ? `, +${out.xp} XP` : ''}` + (after > before ? ` · Lên cấp ${after}!` : ''));

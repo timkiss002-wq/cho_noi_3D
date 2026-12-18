@@ -24,6 +24,8 @@ const BASE_ISLANDS: (Island & { depth: number; grass: string })[] = [
   { id: 'G', x: 27, y: 1.5, z: 13, r: 10, depth: 15, grass: '#5a8a5a' },
   // 天湖: đảo hồ trên trời ở phía tây nam, chỉ bay tới được
   { id: 'H', x: -38, y: 14, z: 30, r: 9, depth: 14, grass: '#5f9068' },
+  // 农场: đảo nông trại phía tây nam xóm V (2026-12-18), cầu VK; tọa độ đã là bố cục mới
+  { id: 'K', x: -38, y: 0.3, z: 24, r: 13, depth: 13, grass: '#6a9a4e' },
 ];
 /** Đảo sau khi mở rộng: tâm/bán kính mới, khối đá treo sâu hơn theo tỉ lệ. */
 export const ISLANDS: (Island & { depth: number; grass: string })[] = BASE_ISLANDS.map((i) => {
@@ -48,6 +50,7 @@ export const BRIDGES: Bridge[] = [
   bridge('AE', 'A', 'E'),
   bridge('EF', 'E', 'F'),
   bridge('AG', 'A', 'G'),
+  bridge('VK', 'V', 'K'),
 ];
 /** Đầu cầu cũ trên đảo A (trước khi mở rộng): lối đất nối tiếp từ đây ra đầu cầu mới. */
 export const OLD_BRIDGE_HEADS: Record<string, [number, number]> = { AB: [-11.6, -2.95], AC: [10.9, -5], AD: [0, -12], AE: [-1, 12.3], AG: [11.3, 5.4] };
@@ -68,7 +71,10 @@ export const HOUSES: HouseDef[] = ([
   { id: 'h3', x: 23, z: -12.5, w: 4, d: 3, h: 2.4, rot: -0.4, wall: '#e5d6bd', island: 'C', y: -2 },
   { id: 'h5', x: -18.2, z: 4.6, w: 4, d: 3, h: 2.6, rot: Math.PI / 2, wall: '#efe3c8', sign: '村长家', island: 'V', y: -0.02 },
   { id: 'h4', x: 25.5, z: -8.4, w: 3, d: 2.6, h: 2.2, rot: -0.9, wall: '#efe0c6', island: 'C', y: -2 },
-] as HouseDef[]).map(sp);
+] as HouseDef[]).map(sp).concat([
+  // Nhà 刘大叔 ở nông trại (tọa độ mới, không dời)
+  { id: 'h6', x: -44.5, z: 17.2, w: 4.2, d: 3.2, h: 2.6, rot: 0.35, wall: '#f0e2c4', sign: '农家', island: 'K', y: 0.3 },
+]);
 
 /** Tháp chùa trên đảo B. */
 export const PAGODA = sp({ x: -26, y: 3, z: -8, size: 4.2, tiers: 4 });
@@ -209,6 +215,20 @@ export const WATERFALLS: { x: number; y: number; z: number; w: number; h: number
 ];
 function edge(x: number, z: number) { const [nx, nz] = toNewEdge(x, z, 0.05); return { x: nx, z: nz }; }
 
+/** Nông trại 农场 (đảo K): 6 ô ruộng 2×2 m, chuồng gà, bò, bù nhìn, đống rơm, biển. */
+export const FARM_Y = 0.3;
+export const FARM_PLOTS: { x: number; z: number }[] = [-41, -38.4, -35.8].flatMap((x) => [22.2, 24.8].map((z) => ({ x, z })));
+export const FARM_FENCE = { minX: -42.6, maxX: -34.2, minZ: 20.6, maxZ: 26.4, gateX: -38.4 };
+export const COOP = { x: -32.2, z: 28.6, rot: -0.6 };
+export const CHICKEN_PEN = { x: -33.6, z: 30.6, r: 2.2 };
+export const COW = { x: -43.2, z: 29.4, rot: 0.9 };
+export const SCARECROW = { x: -38.4, z: 28.0 };
+export const HAYSTACKS: [number, number, number][] = [[-47.5, 23.5, 1], [-46.6, 26.2, 0.8], [-30.4, 22.8, 0.7]];
+export const FARM_SIGN = { x: -30.6, z: 19.4, rot: -2.2 };
+export const WELL = { x: -33.4, z: 24.6 };
+/** Chỗ câu cá: dọc bờ sông làng (trừ cầu nhỏ), quanh hồ rừng và hồ trên trời */
+export const FISH_SIGN = { x: 9.5, z: 7.25, rot: 0 };
+
 export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 5.2];
 export const MARKER_HEIGHT = 2.6;
 
@@ -289,6 +309,23 @@ export function buildPhysics(lockedBridges: string[]): PhysicsWorld {
     const c = Math.cos(SKY_PAVILION.rot), sn = Math.sin(SKY_PAVILION.rot);
     for (const [dx, dz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) circles.push({ id: 'pavilion', x: SKY_PAVILION.x + dx * c + dz * sn, z: SKY_PAVILION.z - dx * sn + dz * c, r: 0.2, minY: h.y, maxY: h.y + 3 });
     for (const [x, z] of SKY_LANTERNS) circles.push({ id: 'sky-lantern', x, z, r: 0.3, minY: h.y, maxY: h.y + 1.2 });
+  }
+  {
+    // Nông trại: hàng rào quanh ruộng (chừa cổng phía nam), giếng, chuồng gà, bò, đống rơm, bù nhìn
+    const y = FARM_Y; const f = FARM_FENCE;
+    const fence = (id: string, minX: number, maxX: number, minZ: number, maxZ: number) => boxes.push({ id, minX, maxX, minZ, maxZ, minY: y, maxY: y + 1 });
+    fence('fence-n', f.minX, f.maxX, f.minZ - 0.08, f.minZ + 0.08);
+    fence('fence-w', f.minX - 0.08, f.minX + 0.08, f.minZ, f.maxZ);
+    fence('fence-e', f.maxX - 0.08, f.maxX + 0.08, f.minZ, f.maxZ);
+    fence('fence-s1', f.minX, f.gateX - 0.9, f.maxZ - 0.08, f.maxZ + 0.08);
+    fence('fence-s2', f.gateX + 0.9, f.maxX, f.maxZ - 0.08, f.maxZ + 0.08);
+    circles.push({ id: 'well', x: WELL.x, z: WELL.z, r: 0.75, minY: y, maxY: y + 1.2 });
+    circles.push({ id: 'coop', x: COOP.x, z: COOP.z, r: 1.2, minY: y, maxY: y + 2.2 });
+    circles.push({ id: 'cow', x: COW.x, z: COW.z, r: 1.0, minY: y, maxY: y + 1.6 });
+    circles.push({ id: 'scarecrow', x: SCARECROW.x, z: SCARECROW.z, r: 0.25, minY: y, maxY: y + 2 });
+    for (const [x, z, s] of HAYSTACKS) circles.push({ id: 'hay', x, z, r: 0.9 * s, minY: y, maxY: y + 1.4 * s });
+    circles.push({ id: 'farm-sign', x: FARM_SIGN.x, z: FARM_SIGN.z, r: 0.2, minY: y, maxY: y + 2.4 });
+    circles.push({ id: 'fish-sign', x: FISH_SIGN.x, z: FISH_SIGN.z, r: 0.15, minY: 0, maxY: 2.2 });
   }
   circles.push({ id: 'notice', x: NOTICE_BOARD.x, z: NOTICE_BOARD.z, r: 0.75, minY: 0, maxY: 2.4 });
   for (const x of LANTERN_POSTS) circles.push({ x, z: 3.6, r: 0.12, minY: 0, maxY: 3 });

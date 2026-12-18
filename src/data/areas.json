@@ -1,5 +1,6 @@
 [
   {"id": "market", "name": "Làng tân thủ", "zh": "新手村", "island": "A", "requiredLevel": 1},
+  {"id": "farm", "name": "Nông trại", "zh": "农场", "island": "K", "requiredLevel": 1, "bridge": "VK"},
   {"id": "forest", "name": "Rừng phát sáng", "zh": "发光森林", "island": "E", "requiredLevel": 1, "bridge": "AE"},
   {"id": "deepforest", "name": "Rừng sâu", "zh": "森林深处", "island": "F", "requiredLevel": 2, "bridge": "EF"},
   {"id": "library", "name": "Tàng thư các", "zh": "藏书阁", "island": "B", "requiredLevel": 2, "bridge": "AB"},

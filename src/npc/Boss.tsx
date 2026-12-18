@@ -11,6 +11,7 @@ const LOOKS = {
   doctor: { cloth: '#f2f2ee', apron: '#dfe8ef', skin: '#f0c8a0', scale: 1.02 },
   aunt: { cloth: '#c24a4a', apron: '#f1e3c8', skin: '#f2c9a4', scale: 0.97 },
   fisher: { cloth: '#4f7f8f', apron: '#3d6370', skin: '#d9ad85', scale: 1 },
+  farmer: { cloth: '#7a8f4a', apron: '#5b6b36', skin: '#c99872', scale: 1.04 },
   teacher: { cloth: '#3a4a6b', apron: '#5b6c8f', skin: '#f0c8a0', scale: 1 },
   chief: { cloth: '#7a2424', apron: '#d4a63a', skin: '#e8be98', scale: 1.04 },
   smith: { cloth: '#4a4038', apron: '#2a221c', skin: '#d49c74', scale: 1.08 },
@@ -133,7 +134,7 @@ export function Boss({ mood, talking, position = [0, 0, 0] as [number, number, n
 }
 
 /** Nghề không có tóc riêng trong Headwear: thêm mái tóc đen dưới mũ. */
-const NEEDS_HAIR = new Set<NpcLook>(['boss', 'merchant', 'fisher', 'hunter', 'guard', 'smith', 'chief', 'arena']);
+const NEEDS_HAIR = new Set<NpcLook>(['boss', 'merchant', 'fisher', 'farmer', 'hunter', 'guard', 'smith', 'chief', 'arena']);
 
 /** Mũ, tóc, kính theo nghề: nhận ra từng người từ xa. */
 function Headwear({ variant }: { variant: NpcLook }) {
@@ -211,6 +212,14 @@ function Headwear({ variant }: { variant: NpcLook }) {
           <mesh position={[0, 0.07, -0.03]} scale={[1.07, 0.95, 1.07]}><sphereGeometry args={[0.22, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#2a1d1a" flatShading /></mesh>
           <mesh position={[0, 0.12, -0.2]}><icosahedronGeometry args={[0.09, 1]} /><meshStandardMaterial color="#2a1d1a" flatShading /></mesh>
           <mesh position={[0.15, 0.13, 0.05]}><icosahedronGeometry args={[0.04, 0]} /><meshStandardMaterial color="#ff5f7a" emissive="#a0203a" /></mesh>
+        </>
+      );
+    case 'farmer':
+      return (
+        <>
+          {/* nón lá rộng vành + khăn vắt vai */}
+          <mesh position={[0, 0.2, 0]} castShadow><coneGeometry args={[0.5, 0.2, 14]} /><meshStandardMaterial color="#e2c47a" flatShading /></mesh>
+          <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.2, 0.015, 5, 14]} /><meshStandardMaterial color="#8a5a2b" /></mesh>
         </>
       );
     case 'fisher':

@@ -26,6 +26,8 @@ export interface MissionDef {
   objectives: Objective[];
   /** Nộp đồ thu thập khi trả nhiệm vụ */
   consume?: boolean;
+  /** Đồ NPC tặng lúc nhận việc (hạt giống, cần câu) */
+  gift?: Record<string, number>;
   remind: { zh: string; vi: string };
   done: { zh: string; vi: string };
   reward: { coins: number; xp: number };
@@ -98,7 +100,7 @@ export function missionTalk(
     return {
       missions: { ...st, [def.id]: { status: 'active', killBase: { ...kills } } },
       reply: { zh: `太好了！${def.remind.zh}`, vi: `Tốt quá! ${def.remind.vi}`, mood: 'happy' },
-      delta: {}, coins: 0, xp: 0, event: 'accepted',
+      delta: { ...(def.gift ?? {}) }, coins: 0, xp: 0, event: 'accepted',
     };
   }
   const s = st[def.id];

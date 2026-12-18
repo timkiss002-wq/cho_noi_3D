@@ -135,7 +135,7 @@ function has(py: string, phrase: string): boolean {
 
 const MEANING = ['shen me yi si', 'sha yi si', 'zen me du', 'zen me nian', 'zen me shuo', 'shi shen me zi', 'shi shen me'];
 const PRICE = ['duo shao qian', 'duo shao', 'ji kuai', 'ji kuai qian'];
-const DONE = ['gei ni', 'jiu zhe xie', 'hao le', 'mai dan', 'jie zhang', 'gou le', 'mei le', 'bu yao le', 'jiu zhe yang'];
+const DONE = ['gei ni', 'zhao dao le', 'jiu zhe xie', 'hao le', 'mai dan', 'jie zhang', 'gou le', 'mei le', 'bu yao le', 'jiu zhe yang'];
 const ACCEPT_PHRASES = ['hao de', 'ke yi', 'mei wen ti', 'dang ran', 'hao ba', 'hao a', 'xing a', 'mei wen ti'];
 const ACCEPT_EXACT = ['hao', 'xing', 'dui', 'en', 'hao hao', 'hao de hao de'];
 const THANKS = ['xie xie', 'zai jian', 'xie le'];

@@ -11,6 +11,7 @@ import { InteractionSystem } from '../npc/InteractionSystem';
 import { ReadingSystem } from '../reading/ReadingSystem';
 import { Gatherables, GatherSystem } from '../gather/Gatherables';
 import { VoiceCommand } from '../gather/VoiceCommand';
+import { FarmSystem } from '../farm/FarmSystem';
 import { Beacon } from '../story/Beacon';
 import { NoticeBoard } from '../review/NoticeBoard';
 import { ShopGame } from '../minigames/ShopGame';
@@ -148,6 +149,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <ReadingSystem />
           <Gatherables />
           <GatherSystem />
+          <FarmSystem />
           <Beacon />
           <NoticeBoard />
           <MonsterLayer />

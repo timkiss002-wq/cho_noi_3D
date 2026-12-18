@@ -20,6 +20,7 @@ import { Sky, EnvironmentLighting, AtmosphericFog, Clouds } from './Atmosphere';
 import { KarstLandscape } from './Karst';
 import { Rain } from './Weather';
 import { Treasures } from './Treasures';
+import { FarmLive, FarmStatic } from './Farm';
 import { SkyIslands } from './SkyIslands';
 import { AmbientBirds } from '../mount/AmbientBirds';
 import { LightPool } from './LightPool';
@@ -57,7 +58,9 @@ export function World() {
         <TrainingGround />
         <Treasures />
         <SkyIslands />
+        <FarmStatic />
       </StaticMerge>
+      <FarmLive low={low} />
       <River />
       <Waterfalls low={low} />
       <Grass count={q.grass} />

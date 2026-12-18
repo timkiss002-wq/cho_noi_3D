@@ -32,13 +32,55 @@ export function VoiceCommand() {
     return () => clearTimeout(t);
   }, [msg]);
 
-  const mic = useHoldToTalk(rec, async (alts) => {
+  const [typing, setTyping] = useState(false);
+  const [draft, setDraft] = useState('');
+  // Enter: ô gõ lệnh khi không dùng được micro (cùng luật với giữ T)
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => {
+      if (e.code !== 'Enter' || e.repeat) return;
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) return;
+      const g = useGame.getState();
+      if (!g.started || g.paused || g.dialogueNpc || g.minigame || g.hskOpen) return;
+      e.preventDefault();
+      if (document.pointerLockElement) document.exitPointerLock();
+      setTyping(true);
+    };
+    window.addEventListener('keydown', kd);
+    return () => window.removeEventListener('keydown', kd);
+  }, []);
+
+  const handleAlts = async (alts: string[], source: 'voice' | 'text') => {
     const g = useGame.getState();
     const spotId = g.nearSpot?.split(':')[0] ?? null;
     if (alts.length === 0) {
       const reply: Reply = { zh: '你说什么？', vi: 'Máy không nghe được gì. Giữ T lâu hơn và nói to hơn.', mood: 'confused' };
       setMsg({ heard: '', reply, id: Date.now() });
       return;
+    }
+    // Câu cá: đang chờ cá / cá cắn câu thì mọi câu là để kéo; ở bờ nước nói 钓鱼 để thả câu
+    {
+      const said = (g.fishing.phase === 'bite' ? alts.find((a) => /拉|啦/.test(a)) : alts.find((a) => /钓/.test(a))) ?? alts[0];
+      const r = g.fishVoice(said);
+      if (r) {
+        setMsg({ heard: said, reply: r, id: Date.now() });
+        appendLog({ time: new Date().toISOString(), scene: 'world:fishing', source, heard: said, alternatives: alts,
+          pinyin: pinyinMarks(said), intent: g.fishing.phase === 'idle' ? 'fish_cast' : 'fish_pull', understood: r.mood !== 'confused', questId: null });
+        void speak(r.zh);
+        return;
+      }
+    }
+    // Nông trại: 种菜 / 浇水 / 收 / 喂鸡 / 牛奶
+    if (g.nearFarm) {
+      const said = alts.find((a) => /种|浇|收|摘|鸡|牛/.test(a)) ?? alts[0];
+      const r = g.farmTalk(said);
+      if (r) {
+        setMsg({ heard: said, reply: r, id: Date.now() });
+        appendLog({ time: new Date().toISOString(), scene: `farm:${g.nearFarm}`, source, heard: said, alternatives: alts,
+          pinyin: pinyinMarks(said), intent: 'farm', understood: r.mood !== 'confused', questId: null });
+        await speak(r.zh);
+        return;
+      }
     }
     // Chim cưỡi 小云: gọi, bay, nhanh/chậm, lên/xuống, đáp, về tổ
     {
@@ -47,7 +89,7 @@ export function VoiceCommand() {
       if (cmd && (riding || useMount.getState().met || nearNest() || cmd === 'call')) {
         const reply = birdCommand(cmd);
         setMsg({ heard: alts[0], reply, id: Date.now() });
-        appendLog({ time: new Date().toISOString(), scene: 'world:bird', source: 'voice', heard: alts[0], alternatives: alts,
+        appendLog({ time: new Date().toISOString(), scene: 'world:bird', source, heard: alts[0], alternatives: alts,
           pinyin: pinyinMarks(alts[0]), intent: `bird:${cmd}`, understood: reply.mood !== 'confused', questId: null });
         await speak(reply.zh);
         return;
@@ -64,7 +106,7 @@ export function VoiceCommand() {
     if (sk) {
       commands.push(`skill:${sk.id}`);
       setMsg({ heard: alts[0], reply: { zh: `${sk.zh}！`, vi: `Dùng kỹ năng ${sk.zh} (${sk.vi})`, mood: 'happy' }, id: Date.now() });
-      appendLog({ time: new Date().toISOString(), scene: 'world:voice', source: 'voice', heard: alts[0], alternatives: alts,
+      appendLog({ time: new Date().toISOString(), scene: 'world:voice', source, heard: alts[0], alternatives: alts,
         pinyin: pinyinMarks(alts[0]), intent: `skill:${sk.id}`, understood: true, questId: null });
       return;
     }
@@ -75,7 +117,7 @@ export function VoiceCommand() {
       if (r) {
         setMsg({ heard: said, reply: r, id: Date.now() });
         hideAt.current = Date.now() + 8000;
-        appendLog({ time: new Date().toISOString(), scene: 'world:chest', source: 'voice', heard: said, alternatives: alts,
+        appendLog({ time: new Date().toISOString(), scene: 'world:chest', source, heard: said, alternatives: alts,
           pinyin: pinyinMarks(said), intent: 'open_chest', understood: /开/.test(said), questId: null });
         await speak(r.zh);
         return;
@@ -84,7 +126,7 @@ export function VoiceCommand() {
     const where = g.askWhere(alts[0]);
     if (where) {
       setMsg({ heard: alts[0], reply: where, id: Date.now() });
-      appendLog({ time: new Date().toISOString(), scene: 'world:voice', source: 'voice', heard: alts[0], alternatives: alts,
+      appendLog({ time: new Date().toISOString(), scene: 'world:voice', source, heard: alts[0], alternatives: alts,
         pinyin: pinyinMarks(alts[0]), intent: 'ask_where', understood: true, questId: null });
       await speak(where.zh);
       return;
@@ -133,18 +175,26 @@ export function VoiceCommand() {
         }
     }
     appendLog({
-      time: new Date().toISOString(), scene: spotId ? `gather:${spotId}` : 'world:voice', source: 'voice', heard, alternatives: alts,
+      time: new Date().toISOString(), scene: spotId ? `gather:${spotId}` : 'world:voice', source, heard, alternatives: alts,
       pinyin: pinyinMarks(heard), intent: `voice_${action.kind}`, understood: action.kind !== 'help', questId: g.jobs.active,
     });
     setMsg({ heard, reply, id: Date.now() });
     hideAt.current = Date.now() + 7000;
     await speak(reply.zh);
     if (sayText) await speak(sayText, 0.7);
-  }, true, 'KeyT');
+  };
+  const mic = useHoldToTalk(rec, (alts) => { void handleAlts(alts, 'voice'); }, true, 'KeyT');
 
-  if (!mic.listening && !msg && !mic.error) return null;
+  if (!mic.listening && !msg && !mic.error && !typing) return null;
   return (
     <div className="voicecmd">
+      {typing && (
+        <form className="vc-type" onSubmit={(e) => { e.preventDefault(); const t = draft.trim(); setTyping(false); setDraft(''); if (t) void handleAlts([t], 'text'); }}>
+          <span>Gõ lệnh tiếng Trung (như giữ T):</span>
+          <input autoFocus lang="zh-CN" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="钓鱼 · 种菜 · 浇水 · 药店在哪儿？"
+            onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setTyping(false); setDraft(''); } }} onBlur={() => { if (!draft) setTyping(false); }} />
+        </form>
+      )}
       {mic.listening && <div className="vc-listen">🎙 Đang nghe… thả <kbd>T</kbd> {mic.interim && <span lang="zh-CN">{mic.interim}</span>}</div>}
       {mic.error && <div className="vc-err">{mic.error}</div>}
       {!mic.listening && msg && (
