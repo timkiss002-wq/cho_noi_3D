@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, InstancedMesh, Object3D, ShaderMaterial } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, InstancedMesh, Object3D, ShaderMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { dayU, envTime, glowU, rng, sky } from './shared';
-import { FOG, forestBiased, inForest } from './Bioluminescence';
+import { BIO_COLORS, FOG, forestBiased, inForest } from './Bioluminescence';
 import { player } from '../characters/playerState';
 
 /**
@@ -230,4 +230,81 @@ export function CoilTorches({ count }: { count: number }) {
   });
   if (!count) return null;
   return <instancedMesh ref={ref} args={[geo, mat, pts.length]} frustumCulled={false} />;
+}
+
+/**
+ * Bào tử tung lên theo bước chân: khi người chơi đi/chạy trên mặt đất, cây cỏ "thở" ra những hạt sáng nhỏ
+ * bay lên rồi tắt dần. Ban đêm rõ, ban ngày gần như không thấy. Một bể hạt cố định, cập nhật trên CPU.
+ */
+export function WakeSpores({ count }: { count: number }) {
+  const sim = useMemo(() => ({
+    pos: new Float32Array(count * 3), vel: new Float32Array(count * 3), life: new Float32Array(count), max: new Float32Array(count),
+    next: 0, acc: 0, rand: rng(606), px: NaN, pz: NaN,
+  }), [count]);
+  const { geo, mat } = useMemo(() => {
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(sim.pos, 3));
+    const lifeAttr = new BufferAttribute(new Float32Array(count), 1);
+    geo.setAttribute('aLife', lifeAttr);
+    const col = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const c = BIO_COLORS[[0, 1, 0, 2][i % 4]];
+      col.set([c[0], c[1], c[2]], i * 3);
+    }
+    geo.setAttribute('aCol', new BufferAttribute(col, 3));
+    const mat = new ShaderMaterial({
+      transparent: true, depthWrite: false, blending: AdditiveBlending,
+      uniforms: { uGlow: glowU },
+      vertexShader: /* glsl */ `
+        attribute float aLife; attribute vec3 aCol; varying float vL; varying vec3 vC;
+        void main(){
+          vL = aLife; vC = aCol;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = aLife > 0.0 ? 22.0 * (0.5 + aLife * 0.5) / max(-mv.z, 0.5) * 6.0 : 0.0;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: /* glsl */ `
+        varying float vL; varying vec3 vC; uniform float uGlow;
+        void main(){
+          float d = length(gl_PointCoord - 0.5);
+          float a = smoothstep(0.5, 0.0, d); a = a * a;
+          a *= smoothstep(0.0, 0.25, vL) * (0.04 + uGlow * 0.75);
+          if (a < 0.003) discard;
+          gl_FragColor = vec4(vC * a * 1.4, 1.0);
+        }`,
+    });
+    return { geo, mat };
+  }, [count, sim]);
+  useFrame((_, dtRaw) => {
+    const dt = Math.min(dtRaw, 0.1);
+    const { pos, vel, life, max, rand } = sim;
+    // tốc độ đo từ độ dời vị trí (player.speed không phải lúc nào cũng được cập nhật)
+    const spd = Number.isNaN(sim.px) || dt <= 0 ? 0 : Math.hypot(player.pos.x - sim.px, player.pos.z - sim.pz) / dt;
+    sim.px = player.pos.x; sim.pz = player.pos.z;
+    const moving = player.grounded && spd > 0.6 && spd < 30;
+    if (moving) {
+      sim.acc += dt * Math.min(spd, 7) * 5;
+      while (sim.acc > 1) {
+        sim.acc -= 1;
+        const i = sim.next; sim.next = (sim.next + 1) % count;
+        const a = rand() * 6.28; const r = 0.15 + rand() * 0.45;
+        pos[i * 3] = player.pos.x + Math.cos(a) * r; pos[i * 3 + 1] = player.pos.y + 0.08; pos[i * 3 + 2] = player.pos.z + Math.sin(a) * r;
+        vel[i * 3] = Math.cos(a) * (0.2 + rand() * 0.3); vel[i * 3 + 1] = 0.5 + rand() * 0.8; vel[i * 3 + 2] = Math.sin(a) * (0.2 + rand() * 0.3);
+        max[i] = 1.8 + rand() * 1.8; life[i] = max[i];
+      }
+    } else sim.acc = 0;
+    const la = geo.attributes.aLife as BufferAttribute;
+    for (let i = 0; i < count; i++) {
+      if (life[i] <= 0) { (la.array as Float32Array)[i] = 0; continue; }
+      life[i] -= dt;
+      const k = i * 3;
+      vel[k] *= 1 - dt * 0.8; vel[k + 2] *= 1 - dt * 0.8; vel[k + 1] *= 1 - dt * 0.35;
+      pos[k] += (vel[k] + Math.sin(life[i] * 3 + i) * 0.15) * dt; pos[k + 1] += vel[k + 1] * dt; pos[k + 2] += vel[k + 2] * dt;
+      (la.array as Float32Array)[i] = Math.max(0, life[i] / max[i]);
+    }
+    la.needsUpdate = true;
+    geo.attributes.position.needsUpdate = true;
+  });
+  if (!count) return null;
+  return <points geometry={geo} material={mat} frustumCulled={false} />;
 }

@@ -48,12 +48,13 @@ export interface QualityPreset {
   /** Số sợi sáng của cây cổ thụ Hồn Sương (0 = không vẽ) */
   motherStrands: number;
   jellies: number;
+  wake: number;
 }
 
 export const QUALITY: Record<Quality, QualityPreset> = {
-  high: { shadows: true, shadowMap: 1024, dpr: [1, 1.5], postfx: 'full', antialias: false, lite: false, grass: 4160, glowPlants: 224, lanterns: 36, fireflies: 220, sparkles: 120, clouds: 40, bushes: 240, rocks: 135, ferns: 196, mushrooms: 117, rain: 1400, lights: 4, birds: 36, fronds: 420, bells: 260, moss: 220, spores: 200, vines: 0.55, steps: true, veils: 170, rays: 7, moths: 160, shafts: 14, ao: true, islets: 18, driftRocks: 40, fans: 320, coils: 110, motherStrands: 260, jellies: 34 },
-  medium: { shadows: true, shadowMap: 512, dpr: 1, postfx: 'light', antialias: false, lite: false, grass: 2400, glowPlants: 140, lanterns: 24, fireflies: 130, sparkles: 0, clouds: 28, bushes: 165, rocks: 90, ferns: 140, mushrooms: 78, rain: 900, lights: 3, birds: 24, fronds: 260, bells: 160, moss: 140, spores: 120, vines: 0.35, steps: true, veils: 100, rays: 5, moths: 90, shafts: 8, ao: false, islets: 12, driftRocks: 24, fans: 200, coils: 70, motherStrands: 170, jellies: 20 },
-  low: { shadows: false, shadowMap: 512, dpr: 1, postfx: 'none', antialias: true, lite: true, grass: 1120, glowPlants: 84, lanterns: 14, fireflies: 70, sparkles: 0, clouds: 16, bushes: 90, rocks: 52, ferns: 70, mushrooms: 39, rain: 400, lights: 2, birds: 12, fronds: 120, bells: 70, moss: 60, spores: 50, vines: 0.15, steps: false, veils: 40, rays: 3, moths: 30, shafts: 0, ao: false, islets: 7, driftRocks: 10, fans: 80, coils: 30, motherStrands: 90, jellies: 8 },
+  high: { shadows: true, shadowMap: 1024, dpr: [1, 1.5], postfx: 'full', antialias: false, lite: false, grass: 4160, glowPlants: 224, lanterns: 36, fireflies: 220, sparkles: 120, clouds: 40, bushes: 240, rocks: 135, ferns: 196, mushrooms: 117, rain: 1400, lights: 4, birds: 36, fronds: 420, bells: 260, moss: 220, spores: 200, vines: 0.55, steps: true, veils: 170, rays: 7, moths: 160, shafts: 14, ao: true, islets: 18, driftRocks: 40, fans: 320, coils: 110, motherStrands: 260, jellies: 34, wake: 90 },
+  medium: { shadows: true, shadowMap: 512, dpr: 1, postfx: 'light', antialias: false, lite: false, grass: 2400, glowPlants: 140, lanterns: 24, fireflies: 130, sparkles: 0, clouds: 28, bushes: 165, rocks: 90, ferns: 140, mushrooms: 78, rain: 900, lights: 3, birds: 24, fronds: 260, bells: 160, moss: 140, spores: 120, vines: 0.35, steps: true, veils: 100, rays: 5, moths: 90, shafts: 8, ao: false, islets: 12, driftRocks: 24, fans: 200, coils: 70, motherStrands: 170, jellies: 20, wake: 60 },
+  low: { shadows: false, shadowMap: 512, dpr: 1, postfx: 'none', antialias: true, lite: true, grass: 1120, glowPlants: 84, lanterns: 14, fireflies: 70, sparkles: 0, clouds: 16, bushes: 90, rocks: 52, ferns: 70, mushrooms: 39, rain: 400, lights: 2, birds: 12, fronds: 120, bells: 70, moss: 60, spores: 50, vines: 0.15, steps: false, veils: 40, rays: 3, moths: 30, shafts: 0, ao: false, islets: 7, driftRocks: 10, fans: 80, coils: 30, motherStrands: 90, jellies: 8, wake: 30 },
 };
 
 export const QUALITY_LABEL: Record<Quality, string> = {
