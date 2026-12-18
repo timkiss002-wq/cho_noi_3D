@@ -1,12 +1,25 @@
+import { jobNeeds } from '../game/jobs';
 import { QUALITY_LABEL, type Quality } from '../settings/quality';
 import { useState } from 'react';
-import { ITEMS, QUESTS, AREAS, GATHERS, GEAR, JOBS, KEY_ITEMS, selectLevel, useGame } from '../store/gameStore';
+import { BAG_DEFS, ITEMS, QUESTS, AREAS, GATHERS, GEAR, JOBS, KEY_ITEMS, selectLevel, useGame } from '../store/gameStore';
 import { gearBonus } from '../economy/smith';
 import { playerStats } from '../combat/combat';
 import { downloadCsv, loadLog } from '../game/log';
 import { resetPlayer } from '../characters/playerState';
 import { lookupSign } from '../reading/signs';
 import { speak } from '../speech/tts';
+
+const AREA_NOTE: Record<string, string> = {
+  market: 'phố chợ 集市, quầy ăn, 王奶奶, bờ sông 河边 câu cá với 李师傅',
+  farm: 'qua cầu ở xóm tây: 刘大叔, trồng rau/dưa, gà, bò',
+  forest: 'qua cầu nhỏ rồi cầu đá phía nam: 老虎, 兔子, nấm, hoa phát sáng',
+  deepforest: 'sau rừng phát sáng: 狼, 山洞 (hang có rương)',
+  library: 'tháp sách, 书生 dạy kỹ năng',
+  valley: 'vùng hoang dã 野外: 狼王, 古庙',
+  nest: 'tổ chim 小云',
+  skylake: 'chỉ bay tới bằng chim',
+  skycity: '竞技场 đấu trường, 词语PK',
+};
 
 export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onVoiceTest: () => void }) {
   const settings = useGame((s) => s.settings);
@@ -60,11 +73,12 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
             </ul>
           )}
           {ate && <p className="muted" lang="zh-CN">{ate}</p>}
-          <h4>Giỏ hái thuốc {activeJob && <span className="muted">· việc đang làm: {GATHERS.find((g) => g.id === activeJob.item)!.hanzi} ×{activeJob.count}</span>}</h4>
+          <h4>Giỏ (cây hái, nông sản, cá) {activeJob && <span className="muted">· việc đang làm: {jobNeeds(activeJob).map((n) => `${GATHERS.find((g) => g.id === n.item)!.hanzi} ×${n.count}`).join(', ')}</span>}</h4>
           {bag.length === 0 ? <p className="muted">Giỏ trống. Gặp 王奶奶 (sau quầy ăn sáng) để nhận việc hái cỏ, thảo dược.</p> : (
             <ul className="inv">
               {bag.map(([id, n]) => {
-                const g = GATHERS.find((x) => x.id === id)!;
+                const g = BAG_DEFS.find((x) => x.id === id);
+                if (!g) return null;
                 return <li key={id}><button className="small" onClick={() => speak(g.hanzi)}>🔊</button> <b lang="zh-CN">{g.hanzi}</b> <span className="py">{g.pinyin}</span> {g.vi} × {n} <span className="muted">({g.price} xu/{g.measure})</span></li>;
               })}
             </ul>
@@ -91,8 +105,7 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
             {AREAS.map((a) => (
               <li key={a.id} className={level >= a.requiredLevel ? 'open' : ''}>
                 {level >= a.requiredLevel ? '✅' : '🔒'} {a.name} <span lang="zh-CN">{a.zh}</span> · cấp {a.requiredLevel}
-                {a.id === 'forest' && ' (qua cầu nhỏ rồi cầu đá phía nam: 老虎, 兔子)'}
-                {a.id !== 'market' && a.id !== 'forest' && level >= a.requiredLevel && ' (đi qua cầu đá; nội dung sẽ có ở giai đoạn sau)'}
+                {AREA_NOTE[a.id] && <span className="muted"> · {AREA_NOTE[a.id]}</span>}
               </li>
             ))}
           </ul>

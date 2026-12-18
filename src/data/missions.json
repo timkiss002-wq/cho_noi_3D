@@ -120,5 +120,169 @@
     },
     "acceptHint": "Nhận việc: nói 好的 hoặc 可以",
     "turnInHint": "Hạ 2 兔子 rồi quay lại nói 我打了两只兔子 hoặc 给你"
+  },
+  {
+    "id": "liu_cai",
+    "giver": "liudashu",
+    "category": "collect",
+    "title": "Trồng rau đầu tiên",
+    "titleZh": "种菜",
+    "teach": [
+      "种",
+      "菜",
+      "浇水"
+    ],
+    "offer": {
+      "zh": "你想学种菜吗？我送你两包菜种子。种菜，浇水，然后收菜。给我两棵菜，好吗？",
+      "vi": "Muốn học trồng rau không? Chú tặng hai gói hạt rau. Gieo hạt, tưới nước, rồi thu hoạch. Đưa chú hai cây rau nhé?"
+    },
+    "gift": {
+      "cai_zhongzi": 2
+    },
+    "objectives": [
+      {
+        "kind": "collect",
+        "item": "cai",
+        "count": 2
+      }
+    ],
+    "consume": true,
+    "remind": {
+      "zh": "站在菜地旁边说：种菜。然后说：浇水。菜长大了说：收菜。",
+      "vi": "Đứng cạnh ô ruộng nói 种菜, rồi 浇水. Rau lớn thì nói 收菜."
+    },
+    "done": {
+      "zh": "两棵菜，很好！你会种菜了！",
+      "vi": "Hai cây rau, tốt lắm! Cháu biết trồng rau rồi!"
+    },
+    "reward": {
+      "coins": 12,
+      "xp": 20
+    },
+    "acceptHint": "Nhận việc: nói 好的 hoặc 可以",
+    "turnInHint": "Có 2 cây rau thì nói 给你 (gěi nǐ)"
+  },
+  {
+    "id": "liu_jidan",
+    "giver": "liudashu",
+    "category": "collect",
+    "requires": [
+      "liu_cai"
+    ],
+    "title": "Nhặt trứng gà",
+    "titleZh": "找四个鸡蛋",
+    "teach": [
+      "鸡",
+      "鸡蛋",
+      "喂"
+    ],
+    "offer": {
+      "zh": "我的鸡饿了。请你喂鸡，给我四个鸡蛋，好吗？",
+      "vi": "Gà của chú đói rồi. Cháu cho gà ăn rồi đưa chú bốn quả trứng nhé?"
+    },
+    "objectives": [
+      {
+        "kind": "collect",
+        "item": "jidan",
+        "count": 4
+      }
+    ],
+    "consume": true,
+    "remind": {
+      "zh": "鸡在东边。站在鸡旁边说：喂鸡。",
+      "vi": "Gà ở phía đông. Đứng cạnh chuồng gà nói 喂鸡 (wèi jī)."
+    },
+    "done": {
+      "zh": "四个鸡蛋！谢谢你！",
+      "vi": "Bốn quả trứng! Cảm ơn cháu!"
+    },
+    "reward": {
+      "coins": 15,
+      "xp": 20
+    },
+    "acceptHint": "Nhận việc: nói 好的",
+    "turnInHint": "Có 4 quả trứng thì nói 给你"
+  },
+  {
+    "id": "liu_xigua",
+    "giver": "liudashu",
+    "category": "collect",
+    "requires": [
+      "liu_jidan"
+    ],
+    "title": "Dưa hấu cho hội chợ",
+    "titleZh": "种西瓜",
+    "teach": [
+      "西瓜",
+      "种子"
+    ],
+    "offer": {
+      "zh": "下个星期有集市。你能种两个西瓜吗？西瓜种子四块一包。",
+      "vi": "Tuần sau có phiên chợ. Cháu trồng giúp hai quả dưa hấu nhé? Hạt dưa hấu 4 xu một gói."
+    },
+    "objectives": [
+      {
+        "kind": "collect",
+        "item": "xigua",
+        "count": 2
+      }
+    ],
+    "consume": true,
+    "remind": {
+      "zh": "先买西瓜种子：我要买两包西瓜种子。",
+      "vi": "Mua hạt trước: 我要买两包西瓜种子, rồi gieo, tưới, chờ, thu."
+    },
+    "done": {
+      "zh": "好大的西瓜！太好了！",
+      "vi": "Dưa to quá! Tuyệt!"
+    },
+    "reward": {
+      "coins": 30,
+      "xp": 35
+    },
+    "acceptHint": "Nhận việc: nói 好的",
+    "turnInHint": "Có 2 quả dưa hấu thì nói 给你"
+  },
+  {
+    "id": "li_fish",
+    "giver": "lishifu",
+    "category": "collect",
+    "title": "Câu ba con cá",
+    "titleZh": "钓三条鱼",
+    "teach": [
+      "钓鱼",
+      "鱼",
+      "条",
+      "拉"
+    ],
+    "offer": {
+      "zh": "你想学钓鱼吗？我送你一根鱼竿。钓三条鱼给我，好吗？",
+      "vi": "Muốn học câu cá không? Bác tặng cháu một cần câu. Câu ba con cá cho bác nhé?"
+    },
+    "gift": {
+      "yugan": 1
+    },
+    "objectives": [
+      {
+        "kind": "collect",
+        "item": "xiaoyu",
+        "count": 3
+      }
+    ],
+    "consume": true,
+    "remind": {
+      "zh": "站在河边说：钓鱼。鱼上钩了，快说：拉！",
+      "vi": "Đứng ở bờ sông nói 钓鱼. Khi cá cắn câu (鱼上钩了), nói thật nhanh: 拉!"
+    },
+    "done": {
+      "zh": "三条小鱼！你会钓鱼了！",
+      "vi": "Ba con cá nhỏ! Cháu biết câu cá rồi!"
+    },
+    "reward": {
+      "coins": 15,
+      "xp": 25
+    },
+    "acceptHint": "Nhận việc: nói 好的",
+    "turnInHint": "Có 3 con cá nhỏ (小鱼) thì nói 给你"
   }
 ]

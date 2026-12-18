@@ -26,6 +26,12 @@ import { answers, candidates, pickDue, reviewQuestion, type VocabEntry } from '.
 import { longestMatch } from '../nlu/phrase';
 import { currentStep } from '../story/story';
 import type { NpcDef } from '../npc/NpcLayer';
+import { jobOpening } from '../game/jobs';
+import { BAG_DEFS, FRIENDS, TRADERS } from '../store/gameStore';
+import { FRIEND_LEVELS, friendLevel } from '../npc/friendship';
+import { assessPronunciation, type PronounceResult } from '../nlu/pronounce';
+import { assistFor } from '../language/assist';
+import { studyLevel } from '../curriculum/curriculum';
 
 const INTENT_VI: Record<string, string> = {
   greet: 'chào', order: 'gọi món', correct: 'sửa món', cancel: 'bỏ món', set_qty: 'nói số lượng',
@@ -66,11 +72,19 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       ? { zh: '你回来了！完成了吗？', vi: 'Cháu về rồi! Xong việc chưa?', mood: 'asking', tip: mission.def.turnInHint }
       : { ...mission.def.remind, mood: 'asking' }) : { ...mission.def.offer, mood: 'asking', tip: mission.def.acceptHint })
     : quizNow ? reviewQuestion(quizNow, parrot ? 'parrot' : 'npc')
-    : { ...npc.greeting, mood: 'happy' };
+    : (npc.role === 'herbalist' && jobOpening(useGame.getState().jobs, useGame.getState().bag, JOBS, GATHERS))
+      || useGame.getState().friendOpening(npc.id)
+      || { ...npc.greeting, mood: 'happy' };
   const [bubble, setBubble] = useState<Reply>(opening);
   const [last, setLast] = useState<MatchResult | null>(null);
   const [alts, setAlts] = useState<string[]>([]);
-  const [showVi, setShowVi] = useState(true);
+  const assist = assistFor(studyLevel(useGame.getState().hsk), useGame.getState().settings.alwaysReveal);
+  const [showVi, setShowVi] = useState(assist.vi);
+  const [showPy, setShowPy] = useState(assist.pinyin);
+  const [pron, setPron] = useState<PronounceResult | null>(null);
+  const friendPts = useGame((s) => s.friendship.points[npc.id] ?? 0);
+  const friendDef = FRIENDS.find((f) => f.npc === npc.id);
+  const trader = TRADERS[npc.id];
   const [showHint, setShowHint] = useState(true);
   const quest = npc.role === 'vendor' ? QUESTS[stall.questIndex] ?? null : null;
   const jobs = useGame((s) => s.jobs);
@@ -92,6 +106,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   }
 
   useEffect(() => {
+    useGame.getState().greetNpc(npc.id);
     void say(opening);
     return () => { useGame.getState().setTalking(null); speechSynthesis?.cancel?.(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,6 +124,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     if (lesson.length) {
       const word = lesson[0];
       const said = alternatives.some((a) => saysAny(a, [word]));
+      // Chấm phát âm theo chữ máy nghe được (chỉ khi nói bằng micro)
+      setPron(source === 'voice' ? assessPronunciation(word, alternatives, lookupWord(word)?.pinyin) : null);
       // lần nhắc lại trong bài: chấm như bài "chữ Hán → phát âm"
       g.practice(word, 'speak', said);
       if (said) {
@@ -130,6 +147,13 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
     let quiz = quizNow;
     const teacher = npc.id === 'zhaolaoshi' || npc.role === 'librarian';
     if (quiz && teacher && (skillPending || alternatives.some((a) => /学|教|技能/.test(a)))) { quiz = null; setQuiz(null); }
+    // Tặng quà: 送你一个鸡蛋 (độ thân thiết, nhiệm vụ quan hệ)
+    const gift = quiz || parrot ? null : g.giftTalk(npc.id, alternatives.find((a) => /送/.test(a)) ?? r.heard);
+    if (gift) {
+      appendLog({ time: new Date().toISOString(), scene: `world:${npc.id}`, source, heard: r.heard, alternatives, pinyin: r.pinyin, intent: 'gift', understood: gift.mood !== 'confused', questId: null });
+      void say(gift);
+      return;
+    }
     const where = quiz || parrot ? null : g.askWhere(r.heard);
     const mis = where || quiz || parrot ? null : g.missionTalk(npc.id, r.heard, intent);
     const teach = where || mis || quiz || parrot || !teacher ? null : g.teachSkill(r.heard || alternatives[0] || '', skillPending, npc.role === 'librarian');
@@ -184,6 +208,8 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
       reply = g.smithTalk(r.heard || alternatives[0] || '');
     } else if (npc.id === 'chenyisheng') {
       reply = g.pharmacyTalk(r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
+    } else if (trader) {
+      reply = g.tradeWith(npc.id, r.heard || alternatives[0] || '') ?? villagerReply(npc.lines, intent);
     } else {
       reply = villagerReply(npc.lines, intent);
     }
@@ -206,11 +232,20 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
   return (
     <div className="dialogue" onMouseDown={(e) => e.stopPropagation()}>
       <div className="dl-left">
-        <div className="dl-name">{npc.name} <span>{npc.nameVi}</span></div>
+        <div className="dl-name">{npc.name} <span>{npc.nameVi}</span>
+          {(friendDef || trader || herb) && (() => {
+            const lv = friendLevel(friendPts);
+            const next = FRIEND_LEVELS[lv + 1];
+            return <span className="friend" title={`Thân thiết ${friendPts}${next ? `/${next.min}` : ''} · chào mỗi ngày, làm việc giúp, tặng quà (送你…) để tăng`}>
+              {'♥'.repeat(lv)}{'♡'.repeat(FRIEND_LEVELS.length - 1 - lv)} <span lang="zh-CN">{FRIEND_LEVELS[lv].zh}</span>
+            </span>;
+          })()}
+        </div>
         <div className={`dl-bubble ${bubble.mood}`}>
           <div className="bz" lang="zh-CN">{bubble.zh}</div>
-          <div className="bp">{pinyinMarks(bubble.zh)}</div>
+          {showPy && <div className="bp">{pinyinMarks(bubble.zh)}</div>}
           {showVi && <div className="bv">{bubble.vi}</div>}
+          {!showVi && <button className="small reveal-vi" onClick={() => setShowVi(true)} title={`Mức hỗ trợ theo HSK: ${assist.label}`}>Xem nghĩa</button>}
           <button className="icon" onClick={() => speak(bubble.zh)} title="Nghe lại">🔊</button>
         </div>
         {bubble.tip && <div className="tip">💡 {bubble.tip}</div>}
@@ -346,6 +381,46 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
             </button>
           </div>
         )}
+        {pron && !mic.listening && (
+          <div className={`pron ${pron.verdict}`}>
+            <div className="pron-head">Phát âm: <b>{pron.score}</b>/100 <span className="muted">(ước lượng từ chữ máy nghe được, không phải phân tích âm thanh)</span></div>
+            <div className="pron-syl">
+              {pron.syllables.map((x, i) => (
+                <span key={i} className={`syl ${x.issue}`} title={x.note ?? 'Đúng'}>
+                  <b lang="zh-CN">{x.ch}</b><small>{x.expected}</small>{x.issue !== 'ok' && <small className="got">{x.heard || '—'}</small>}
+                </span>
+              ))}
+            </div>
+            {pron.syllables.filter((x) => x.note).slice(0, 2).map((x, i) => <div key={i} className="q-hint">{x.note}</div>)}
+          </div>
+        )}
+        {trader && (
+          <div className="menu">
+            {trader.sells.map((id) => BAG_DEFS.find((g) => g.id === id)!).map((it) => (
+              <button key={it.id} className="menu-item" onClick={() => speak(`我要买${it.hanzi}`)} title="Nghe mẫu">
+                <span className="mz" lang="zh-CN">{it.hanzi}</span>
+                <span className="mp">{it.pinyin} · 一{it.measure}</span>
+                <span className="mv">{it.vi} · {it.price} xu · nói 我要买{it.hanzi}{bag[it.id] ? ` · đang có ${bag[it.id]}` : ''}</span>
+              </button>
+            ))}
+            <button className="menu-item" onClick={() => speak('我想卖')} title="Nghe mẫu">
+              <span className="mz" lang="zh-CN">我想卖</span>
+              <span className="mp">wǒ xiǎng mài</span>
+              <span className="mv">Thu mua: {trader.buys.map((id) => { const g = BAG_DEFS.find((x) => x.id === id)!; return `${g.hanzi} ${g.price} xu${bag[id] ? ` (có ${bag[id]})` : ''}`; }).join(' · ')}</span>
+            </button>
+          </div>
+        )}
+        {friendDef && (() => {
+          const fr = useGame.getState().friendship;
+          const req = friendDef.request;
+          const reqOn = req && fr.asked.includes(npc.id) && !fr.done.includes(npc.id);
+          return (
+            <div className="q-hint friend-hint">
+              Tặng quà: nói <b lang="zh-CN">送你</b> + món trong giỏ (thích nhất: <span lang="zh-CN">{friendDef.loves.map((id) => BAG_DEFS.find((g) => g.id === id)?.hanzi ?? id).join('、')}</span>)
+              {reqOn && <> · <b>Việc nhờ:</b> tặng {req!.count} <span lang="zh-CN">{BAG_DEFS.find((g) => g.id === req!.item)?.hanzi}</span></>}
+            </div>
+          );
+        })()}
         {npc.role === 'arena' && <ArenaMenu />}
         {npc.role === 'smith' && (
           <div className="menu">
@@ -365,6 +440,7 @@ export function DialoguePanel({ npc }: { npc: NpcDef }) {
         )}
         <div className="toggles">
           <label><input type="checkbox" checked={showHint} onChange={(e) => setShowHint(e.target.checked)} /> Gợi ý</label>
+          <label><input type="checkbox" checked={showPy} onChange={(e) => setShowPy(e.target.checked)} /> Pinyin</label>
           <label><input type="checkbox" checked={showVi} onChange={(e) => setShowVi(e.target.checked)} /> Dịch tiếng Việt</label>
           <button className="small leave" onClick={close}>Rời đi (Esc)</button>
         </div>

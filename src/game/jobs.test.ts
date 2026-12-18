@@ -64,7 +64,7 @@ describe('việc của 王奶奶', () => {
     bag = addToBag(bag, 'cao', 4);
     r = talk(r.js, bag, '给你');
     expect(r.coins).toBe(12);
-    expect(r.reply.zh).toContain('十二块钱');
+    expect(r.reply.zh).toContain('给你十二个金币');
     expect(r.xp).toBe(10);
     expect(r.bag).toEqual({ cao: 1, lanhua: 1 });
     expect(r.js.active).toBeNull();
@@ -155,5 +155,32 @@ describe('王奶奶 đứng chỗ đi tới được', () => {
     expect(groundHeight(p[0], p[2], world)).not.toBeNull();
     const q = pushOut(p[0], p[2], 0.3, 0, world);
     expect(Math.hypot(q.x - p[0], q.z - p[2])).toBeLessThan(0.05);
+  });
+});
+
+describe('kịch bản 王奶奶 theo đặc tả', () => {
+  it('你找到草了吗？ → 找到了 → 给你十二个金币', async () => {
+    const { jobOpening } = await import('./jobs');
+    let r = talk(initialJobs, {}, '你好');
+    expect(r.reply.zh).toBe('你好！你能帮我找五棵草吗？');
+    r = talk(r.js, {}, '好的');
+    const bag = addToBag({}, 'cao', 5);
+    expect(jobOpening(r.js, bag, jobs, gathers)?.zh).toBe('你找到草了吗？');
+    r = talk(r.js, bag, '找到了');
+    expect(r.coins).toBe(12);
+    expect(r.reply.zh).toBe('太好了！给你十二个金币。');
+  });
+  it('việc 2 cần cả 黄色的草药 và 蓝色的花', () => {
+    let js: JobState = { ...initialJobs, next: 1 };
+    let r = talk(js, {}, '你好');
+    expect(r.reply.zh).toContain('请帮我找黄色的草药和蓝色的花');
+    r = talk(r.js, {}, '可以');
+    js = r.js;
+    r = talk(js, { huangcaoyao: 3 }, '找到了');
+    expect(r.coins).toBe(0);
+    expect(r.reply.zh).toContain('蓝色的花');
+    r = talk(js, { huangcaoyao: 3, lanhua: 2, cao: 1 }, '找到了');
+    expect(r.coins).toBe(24);
+    expect(r.bag).toEqual({ cao: 1 });
   });
 });

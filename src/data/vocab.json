@@ -1428,5 +1428,239 @@
    "zh": "慢一点，我怕！",
    "vi": "Chậm một chút, tôi sợ!"
   }
+ },
+ {
+  "zh": "种",
+  "pinyin": "zhòng",
+  "vi": "trồng, gieo",
+  "pos": "v",
+  "hsk": 3,
+  "hsk30": 3,
+  "measure": null,
+  "example": {
+   "zh": "我想种西瓜。",
+   "vi": "Tôi muốn trồng dưa hấu."
+  }
+ },
+ {
+  "zh": "菜",
+  "pinyin": "cài",
+  "vi": "rau; món ăn",
+  "pos": "n",
+  "hsk": 1,
+  "hsk30": 1,
+  "measure": "棵",
+  "example": {
+   "zh": "我种了两棵菜。",
+   "vi": "Tôi trồng hai cây rau."
+  }
+ },
+ {
+  "zh": "浇水",
+  "pinyin": "jiāo shuǐ",
+  "vi": "tưới nước",
+  "pos": "v",
+  "hsk": null,
+  "hsk30": null,
+  "measure": null,
+  "example": {
+   "zh": "种了菜，要浇水。",
+   "vi": "Trồng rau xong thì phải tưới nước."
+  }
+ },
+ {
+  "zh": "鸡",
+  "pinyin": "jī",
+  "vi": "con gà",
+  "pos": "n",
+  "hsk": null,
+  "hsk30": 2,
+  "measure": "只",
+  "example": {
+   "zh": "农场有三只鸡。",
+   "vi": "Nông trại có ba con gà."
+  }
+ },
+ {
+  "zh": "鸡蛋",
+  "pinyin": "jīdàn",
+  "vi": "trứng gà",
+  "pos": "n",
+  "hsk": 2,
+  "hsk30": 1,
+  "measure": "个",
+  "example": {
+   "zh": "我要两个鸡蛋。",
+   "vi": "Tôi cần hai quả trứng gà."
+  }
+ },
+ {
+  "zh": "喂",
+  "pinyin": "wèi",
+  "vi": "cho ăn (động vật); a lô",
+  "pos": "v",
+  "hsk": 1,
+  "hsk30": 2,
+  "measure": null,
+  "example": {
+   "zh": "请你喂鸡。",
+   "vi": "Bạn cho gà ăn nhé."
+  }
+ },
+ {
+  "zh": "西瓜",
+  "pinyin": "xīguā",
+  "vi": "dưa hấu",
+  "pos": "n",
+  "hsk": 2,
+  "hsk30": 4,
+  "measure": "个",
+  "example": {
+   "zh": "西瓜很好吃。",
+   "vi": "Dưa hấu rất ngon."
+  }
+ },
+ {
+  "zh": "种子",
+  "pinyin": "zhǒngzi",
+  "vi": "hạt giống",
+  "pos": "n",
+  "hsk": 6,
+  "hsk30": 3,
+  "measure": "包",
+  "example": {
+   "zh": "我要买西瓜种子。",
+   "vi": "Tôi muốn mua hạt dưa hấu."
+  }
+ },
+ {
+  "zh": "钓鱼",
+  "pinyin": "diào yú",
+  "vi": "câu cá",
+  "pos": "v",
+  "hsk": null,
+  "hsk30": null,
+  "measure": null,
+  "example": {
+   "zh": "我喜欢在河边钓鱼。",
+   "vi": "Tôi thích câu cá ở bờ sông."
+  }
+ },
+ {
+  "zh": "鱼",
+  "pinyin": "yú",
+  "vi": "con cá",
+  "pos": "n",
+  "hsk": 2,
+  "hsk30": 2,
+  "measure": "条",
+  "example": {
+   "zh": "我钓到了一条鱼。",
+   "vi": "Tôi câu được một con cá."
+  }
+ },
+ {
+  "zh": "条",
+  "pinyin": "tiáo",
+  "vi": "con, cái (lượng từ cho vật dài: cá, sông, đường)",
+  "pos": "m",
+  "hsk": 3,
+  "hsk30": 2,
+  "measure": null,
+  "example": {
+   "zh": "河里有很多条鱼。",
+   "vi": "Trong sông có nhiều con cá."
+  }
+ },
+ {
+  "zh": "拉",
+  "pinyin": "lā",
+  "vi": "kéo",
+  "pos": "v",
+  "hsk": 4,
+  "hsk30": 2,
+  "measure": null,
+  "example": {
+   "zh": "鱼上钩了，快拉！",
+   "vi": "Cá cắn câu rồi, kéo nhanh!"
+  }
+ },
+ {
+  "zh": "送",
+  "pinyin": "sòng",
+  "vi": "tặng; đưa",
+  "pos": "v",
+  "hsk": 2,
+  "hsk30": 1,
+  "measure": null,
+  "example": {
+   "zh": "我送你一个鸡蛋。",
+   "vi": "Tôi tặng bạn một quả trứng."
+  }
+ },
+ {
+  "zh": "牛奶",
+  "pinyin": "niúnǎi",
+  "vi": "sữa bò",
+  "pos": "n",
+  "hsk": 2,
+  "hsk30": 1,
+  "measure": "杯",
+  "example": {
+   "zh": "我每天喝一杯牛奶。",
+   "vi": "Mỗi ngày tôi uống một cốc sữa."
+  }
+ },
+ {
+  "zh": "收",
+  "pinyin": "shōu",
+  "vi": "thu, nhận; thu hoạch",
+  "pos": "v",
+  "hsk": 4,
+  "hsk30": 2,
+  "measure": null,
+  "example": {
+   "zh": "西瓜长大了，我们收西瓜吧。",
+   "vi": "Dưa lớn rồi, mình thu hoạch thôi."
+  }
+ },
+ {
+  "zh": "农场",
+  "pinyin": "nóngchǎng",
+  "vi": "nông trại",
+  "pos": "n",
+  "hsk": null,
+  "hsk30": null,
+  "measure": "个",
+  "example": {
+   "zh": "刘大叔在农场工作。",
+   "vi": "Chú Lưu làm việc ở nông trại."
+  }
+ },
+ {
+  "zh": "朋友",
+  "pinyin": "péngyou",
+  "vi": "bạn bè",
+  "pos": "n",
+  "hsk": 1,
+  "hsk30": 1,
+  "measure": "个",
+  "example": {
+   "zh": "我们是朋友。",
+   "vi": "Chúng ta là bạn bè."
+  }
+ },
+ {
+  "zh": "生日",
+  "pinyin": "shēngrì",
+  "vi": "sinh nhật",
+  "pos": "n",
+  "hsk": 2,
+  "hsk30": 1,
+  "measure": "个",
+  "example": {
+   "zh": "明天是我的生日。",
+   "vi": "Mai là sinh nhật tôi."
+  }
  }
 ]

@@ -1,3 +1,4 @@
+import { jobReady } from '../game/jobs';
 import { use, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useAnimations } from '@react-three/drei';
@@ -54,7 +55,7 @@ function useHasQuest(def: NpcDef) {
     if (def.role !== 'herbalist') return false;
     const job = JOBS.find((j) => j.id === s.jobs.active);
     // 王奶奶: dấu vàng khi có việc mới để nhận, hoặc khi đã hái đủ
-    return !job || (s.bag[job.item] ?? 0) >= job.count;
+    return !job || jobReady(job, s.bag);
   });
 }
 

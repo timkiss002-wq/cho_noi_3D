@@ -1,0 +1,12 @@
+[
+  {"id": "cai", "hanzi": "菜", "pinyin": "cài", "vi": "rau", "measure": "棵", "price": 3, "kind": "crop"},
+  {"id": "xigua", "hanzi": "西瓜", "pinyin": "xīguā", "vi": "dưa hấu", "measure": "个", "price": 8, "kind": "crop"},
+  {"id": "cai_zhongzi", "hanzi": "菜种子", "pinyin": "cài zhǒngzi", "vi": "hạt giống rau", "measure": "包", "price": 2, "kind": "seed", "grows": "cai"},
+  {"id": "xigua_zhongzi", "hanzi": "西瓜种子", "pinyin": "xīguā zhǒngzi", "vi": "hạt dưa hấu", "measure": "包", "price": 4, "kind": "seed", "grows": "xigua"},
+  {"id": "jidan", "hanzi": "鸡蛋", "pinyin": "jīdàn", "vi": "trứng gà", "measure": "个", "price": 3, "kind": "animal"},
+  {"id": "niunai", "hanzi": "牛奶", "pinyin": "niúnǎi", "vi": "sữa bò", "measure": "杯", "price": 5, "kind": "animal"},
+  {"id": "xiaoyu", "hanzi": "小鱼", "pinyin": "xiǎo yú", "vi": "cá nhỏ", "measure": "条", "price": 4, "kind": "fish"},
+  {"id": "dayu", "hanzi": "大鱼", "pinyin": "dà yú", "vi": "cá lớn", "measure": "条", "price": 10, "kind": "fish"},
+  {"id": "jinyu", "hanzi": "金鱼", "pinyin": "jīnyú", "vi": "cá vàng", "measure": "条", "price": 25, "kind": "fish"},
+  {"id": "yugan", "hanzi": "鱼竿", "pinyin": "yúgān", "vi": "cần câu", "measure": "根", "price": 10, "kind": "tool"}
+]

@@ -6,6 +6,7 @@ import { player } from '../characters/playerState';
 import { physics } from '../physics/current';
 import { groundHeight, segmentHit } from '../physics/world';
 import { npcPositions } from '../npc/registry';
+import { CAMERA_OCCLUDERS } from '../environments/layout';
 import { useGame } from '../store/gameStore';
 import { bird } from '../mount/birdRuntime';
 
@@ -87,7 +88,7 @@ export function ThirdPersonCamera() {
       const far: [number, number, number] = [
         target.x + dir[0] * cam.distance, target.y + dir[1] * cam.distance, target.z + dir[2] * cam.distance,
       ];
-      const t = segmentHit([target.x, target.y, target.z], far, physics.world.boxes);
+      const t = Math.min(segmentHit([target.x, target.y, target.z], far, physics.world.boxes), segmentHit([target.x, target.y, target.z], far, CAMERA_OCCLUDERS));
       const dist = Math.max(0.8, t * cam.distance - (t < 1 ? 0.3 : 0));
       desired.set(target.x + dir[0] * dist, target.y + dir[1] * dist, target.z + dir[2] * dist);
     }

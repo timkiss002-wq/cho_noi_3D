@@ -11,6 +11,7 @@ const GROUPS: [string, string[]][] = [
   ['朵', ['花']],
   ['杯', ['茶', '水', '咖啡', '豆浆', '牛奶']],
   ['本', ['书']],
+  ['条', ['鱼']],
 ];
 
 export function measureFor(noun: string): string {

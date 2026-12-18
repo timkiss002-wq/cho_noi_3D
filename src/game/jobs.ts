@@ -4,7 +4,30 @@ import { numZh, type Reply } from './stall';
 
 export interface JobDef {
   id: string; giver: string; item: string; count: number; reward: number; xp: number;
+  /** Việc nhiều món: thêm các món khác ngoài item/count (黄色的草药 + 蓝色的花) */
+  also?: { item: string; count: number }[];
   offer: { zh: string; vi: string }; where: { zh: string; vi: string };
+}
+
+/** Mọi món một việc cần. */
+export function jobNeeds(j: JobDef): { item: string; count: number }[] {
+  return [{ item: j.item, count: j.count }, ...(j.also ?? [])];
+}
+
+/** Đủ đồ để giao chưa. */
+export function jobReady(j: JobDef, bag: Bag): boolean {
+  return jobNeeds(j).every((n) => (bag[n.item] ?? 0) >= n.count);
+}
+
+/** Câu mở đầu khi người chơi quay lại gặp bà (theo kịch bản: 你找到草了吗？ → 找到了). */
+export function jobOpening(js: JobState, bag: Bag, jobs: JobDef[], gathers: GatherDef[]): Reply | null {
+  const j = jobs.find((x) => x.id === js.active);
+  if (!j) return null;
+  const names = jobNeeds(j).map((n) => gathers.find((g) => g.id === n.item)!);
+  const zh = names.map((g) => g.hanzi).join('和');
+  const vi = names.map((g) => g.vi).join(' và ');
+  if (jobReady(j, bag)) return { zh: `你找到${zh}了吗？`, vi: `Cháu tìm được ${vi} chưa?`, mood: 'asking', tip: 'Trả lời: 找到了 (zhǎodào le) hoặc 给你 (gěi nǐ).' };
+  return { zh: `${zh}找到了吗？${j.where.zh}`, vi: `Tìm được ${vi} chưa? ${j.where.vi}`, mood: 'asking' };
 }
 
 /** Túi đồ hái được: id cây → số lượng. */
@@ -56,23 +79,25 @@ export function jobStep(js: JobState, bag: Bag, intent: Intent, jobs: JobDef[], 
   }
 
   if (active) {
-    const g = G(active.item);
-    const have = bag[active.item] ?? 0;
-    if (intent.type === 'done' || intent.type === 'sell' || intent.type === 'thanks' && have >= active.count) {
-      if (have >= active.count) {
-        const nb = take(bag, active.item, active.count);
+    const needs = jobNeeds(active);
+    const ready = jobReady(active, bag);
+    if (intent.type === 'done' || intent.type === 'sell' || intent.type === 'thanks' && ready) {
+      if (ready) {
+        let nb = bag;
+        for (const n of needs) nb = take(nb, n.item, n.count);
         const nj: JobState = { ...js, active: null, offer: null, done: js.done + 1 };
         return {
           js: nj, bag: nb, coins: active.reward, xp: active.xp,
-          reply: { zh: `太好了！谢谢你！这是${numZh(active.reward)}块钱。`, vi: `Tốt quá! Cảm ơn cháu! Đây là ${active.reward} xu.`, mood: 'happy' },
+          reply: { zh: `太好了！给你${numZh(active.reward)}个金币。`, vi: `Tốt quá! Bà cho cháu ${active.reward} đồng vàng (金币).`, mood: 'happy' },
         };
       }
+      const miss = needs.filter((n) => (bag[n.item] ?? 0) < n.count);
       return {
         js, bag, ...none,
         reply: {
-          zh: `你有${have === 0 ? '零' : numZh(have)}${g.measure}${g.hanzi}，我要${cnt(active.count, g)}。`,
-          vi: `Cháu mới có ${have} ${g.vi}, bà cần ${active.count}.`, mood: 'asking',
-          tip: `Đi hái thêm: đến gần cây, giữ T và nói "${g.hanzi}".`,
+          zh: miss.map((n) => { const g = G(n.item); const have = bag[n.item] ?? 0; return `你有${have === 0 ? '零' : numZh(have)}${g.measure}${g.hanzi}，我要${cnt(n.count, g)}`; }).join('；') + '。',
+          vi: miss.map((n) => `mới có ${bag[n.item] ?? 0}/${n.count} ${G(n.item).vi}`).join('; ') + '.', mood: 'asking',
+          tip: `Đi hái thêm: đến gần cây, giữ T và nói "${G(miss[0].item).hanzi}".`,
         },
       };
     }
@@ -81,8 +106,8 @@ export function jobStep(js: JobState, bag: Bag, intent: Intent, jobs: JobDef[], 
     }
     return {
       js, bag, ...none,
-      reply: { zh: `我要${cnt(active.count, g)}。${active.where.zh}`, vi: `Bà cần ${active.count} ${g.vi}. ${active.where.vi}`, mood: 'asking',
-        tip: have >= active.count ? 'Cháu đủ rồi! Nói 给你 (gěi nǐ) để giao.' : undefined },
+      reply: { zh: `我要${needs.map((n) => cnt(n.count, G(n.item))).join('和')}。${active.where.zh}`, vi: `Bà cần ${needs.map((n) => `${n.count} ${G(n.item).vi}`).join(' và ')}. ${active.where.vi}`, mood: 'asking',
+        tip: ready ? 'Cháu đủ rồi! Nói 找到了 hoặc 给你 (gěi nǐ) để giao.' : undefined },
     };
   }
 

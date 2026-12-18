@@ -1,0 +1,22 @@
+[
+  {"npc": "wangnainai", "loves": ["jidan"], "likes": ["lanhua", "xigua", "niunai"],
+   "request": {"level": 2, "item": "xigua", "count": 1,
+     "ask": {"zh": "我们是朋友了。明天是我的生日，我想吃西瓜。你能送我一个西瓜吗？", "vi": "Chúng ta là bạn rồi. Mai là sinh nhật bà, bà muốn ăn dưa hấu. Cháu tặng bà một quả dưa hấu được không?"},
+     "thanks": {"zh": "西瓜！谢谢你！你是我的好朋友。", "vi": "Dưa hấu! Cảm ơn cháu! Cháu là bạn tốt của bà."},
+     "reward": {"coins": 30, "xp": 30}}},
+  {"npc": "liudashu", "loves": ["dayu"], "likes": ["xiaoyu", "niunai"],
+   "request": {"level": 2, "item": "dayu", "count": 1,
+     "ask": {"zh": "我很喜欢吃鱼，可是我没有时间钓鱼。你能送我一条大鱼吗？", "vi": "Bác rất thích ăn cá nhưng không có thời gian câu. Cháu tặng bác một con cá lớn được không?"},
+     "thanks": {"zh": "大鱼！太好了！晚上吃鱼！", "vi": "Cá lớn! Tuyệt quá! Tối nay ăn cá!"},
+     "reward": {"coins": 25, "xp": 30}}},
+  {"npc": "lishifu", "loves": ["xigua"], "likes": ["jidan", "cai"],
+   "request": {"level": 2, "item": "niunai", "count": 2,
+     "ask": {"zh": "我的孙子生病了，医生说要喝牛奶。你能送我两杯牛奶吗？", "vi": "Cháu nội bác bị ốm, bác sĩ bảo phải uống sữa. Cháu tặng bác hai cốc sữa bò được không?"},
+     "thanks": {"zh": "谢谢你！你真是好人。", "vi": "Cảm ơn cháu! Cháu thật tốt bụng."},
+     "reward": {"coins": 25, "xp": 30}}},
+  {"npc": "zhangayi", "loves": ["niunai"], "likes": ["jidan", "cai"]},
+  {"npc": "cunzhang", "loves": ["jinyu"], "likes": ["xigua", "dayu"]},
+  {"npc": "zhaolaoshi", "loves": ["lanhua"], "likes": ["niunai", "xigua"]},
+  {"npc": "chenyisheng", "loves": ["lingzhi"], "likes": ["huangcaoyao", "jidan"]},
+  {"npc": "xiaoming", "loves": ["jinyu"], "likes": ["xigua"]}
+]

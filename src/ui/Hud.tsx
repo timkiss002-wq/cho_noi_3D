@@ -1,3 +1,4 @@
+import { CROPS, plotGrowth, plotStage } from '../farm/farm';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { pinyinMarks } from '../nlu/display';
 import { levelProgress } from '../economy/level';
@@ -67,6 +68,13 @@ export function Hud() {
   const bag = useGame((s) => s.bag);
   const nearSpot = useGame((s) => s.nearSpot);
   const nearChest = useGame((s) => s.nearChest);
+  const nearFarm = useGame((s) => s.nearFarm);
+  const nearWater = useGame((s) => s.nearWater);
+  const fishing = useGame((s) => s.fishing.phase);
+  const farmPlot = useGame((s) => (s.nearFarm?.startsWith('plot:') ? s.farm.plots[Number(s.nearFarm.slice(5))] : null));
+  const hasRod = useGame((s) => (s.bag.yugan ?? 0) > 0);
+  const [, setTick] = useState(0);
+  useEffect(() => { if (!farmPlot?.wateredAt) return; const t = setInterval(() => setTick((n) => n + 1), 1000); return () => clearInterval(t); }, [farmPlot?.wateredAt]);
   const job = JOBS.find((j) => j.id === jobId);
   const storyAt = useGame((s) => s.story);
   const jobsDone = useGame((s) => s.jobs.done);
@@ -256,6 +264,19 @@ export function Hud() {
           <div className="prompt bird"><IconFeather size={16} /> <kbd>T</kbd> {zh(`${BIRD_NAME}，过来！`)}{reveal && <span className="py"> Xiǎo Yún, guòlái! (Tiểu Vân, lại đây!)</span>}</div>
         );
         if (nearChest) return <div className="prompt pick"><IconGift size={16} /> <kbd>T</kbd> {zh('打开宝箱')}{reveal && <span className="py"> dǎkāi bǎoxiāng · nói 打开</span>}</div>;
+        if (fishing === 'bite') return <div className="prompt pick bite"><kbd>T</kbd> {zh('拉！')}{reveal && <span className="py"> lā! (kéo!)</span>} · 鱼上钩了！</div>;
+        if (fishing === 'wait') return <div className="prompt"><kbd>T</kbd> chờ cá cắn câu… {zh('等一等')}</div>;
+        if (nearFarm === 'coop') return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh('喂鸡')}{reveal && <span className="py"> wèi jī (cho gà ăn → 鸡蛋)</span>}</div>;
+        if (nearFarm === 'cow') return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh('牛奶')}{reveal && <span className="py"> niúnǎi (lấy sữa bò)</span>}</div>;
+        if (farmPlot !== null && nearFarm) {
+          const st = plotStage(farmPlot, Date.now());
+          const crop = CROPS.find((c) => c.id === farmPlot.crop);
+          if (st === 'empty') return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh('种菜')} / {zh('种西瓜')}{reveal && <span className="py"> zhòng cài / zhòng xīguā (cần hạt giống)</span>}</div>;
+          if (st === 'seed') return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh('浇水')}{reveal && <span className="py"> jiāo shuǐ (tưới nước)</span>}</div>;
+          if (st === 'growing') return <div className="prompt"><IconLeaf size={16} /> {zh(crop!.zh)} {Math.round(plotGrowth(farmPlot, Date.now()) * 100)}%</div>;
+          return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh(`收${crop!.zh}`)}{reveal && <span className="py"> shōu {crop!.pinyin} (thu hoạch)</span>}</div>;
+        }
+        if (nearWater && !spotG) return <div className="prompt pick"><kbd>T</kbd> {zh('钓鱼')}{reveal && <span className="py"> diào yú (câu cá)</span>}{!hasRod && <> · cần {zh('鱼竿')} (李师傅)</>}</div>;
         if (spotG) return <div className="prompt pick"><IconLeaf size={16} /> <kbd>T</kbd> {zh(spotG.hanzi)}{reveal && <span className="py"> {spotG.pinyin} ({spotG.vi})</span>}</div>;
         if (gateArea) return <div className="prompt locked"><IconLock size={16} /> {gateArea.name} {zh(gateArea.zh)} · cần cấp {gateArea.requiredLevel}</div>;
         return null;
@@ -271,7 +292,7 @@ export function Hud() {
             </div>
             <dl>
               <dt>Đi lại</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy · chuột xoay, lăn gần/xa</dd>
-              <dt>Nói</dt><dd><kbd>E</kbd> trò chuyện · giữ <kbd>T</kbd> nói (hái cây, ăn, hỏi đường, gọi chim) · <kbd>R</kbd> nghe biển</dd>
+              <dt>Nói</dt><dd><kbd>E</kbd> trò chuyện · giữ <kbd>T</kbd> nói (hái cây, câu cá, trồng rau, ăn, hỏi đường, gọi chim) · <kbd>Enter</kbd> gõ lệnh thay micro · <kbd>R</kbd> nghe biển</dd>
               <dt>Học</dt><dd>giữ <kbd>Tab</kbd> xem pinyin + nghĩa · <kbd>K</kbd> tiến độ HSK · <kbd>J</kbd> sổ nhiệm vụ</dd>
               <dt>Đánh</dt><dd><kbd>F</kbd> đánh · <kbd>G</kbd> mạnh · <kbd>Q</kbd> né · <kbd>V</kbd> đỡ · <kbd>1</kbd>–<kbd>6</kbd> kỹ năng · <kbd>X</kbd> 药水</dd>
               <dt>Bay</dt><dd>gần chim: giữ <kbd>T</kbd> nói {zh('小云，过来')} rồi <kbd>E</kbd> cưỡi · <kbd>W</kbd> bay theo hướng nhìn</dd>

@@ -463,3 +463,29 @@ button.primary:hover { filter: brightness(1.08); }
 .dialogue .dl-quest.lesson .lesson-word [lang="zh-CN"] { color: #3a1408; font-family: var(--zh-brush); }
 .dialogue .dl-quest.lesson .py { color: #6e1a12; font-weight: 600; }
 .dialogue .dl-quest.lesson .q-sub, .dialogue .dl-quest.lesson small { color: var(--bamboo-ink-soft); }
+
+/* ---- 2026-12-18: thân thiết NPC, chấm phát âm, ô gõ lệnh ---- */
+.dl-name .friend { margin-left: 10px; font-size: 13px; color: #ff8fa3; letter-spacing: 1px; white-space: nowrap; }
+.dl-name .friend span { color: #f6ead0; margin-left: 4px; letter-spacing: 0; }
+.dl-bubble .reveal-vi { margin-top: 4px; opacity: .8; }
+.pron { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.pron.good { border-color: rgba(120,220,140,.6); }
+.pron.ok { border-color: rgba(255,207,74,.6); }
+.pron.retry { border-color: rgba(255,110,110,.6); }
+.pron-head { font-size: 13px; margin-bottom: 6px; }
+.pron-head .muted { font-size: 11px; opacity: .65; }
+.pron-syl { display: flex; flex-wrap: wrap; gap: 6px; }
+.pron-syl .syl { display: inline-flex; flex-direction: column; align-items: center; min-width: 42px; padding: 4px 6px; border-radius: 6px; background: rgba(120,220,140,.18); }
+.pron-syl .syl b { font-size: 20px; font-weight: 600; }
+.pron-syl .syl small { font-size: 11px; opacity: .85; }
+.pron-syl .syl .got { color: #ffb3b3; }
+.pron-syl .syl.tone { background: rgba(255,207,74,.22); }
+.pron-syl .syl.close { background: rgba(255,170,80,.22); }
+.pron-syl .syl.sound, .pron-syl .syl.missing { background: rgba(255,110,110,.24); }
+.friend-hint { margin-top: 6px; }
+.voicecmd .vc-type { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+.voicecmd .vc-type span { font-size: 13px; opacity: .85; }
+.voicecmd .vc-type input { font-size: 20px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(143,209,106,.7); background: rgba(0,0,0,.35); color: #fff; }
+.voicecmd { pointer-events: auto; }
+.hud .prompt.bite { border-color: #ff6b5a; font-size: 20px; animation: bitePulse .5s ease-in-out infinite alternate; }
+@keyframes bitePulse { from { box-shadow: 0 0 0 rgba(255,107,90,0); } to { box-shadow: 0 0 22px rgba(255,107,90,.8); } }

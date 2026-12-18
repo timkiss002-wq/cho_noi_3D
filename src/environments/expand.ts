@@ -28,6 +28,7 @@ export const EXPANDED: Record<string, { x: number; z: number; r: number }> = {
   F: { x: -6, z: 76, r: 13 },
   G: { x: 46, z: 12, r: 15 },
   H: { x: -60, z: 48, r: 14 },
+  K: { x: -38, z: 24, r: 13 },
 };
 
 /** Đảo cũ chứa điểm (x, z) — đảo nhỏ ngoài làng được ưu tiên vì A/V không dời. */
