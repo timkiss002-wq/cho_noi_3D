@@ -19,6 +19,9 @@ const look = new Vector3();
  * không xuyên qua nhà/quầy (cắt tia với hộp va chạm) và không chui xuống đất.
  * Khi hội thoại: lia qua vai nhân vật về phía NPC.
  */
+/** Chế độ camera tự do cho kịch bản chụp ảnh kiểm tra (?debug): bật thì camera đứng yên chỗ được đặt. */
+export const freeCam = { on: false };
+
 /** [lệch ngang, lùi sau, độ cao] của các góc máy khi nói chuyện. */
 const DIALOGUE_SHOTS: [number, number, number][] = [[1.4, 2.2, 2.0], [-1.4, 2.2, 2.0]];
 
@@ -60,7 +63,7 @@ export function ThirdPersonCamera() {
 
   useFrame((_, rawDt) => {
     const g = useGame.getState();
-    if (g.cinematic) return;
+    if (g.cinematic || freeCam.on) return;
     const dt = Math.min(rawDt, 0.05);
     const npc = g.dialogueNpc ? npcPositions.get(g.dialogueNpc) : undefined;
 

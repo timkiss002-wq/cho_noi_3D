@@ -233,6 +233,9 @@ export const WELL = { x: -33.4, z: 24.6 };
 /** Chỗ câu cá: dọc bờ sông làng (trừ cầu nhỏ), quanh hồ rừng và hồ trên trời */
 export const FISH_SIGN = { x: 9.5, z: 7.25, rot: 0 };
 
+/** Cây cổ thụ Hồn Sương: mốc cảnh xa phía bắc, sau đấu trường (chỉ là cảnh, không va chạm). */
+export const MOTHER_TREE = { x: 6, y: -6, z: -92, h: 72, r: 22 };
+
 export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 1.8];
 export const MARKER_HEIGHT = 2.6;
 
