@@ -156,7 +156,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <CombatSystem />
           <ThirdPersonCamera />
           <CinematicCamera />
-          {q.postfx !== 'none' && <PostFX light={q.postfx === 'light'} />}
+          {q.postfx !== 'none' && <PostFX light={q.postfx === 'light'} ao={q.ao} />}
         </Suspense>
       </Canvas>
       {started && <Hud />}

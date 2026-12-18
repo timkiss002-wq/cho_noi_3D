@@ -24,6 +24,7 @@ import { FarmLive, FarmStatic } from './Farm';
 import { SkyIslands } from './SkyIslands';
 import { AmbientBirds } from '../mount/AmbientBirds';
 import { LightPool } from './LightPool';
+import { ForestShafts, LumenMoths, RootVeins, SkyRays, TreeVeils } from './WorldDetail';
 import { DriftSpores, GlowMoss, GlowSteps, HangingVines, LumenBells, LumenFronds } from './Bioluminescence';
 import { StaticMerge } from './StaticMerge';
 import { rebuildPhysics } from '../physics/current';
@@ -78,6 +79,11 @@ export function World() {
       <HangingVines perMeter={q.vines} />
       <DriftSpores count={q.spores} />
       {q.steps && <GlowSteps />}
+      <TreeVeils perTree={q.veils} />
+      <RootVeins />
+      <SkyRays count={q.rays} />
+      <LumenMoths count={q.moths} />
+      <ForestShafts count={q.shafts} />
     </>
   );
 }

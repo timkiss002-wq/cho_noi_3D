@@ -29,7 +29,7 @@ export const BIO_COLORS: [number, number, number][] = [
   [1.9, 0.45, 1.5], // hồng sen
 ];
 
-const FOG = () => UniformsUtils.clone(UniformsLib.fog);
+export const FOG = () => UniformsUtils.clone(UniformsLib.fog);
 
 const INSTANCE_POS = /* glsl */ `
   #ifdef USE_INSTANCING
@@ -141,7 +141,7 @@ function plantMaterial(kind: 'frond' | 'bell') {
   });
 }
 
-function bioAttr(count: number, seed: number, palette: number[] = [0, 1, 2, 3]) {
+export function bioAttr(count: number, seed: number, palette: number[] = [0, 1, 2, 3]) {
   const rand = rng(seed);
   const a = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
@@ -355,12 +355,14 @@ export function GlowSteps() {
   return <instancedMesh ref={ref} args={[geo, mat, STEP_SLOTS]} frustumCulled={false} renderOrder={3} />;
 }
 
+/** Sợi sáng treo: vị trí gốc (đỉnh sợi), độ dài, góc xoay. Dùng cho dây leo mép đảo và rèm sáng dưới tán cây. */
+export interface Strand { x: number; y: number; z: number; len: number; rot: number }
+
 /** Dây leo rủ dưới mép đảo: hai tấm chéo, hạt sáng chảy dần xuống, đung đưa theo gió. */
 export function HangingVines({ perMeter }: { perMeter: number }) {
-  const ref = useRef<InstancedMesh>(null);
   const items = useMemo(() => {
     const rand = rng(404);
-    const out: { x: number; y: number; z: number; len: number; rot: number }[] = [];
+    const out: Strand[] = [];
     for (const i of ISLANDS) {
       const n = Math.round(i.r * Math.PI * 2 * perMeter);
       for (let k = 0; k < n; k++) {
@@ -371,25 +373,30 @@ export function HangingVines({ perMeter }: { perMeter: number }) {
     }
     return out;
   }, [perMeter]);
+  return <GlowStrands items={items} seed={919} />;
+}
+
+export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3], sway = 1 }: { items: Strand[]; seed: number; width?: number; palette?: number[]; sway?: number }) {
+  const ref = useRef<InstancedMesh>(null);
   const { geo, mat } = useMemo(() => {
-    const a = new PlaneGeometry(0.07, 1, 1, 12); a.translate(0, -0.5, 0);
+    const a = new PlaneGeometry(width, 1, 1, 12); a.translate(0, -0.5, 0);
     const b = a.clone(); b.rotateY(Math.PI / 2);
     const geo = mergeGeometries([a, b])!;
-    geo.setAttribute('aBio', bioAttr(items.length, 919, [0, 1, 2, 3]));
+    geo.setAttribute('aBio', bioAttr(items.length, seed, palette));
     const len = new Float32Array(items.length);
     items.forEach((v, i) => { len[i] = v.len; });
     geo.setAttribute('aLen', new InstancedBufferAttribute(len, 1));
     const mat = new ShaderMaterial({
       transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, fog: true,
-      uniforms: { ...FOG(), uTime: envTime, uGlow: glowU },
+      uniforms: { ...FOG(), uTime: envTime, uGlow: glowU, uSway: { value: sway } },
       vertexShader: /* glsl */ `
         attribute vec4 aBio; attribute float aLen; varying float vT; varying vec3 vCol; varying float vSeed; varying float vLen; varying float vX;
-        uniform float uTime;
+        uniform float uTime; uniform float uSway;
         #include <fog_pars_vertex>
         void main(){
           vT = -position.y; vCol = aBio.rgb; vSeed = aBio.a; vLen = aLen; vX = uv.x;
           vec3 p = position;
-          float k = pow(vT, 1.5);
+          float k = pow(vT, 1.5) * uSway;
           p.x += sin(uTime * 0.7 + vSeed * 20.0 + vT * 2.0) * 0.35 * k / max(aLen, 1.0) * 3.0;
           p.z += cos(uTime * 0.55 + vSeed * 13.0) * 0.25 * k / max(aLen, 1.0) * 3.0;
           vec4 mvPosition = viewMatrix * modelMatrix * instanceMatrix * vec4(p, 1.0);
@@ -410,7 +417,7 @@ export function HangingVines({ perMeter }: { perMeter: number }) {
         }`,
     });
     return { geo, mat };
-  }, [items]);
+  }, [items, seed, width, palette, sway]);
   const done = useRef(false);
   useFrame(() => {
     if (done.current || !ref.current) return;
