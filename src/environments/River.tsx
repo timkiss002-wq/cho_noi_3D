@@ -37,6 +37,10 @@ export function makeWaterMaterial(flow: [number, number], deep = '#1f5a6e', shal
         float fres = pow(1.0 - max(viewDir.y, 0.0), 3.0);
         col = mix(col, vec3(1.0,0.72,0.55), fres*0.45);
         col *= uDay;
+        // đêm: sinh vật phù du phát sáng trong dòng nước
+        float night = clamp((1.0 - uDay) / 0.78, 0.0, 1.0);
+        float plank = smoothstep(0.7, 0.92, fbm(vWorld.xz * 3.1 + uFlow * uTime * 0.9)) ;
+        col += (vec3(0.1, 0.95, 1.0) * plank * 1.6 + vec3(0.05, 0.25, 0.4) * (1.0 - edge)) * (0.15 + night);
         gl_FragColor = vec4(col, 0.88);
         #include <colorspace_fragment>
       }`,

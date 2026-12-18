@@ -1,3 +1,5 @@
+import { IconMic } from './icons';
+
 interface Props {
   supported: boolean;
   listening: boolean;
@@ -22,7 +24,7 @@ export function MicButton({ supported, listening, onDown, onUp }: Props) {
       onContextMenu={(e) => e.preventDefault()}
       aria-pressed={listening}
     >
-      <span className="mic-icon">🎤</span>
+      <span className="mic-icon"><IconMic size={20} /></span>
       {listening ? 'Đang nghe… thả ra để gửi' : 'Giữ để nói (hoặc giữ phím Space)'}
     </button>
   );

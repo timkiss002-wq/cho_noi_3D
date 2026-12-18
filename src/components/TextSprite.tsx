@@ -16,7 +16,7 @@ function useReadable(zh: string) {
 
 const FONT = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
 
-export function makeTextTexture(lines: { text: string; size: number; color: string; weight?: string }[], opts: { bg?: string; border?: string; pad?: number; width?: number } = {}) {
+export function makeTextTexture(lines: { text: string; size: number; color: string; weight?: string }[], opts: { bg?: string; border?: string; pad?: number; width?: number; outline?: string; glow?: string } = {}) {
   const c = document.createElement('canvas');
   const g = c.getContext('2d')!;
   const pad = opts.pad ?? 18;
@@ -34,6 +34,16 @@ export function makeTextTexture(lines: { text: string; size: number; color: stri
     g.roundRect(0, 0, c.width, c.height, 18);
     g.fill();
   }
+  if (opts.outline) {
+    // viền mảnh phát sáng (bảng tên kiểu huỳnh quang)
+    const grd = g.createLinearGradient(0, 0, c.width, c.height);
+    grd.addColorStop(0, opts.outline); grd.addColorStop(0.5, 'rgba(169,139,255,0.35)'); grd.addColorStop(1, 'rgba(255,111,216,0.6)');
+    g.strokeStyle = grd;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.roundRect(3, 3, c.width - 6, c.height - 6, 16);
+    g.stroke();
+  }
   if (opts.border) {
     g.strokeStyle = opts.border;
     g.lineWidth = 6;
@@ -45,7 +55,9 @@ export function makeTextTexture(lines: { text: string; size: number; color: stri
   for (const l of lines) {
     g.font = `${l.weight ?? 'bold'} ${l.size}px ${FONT}`;
     g.fillStyle = l.color;
+    if (opts.glow) { g.shadowColor = opts.glow; g.shadowBlur = l.size * 0.35; }
     g.fillText(l.text, c.width / 2, y);
+    g.shadowBlur = 0;
     y += l.size * 1.25;
   }
   const t = new CanvasTexture(c);
@@ -65,11 +77,11 @@ export function NameTag({ title, subtitle, position, height = 0.42, highlight = 
   if (!reveal) subtitle = undefined;
   const { texture, aspect } = useMemo(() => makeTextTexture(
     [
-      { text: title, size: 56, color: '#ffe9a8' },
-      ...(py ? [{ text: py, size: 32, color: '#bfe8ff', weight: '600' }] : []),
-      ...(subtitle ? [{ text: subtitle, size: 30, color: '#f4efe6', weight: '500' }] : []),
+      { text: title, size: 56, color: '#f2fcff' },
+      ...(py ? [{ text: py, size: 32, color: '#8fefff', weight: '600' }] : []),
+      ...(subtitle ? [{ text: subtitle, size: 30, color: '#dbe9f5', weight: '500' }] : []),
     ],
-    { bg: 'rgba(20,16,30,0.62)' },
+    { bg: 'rgba(5,12,30,0.62)', outline: 'rgba(95,240,255,0.75)', glow: 'rgba(95,240,255,0.9)', pad: 20 },
   ), [title, subtitle, py]);
   useEffect(() => () => texture.dispose(), [texture]);
   const h = height * (py ? 1.3 : 1);

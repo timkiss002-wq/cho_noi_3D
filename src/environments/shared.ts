@@ -8,6 +8,13 @@ export const wind = { value: 1 };
 /** Uniform dùng chung cho shader tự vẽ (cỏ, nước, thác): 0 = đêm, 1 = ngày. */
 export const dayU = { value: 1 };
 export const forestMood = { value: 0 };
+/**
+ * Độ phát quang của sinh vật/thực vật (0.35 ban ngày → ~1.3 đêm sâu trong rừng).
+ * Mọi shader phát sáng sinh học đọc chung uniform này để cả thế giới "thức dậy" khi trời tối.
+ */
+export const glowU = { value: 0.5 };
+/** Vị trí người chơi cho shader (cây cỏ sáng lên khi đi ngang qua). */
+export const playerU = { value: new Vector3() };
 /** Trạng thái trời hiện tại (Stage 4), cập nhật mỗi khung hình ở EnvironmentLighting. */
 export const sky = { day: 1, dusk: 0, rain: 0, cloud: 0, sunDir: new Vector3(0.7, 0.42, 0.45).normalize() };
 

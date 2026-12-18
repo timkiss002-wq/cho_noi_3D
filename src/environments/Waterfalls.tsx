@@ -29,7 +29,9 @@ const fallMaterial = () => new ShaderMaterial({
       float a = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
       a *= smoothstep(0.0, 0.25, vUv.y); // tan vào mây/sương ở đáy
       vec3 col = mix(vec3(0.40,0.62,0.68), vec3(0.90,0.95,0.97), streak*0.75 + fine*0.3);
-      gl_FragColor = vec4(col * uDay, a * (0.42 + streak*0.4));
+      float night = clamp((1.0 - uDay) / 0.78, 0.0, 1.0);
+      vec3 glow = mix(vec3(0.1,0.9,1.0), vec3(0.55,0.35,1.0), vUv.x) * smoothstep(0.55, 0.85, fine * 0.6 + streak * 0.6) * (0.25 + night * 1.4);
+      gl_FragColor = vec4(col * uDay + glow, a * (0.42 + streak*0.4));
       #include <colorspace_fragment>
     }`,
 });
