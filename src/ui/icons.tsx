@@ -41,3 +41,6 @@ export const IconFeather = ({ size, className }: P) => (
 export const IconChat = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><path d="M4 5h16v11H9l-5 4Z" fill="currentColor" fillOpacity=".15" /></svg>
 );
+export const IconMic = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fillOpacity=".25" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" /></svg>
+);

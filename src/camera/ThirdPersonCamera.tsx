@@ -19,6 +19,9 @@ const look = new Vector3();
  * không xuyên qua nhà/quầy (cắt tia với hộp va chạm) và không chui xuống đất.
  * Khi hội thoại: lia qua vai nhân vật về phía NPC.
  */
+/** [lệch ngang, lùi sau, độ cao] của các góc máy khi nói chuyện. */
+const DIALOGUE_SHOTS: [number, number, number][] = [[1.4, 2.2, 2.0], [-1.4, 2.2, 2.0]];
+
 export function ThirdPersonCamera() {
   const { camera, gl } = useThree();
   const smoothLook = useRef(new Vector3().copy(player.pos));
@@ -67,13 +70,20 @@ export function ThirdPersonCamera() {
       const dz = npc.z - player.pos.z;
       const d = Math.hypot(dx, dz) || 1;
       target.set(player.pos.x + dx * 0.7, player.pos.y + 1.4, player.pos.z + dz * 0.7);
-      desired.set(
-        player.pos.x - (dx / d) * 2.2 + (-dz / d) * 1.4,
-        player.pos.y + 2.0,
-        player.pos.z - (dz / d) * 2.2 + (dx / d) * 1.4,
-      );
-      const t = segmentHit([target.x, target.y, target.z], [desired.x, desired.y, desired.z], physics.world.boxes);
-      if (t < 1) desired.lerpVectors(target, desired, Math.max(0.15, t - 0.08));
+      // Thử vai phải, vai trái, rồi góc cao; chọn góc ít bị quầy/nhà che nhất để nón người chơi không chắn khung hình.
+      let best = -1;
+      for (const [side, back, up] of DIALOGUE_SHOTS) {
+        const cx = player.pos.x - (dx / d) * back + (-dz / d) * side;
+        const cy = player.pos.y + up;
+        const cz = player.pos.z - (dz / d) * back + (dx / d) * side;
+        const t = segmentHit([target.x, target.y, target.z], [cx, cy, cz], physics.world.boxes);
+        if (t > best + 0.05) {
+          best = t;
+          desired.set(cx, cy, cz);
+          if (t < 1) desired.lerpVectors(target, desired, Math.max(0.15, t - 0.08));
+        }
+        if (t >= 1) break;
+      }
     } else if (bird.mode === 'riding') {
       // Bay: camera lùi xa hơn, không cắt tia nhà cửa; nhìn hơi phía trước chim
       target.set(player.pos.x, player.pos.y + 1.0, player.pos.z);

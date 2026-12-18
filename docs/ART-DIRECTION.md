@@ -53,3 +53,6 @@
 | nấm tím, dương xỉ, cây bóng đèn, dây leo | chỉ trang trí | không có hạt lấp lánh vàng |
 
 Mọi chỗ hái được có 3 đốm lấp lánh vàng bay vòng, nên người chơi phân biệt được với cây trang trí.
+
+## Huỳnh Quang (2026-12-18)
+Lớp phát quang sinh học (thiết kế riêng, không dùng tài sản phim nào): bảng màu HDR `BIO_COLORS` trong `src/environments/Bioluminescence.tsx` (lam ngọc, ngọc bích, tím, hồng sen). Mọi shader phát quang đọc `glowU` (shared.ts): ~0.35 ban ngày, ~1.1+ ban đêm hoặc trong rừng; `playerU` cho hiệu ứng cây sáng lên khi đi ngang. Số lượng theo mức đồ họa: `fronds/bells/moss/spores/vines/steps` trong `src/settings/quality.ts`. Giao diện: token `--lm-*` trong `src/ui/theme-lumen.css`.
