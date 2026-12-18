@@ -123,3 +123,16 @@ Chuẩn từ vựng: HSK 3.0 (2021), xem `docs/HSK.md`.
 - [ ] Hội thoại (DialoguePanel) và menu tạm dừng theo tông HUD mới
 - [x] Đảo rộng hơn (expand.ts), sổ học thẻ tre, nón lá/khăn/ống tre cho người chơi, NPC hán phục mặt chi tiết
 - [ ] Bài học dạng cuộn thẻ tre của luồng HSK có thể dùng lại class `.bamboo` / biến CSS `--bamboo-bg`
+
+## Hoàn thiện tự động (2026-12-18, xong bản đầu)
+- [x] 王奶奶 đúng kịch bản đặc tả (你找到草了吗？/ 找到了 / 给你十二个金币), việc nhiều món 黄色的草药 + 蓝色的花
+- [x] 农场: đảo K, ruộng, gà, bò, 刘大叔 + 3 nhiệm vụ, mua hạt / bán nông sản
+- [x] 河边: câu cá (钓鱼 → 拉), 李师傅 + nhiệm vụ 钓三条鱼, cá bán được
+- [x] Thân thiết NPC + quà + nhiệm vụ quan hệ (王奶奶, 刘大叔, 李师傅)
+- [x] Chấm phát âm theo âm tiết (ước lượng từ chữ máy nghe được)
+- [x] Giảm dần trợ giúp tiếng Việt theo cấp HSK
+- [x] Ô gõ lệnh ngoài hội thoại (Enter)
+- [x] Tách gói JS, mô hình robot tải động; camera lúc vào game
+- [ ] Bài thi lên cấp HSK có giao diện (GĐ2 giáo trình)
+- [ ] Nhiệm vụ hằng ngày nông trại / câu cá trên bảng tin
+- [ ] Đo FPS trên GPU thật

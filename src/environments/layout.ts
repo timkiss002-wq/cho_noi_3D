@@ -190,6 +190,10 @@ export const TRAINING = { x: -15.2, z: 10.2, r: 2.6, rack: { x: -12.6, z: 11.4, 
 
 /** Cổng chào 牌坊 新手村 ở đầu cầu nhỏ qua sông (lối vào làng từ phía rừng) */
 export const VILLAGE_GATE = { x: -1, z: 7.25, rot: 0, width: 5.2 };
+/** Hộp chỉ dành cho camera (người chơi đi qua được): biển và mái cổng làng che nhân vật khi camera ở sau cổng. */
+export const CAMERA_OCCLUDERS: Box[] = [
+  { minX: VILLAGE_GATE.x - VILLAGE_GATE.width / 2 - 0.6, maxX: VILLAGE_GATE.x + VILLAGE_GATE.width / 2 + 0.6, minZ: VILLAGE_GATE.z - 0.45, maxZ: VILLAGE_GATE.z + 0.45, minY: 1.85, maxY: 4.3 },
+];
 export const VILLAGE_GATE_POSTS: number[] = [-0.5, -1 / 6, 1 / 6, 0.5].map((k) => VILLAGE_GATE.x + k * VILLAGE_GATE.width);
 
 /** Đe và lò của 铁匠 */
@@ -229,7 +233,7 @@ export const WELL = { x: -33.4, z: 24.6 };
 /** Chỗ câu cá: dọc bờ sông làng (trừ cầu nhỏ), quanh hồ rừng và hồ trên trời */
 export const FISH_SIGN = { x: 9.5, z: 7.25, rot: 0 };
 
-export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 5.2];
+export const PLAYER_SPAWN: [number, number, number] = [-1, 0, 1.8];
 export const MARKER_HEIGHT = 2.6;
 
 function boxAround(x: number, z: number, w: number, d: number, rot: number, minY: number, maxY: number): Box {

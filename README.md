@@ -24,7 +24,8 @@ npm run preview    # chạy thử bản build
 | E | Nói chuyện với NPC ở gần |
 | C | Bật/tắt camera điện ảnh (bay quanh các đảo) |
 | R | Khi nhìn vào biển hiệu/tên ở gần: nghe đọc mẫu |
-| Giữ T | Micro chung ngoài hội thoại: đứng cạnh cây thì nói tên cây để hái (草, 黄色的草药, 蓝色的花); 我要吃包子 để ăn; 这个汉字是什么意思？ để hỏi nghĩa biển đang nhìn |
+| Giữ T | Micro chung ngoài hội thoại: đứng cạnh cây thì nói tên cây để hái (草, 黄色的草药, 蓝色的花); ở bờ nước nói 钓鱼 rồi 拉 khi cá cắn; ở ruộng nói 种菜 / 种西瓜 / 浇水 / 收; cạnh gà 喂鸡, cạnh bò 牛奶; 我要吃包子 để ăn; 这个汉字是什么意思？ để hỏi nghĩa biển đang nhìn |
+| Enter | Ô gõ lệnh tiếng Trung (cùng luật với giữ T) khi không dùng được micro |
 | F / chuột trái (khi đã khóa chuột) | Đánh thường |
 | G | Đánh mạnh (tốn thể lực, chậm hơn, sát thương ×2.2) |
 | Q | Lướt né (không mất máu trong 0,35 giây) |
@@ -40,7 +41,7 @@ npm run preview    # chạy thử bản build
 3. Giữ nút micro (hoặc Space) và nói 包子, hoặc gõ 包子. 老板 lấy 1 bánh bao và hỏi 要几个？. Nói 就这些 để xong nhiệm vụ 1 (+20 xu, +20 XP).
 4. Nhiệm vụ 2: 我要两个包子和一杯豆浆, rồi 就这些. Lúc này đạt cấp 2, cổng 商业街 mở và bạn đi qua cầu đá sang đảo tháp chùa được.
 5. Thử nói nhầm (我要饺子) rồi sửa (不是，我要包子); nói linh tinh để thấy 老板 nghiêng đầu hỏi 你说什么？
-6. Đi ra sau quầy gặp **王奶奶** (bà tóc bạc). E → nói 你好 → bà nhờ hái 5 棵草 → nói 好的. Đến các bụi cỏ có vòng sáng, giữ T nói 草 (mỗi lần máy đọc lại 草). Đủ 5 thì về nói 给你 (+12 xu, +10 XP). Việc kế tiếp là 黄色的草药 (sau cây lớn), rồi 蓝色的花. Nói thiếu 草药 thì bà nhắc nói đủ tên; nói nhầm cây thì được sửa.
+6. Đi ra sau quầy gặp **王奶奶** (bà tóc bạc). E → nói 你好 → bà nhờ hái 5 棵草 → nói 好的. Đến các bụi cỏ có vòng sáng, giữ T nói 草 (mỗi lần máy đọc lại 草). Đủ 5 thì quay lại, bà hỏi 你找到草了吗？, trả lời 找到了 (hoặc 给你) → 太好了！给你十二个金币。(+12 xu, +10 XP). Việc kế tiếp: 请帮我找黄色的草药和蓝色的花 (3 thảo dược vàng + 2 hoa xanh). Nói thiếu 草药 thì bà nhắc nói đủ tên; nói nhầm cây thì được sửa.
 7. Thanh 🍚 giảm dần (~8 phút từ đầy về 0). Mua 包子 ở quầy (trả xu khi nói 就这些), rồi giữ T nói 我要吃包子 hoặc Esc → Ăn. Đói dưới 25 không chạy được, về 0 thì đi chậm.
 8. Esc → Đồ họa: Thấp. Kiểm tra cảnh vẫn mượt trên máy yếu. Nhấn C để xem camera điện ảnh.
 
@@ -148,10 +149,18 @@ Xem `src/assets/models/LICENSES.md`. Nhân vật người chơi và 小明 dùng
 
 ## Chuẩn từ vựng
 
-HSK 3.0 (2021), xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cấp HSK 3.0 của từng từ, kiểm thử đối chiếu với danh sách nguồn.
+HSK 2.0 là chuẩn chính (từ 2026-12-13), HSK 3.0 (2021) chỉ để tham khảo; xem [docs/HSK.md](docs/HSK.md). Từ điển game `src/data/vocab.json` ghi cả `hsk` (2.0) và `hsk30`, kiểm thử đối chiếu với danh sách nguồn.
+
+## Nông trại, câu cá, thân thiết NPC (2026-12-18)
+
+- **农场** (đảo K, cầu từ xóm tây V): 刘大叔 dạy 种 / 菜 / 浇水 rồi giao 3 việc (种菜 → 找四个鸡蛋 → 种西瓜). Mua hạt: 我要买两包西瓜种子. Đứng cạnh ô ruộng giữ T: 种菜 → 浇水 → chờ (rau 1 phút, dưa 2 phút thật) → 收菜. Chuồng gà 喂鸡 (2 鸡蛋), bò 牛奶 (1 杯), nghỉ 90 giây. Bán lại: 我想卖鸡蛋.
+- **河边 câu cá**: 李师傅 bên sông dạy 钓鱼 / 鱼 / 条 / 拉, tặng 鱼竿 (hoặc mua 10 xu). Ở bờ sông, hồ rừng, hồ trên trời: giữ T nói 钓鱼, phao nổi; khi hiện 鱼上钩了 thì nói 拉 trong 5 giây → 小鱼 / 大鱼 / 金鱼 (60/30/10%). Kéo sớm hoặc muộn thì cá chạy.
+- **Thân thiết 好感度**: chào mỗi ngày +1, xong việc +3, tặng quà 送你一个鸡蛋 +1/+3/+5 theo sở thích (mỗi ngày một lần). Bậc 陌生人 → 认识 (5) → 朋友 (15) → 好朋友 (30), hiện bằng tim cạnh tên NPC. Tới 朋友, 王奶奶 / 刘大叔 / 李师傅 nhờ một việc riêng (tặng 西瓜 / 大鱼 / 两杯牛奶) có thưởng.
+- **Chấm phát âm** (src/nlu/pronounce.ts): khi nhắc lại từ mới bằng micro, so từng âm tiết câu mẫu với chữ máy nghe được (có thanh): đúng / sai thanh / gần đúng (phụ âm, vần) / sai / thiếu, điểm 0–100. Đây là ước lượng từ chữ máy nhận ra, không phải phân tích sóng âm.
+- **Giảm dần tiếng Việt**: theo cấp HSK đang học: HSK 1–2 hiện pinyin + nghĩa; HSK 3 ẩn nghĩa (nút Xem nghĩa); HSK 4+ chỉ chữ Hán. Cài đặt "luôn hiện" thắng.
 
 ## Giới hạn hiện tại
 
 - Va chạm là va chạm cơ bản (hộp/tròn trên mặt phẳng, cầu dốc tuyến tính), chưa dùng engine vật lý.
-- So pinyin bỏ qua thanh điệu: game kiểm tra "nói để người ta hiểu", chưa chấm phát âm.
+- Hiểu câu vẫn so pinyin bỏ qua thanh điệu ("nói để người ta hiểu"); chấm phát âm chỉ dựa trên chữ máy nhận được, không có mô hình âm học.
 - Chưa có Supabase; `supabase/migrations/0001_init.sql` chỉ là bản nháp. Tiến độ lưu ở localStorage.
