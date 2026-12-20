@@ -17,7 +17,7 @@ import { NoticeBoard } from '../review/NoticeBoard';
 import { ShopGame } from '../minigames/ShopGame';
 import { RiddleGame } from '../minigames/RiddleGame';
 import { PkGame } from '../arena/PkGame';
-import { ThirdPersonCamera } from '../camera/ThirdPersonCamera';
+import { freeCam, ThirdPersonCamera } from '../camera/ThirdPersonCamera';
 import { CinematicCamera } from '../camera/CinematicCamera';
 import { PostFX } from '../components/PostFX';
 import { Hud } from '../ui/Hud';
@@ -40,7 +40,7 @@ import { useAmbience } from '../audio/ambience';
 
 // Móc kiểm thử tự động: chỉ bật khi URL có ?debug
 if (typeof location !== 'undefined' && location.search.includes('debug')) {
-  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions, cam, bird, birdCommand, mountBird };
+  (window as unknown as Record<string, unknown>).__cn = { player, useGame, combat: combatRuntime, npcPos: npcPositions, cam, bird, birdCommand, mountBird, freeCam };
 }
 
 export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => void; hidden?: boolean }) {

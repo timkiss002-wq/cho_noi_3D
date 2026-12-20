@@ -56,3 +56,6 @@ Mọi chỗ hái được có 3 đốm lấp lánh vàng bay vòng, nên ngườ
 
 ## Huỳnh Quang (2026-12-18)
 Lớp phát quang sinh học (thiết kế riêng, không dùng tài sản phim nào): bảng màu HDR `BIO_COLORS` trong `src/environments/Bioluminescence.tsx` (lam ngọc, ngọc bích, tím, hồng sen). Mọi shader phát quang đọc `glowU` (shared.ts): ~0.35 ban ngày, ~1.1+ ban đêm hoặc trong rừng; `playerU` cho hiệu ứng cây sáng lên khi đi ngang. Số lượng theo mức đồ họa: `fronds/bells/moss/spores/vines/steps` trong `src/settings/quality.ts`. Giao diện: token `--lm-*` trong `src/ui/theme-lumen.css`.
+
+## Trời bay (2026-12-18)
+Lớp xa giữa: đảo bay trang trí (`Skyland.tsx`, `makeIslets` tránh đảo chơi được và cây mẹ; test trong `skyland.test.ts`), biển mây y=-22, cây mẹ `MOTHER_TREE` (6,-6,-92) cao 72 m là mốc nhìn thấy từ làng. Lớp sinh vật: `SkyJellies.tsx` ("đèn mây", 1 draw call, chuyển động trên GPU). Sợi sáng dùng `GlowStrands` với `base` thấp cho rèm dài để không thành "mưa". Số lượng: `islets/driftRocks/fans/coils/motherStrands/jellies` trong quality.ts. Instanced mesh phải đặt ma trận theo `done.current === geo` (không dùng cờ boolean) vì useMemo có thể dựng lại geometry.

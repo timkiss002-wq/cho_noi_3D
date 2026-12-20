@@ -237,13 +237,13 @@ export function LumenMoths({ count }: { count: number }) {
     });
     return { geo, mat };
   }, [count]);
-  const done = useRef(false);
+  const done = useRef<unknown>(null);
   useFrame(() => {
-    if (done.current || !ref.current) return;
+    if (done.current === geo || !ref.current) return;
     const o = new Object3D();
     anchors.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix); });
     ref.current.instanceMatrix.needsUpdate = true;
-    done.current = true;
+    done.current = geo;
   });
   if (!count) return null;
   return <instancedMesh ref={ref} args={[geo, mat, count]} frustumCulled={false} />;
@@ -283,10 +283,10 @@ export function ForestShafts({ count }: { count: number }) {
     });
     return { geo, mat };
   }, []);
-  const done = useRef(false);
+  const done = useRef<unknown>(null);
   useFrame(() => {
     mat.uniforms.uDay.value = sky.day;
-    if (done.current || !ref.current) return;
+    if (done.current === geo || !ref.current) return;
     const o = new Object3D();
     spots.forEach((s, i) => {
       o.position.set(s.x, s.y, s.z);
@@ -296,7 +296,7 @@ export function ForestShafts({ count }: { count: number }) {
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
-    done.current = true;
+    done.current = geo;
   });
   if (!count) return null;
   return <instancedMesh ref={ref} args={[geo, mat, count]} frustumCulled={false} renderOrder={4} />;

@@ -154,11 +154,11 @@ export function bioAttr(count: number, seed: number, palette: number[] = [0, 1, 
 
 /** Đảo rừng (E/F) được rải dày hơn và cây to hơn. */
 const FOREST_IDS = new Set(['E', 'F']);
-function inForest(x: number, z: number) {
+export function inForest(x: number, z: number) {
   return ISLANDS.some((i) => FOREST_IDS.has(i.id) && Math.hypot(x - i.x, z - i.z) < i.r);
 }
 
-function forestBiased(count: number, seed: number) {
+export function forestBiased(count: number, seed: number) {
   // 55% điểm ở rừng, phần còn lại rải khắp đảo
   const all = scatter(count * 3, seed, true);
   const forest = all.filter(([x, , z]) => inForest(x, z));
@@ -176,9 +176,9 @@ export function LumenFronds({ count }: { count: number }) {
     return { geo, mat: plantMaterial('frond') };
   }, [pts]);
   const n = pts.length;
-  const done = useRef(false);
+  const done = useRef<unknown>(null);
   useFrame(() => {
-    if (done.current || !ref.current) return;
+    if (done.current === geo || !ref.current) return;
     const o = new Object3D();
     const rand = rng(97);
     pts.forEach(([x, y, z], i) => {
@@ -191,7 +191,7 @@ export function LumenFronds({ count }: { count: number }) {
     });
     ref.current.instanceMatrix.needsUpdate = true;
     ref.current.computeBoundingSphere();
-    done.current = true;
+    done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, n]} frustumCulled={false} />;
 }
@@ -225,9 +225,9 @@ export function LumenBells({ count }: { count: number }) {
     geo.setAttribute('aBio', bioAttr(pts.length, 59, [2, 3, 0]));
     return { geo, mat: plantMaterial('bell') };
   }, [pts]);
-  const done = useRef(false);
+  const done = useRef<unknown>(null);
   useFrame(() => {
-    if (done.current || !ref.current) return;
+    if (done.current === geo || !ref.current) return;
     const o = new Object3D();
     const rand = rng(13);
     pts.forEach(([x, y, z], i) => {
@@ -239,7 +239,7 @@ export function LumenBells({ count }: { count: number }) {
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
-    done.current = true;
+    done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, pts.length]} frustumCulled={false} />;
 }
@@ -278,9 +278,9 @@ export function GlowMoss({ count }: { count: number }) {
     });
     return { geo, mat };
   }, [pts]);
-  const done = useRef(false);
+  const done = useRef<unknown>(null);
   useFrame(() => {
-    if (done.current || !ref.current) return;
+    if (done.current === geo || !ref.current) return;
     const o = new Object3D();
     const rand = rng(5);
     pts.forEach(([x, y, z], i) => {
@@ -292,7 +292,7 @@ export function GlowMoss({ count }: { count: number }) {
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
-    done.current = true;
+    done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, pts.length]} frustumCulled={false} renderOrder={2} />;
 }
@@ -376,7 +376,7 @@ export function HangingVines({ perMeter }: { perMeter: number }) {
   return <GlowStrands items={items} seed={919} />;
 }
 
-export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3], sway = 1 }: { items: Strand[]; seed: number; width?: number; palette?: number[]; sway?: number }) {
+export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3], sway = 1, base = 0.18 }: { items: Strand[]; seed: number; width?: number; palette?: number[]; sway?: number; base?: number }) {
   const ref = useRef<InstancedMesh>(null);
   const { geo, mat } = useMemo(() => {
     const a = new PlaneGeometry(width, 1, 1, 12); a.translate(0, -0.5, 0);
@@ -388,7 +388,7 @@ export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3],
     geo.setAttribute('aLen', new InstancedBufferAttribute(len, 1));
     const mat = new ShaderMaterial({
       transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, fog: true,
-      uniforms: { ...FOG(), uTime: envTime, uGlow: glowU, uSway: { value: sway } },
+      uniforms: { ...FOG(), uTime: envTime, uGlow: glowU, uSway: { value: sway }, uBase: { value: base } },
       vertexShader: /* glsl */ `
         attribute vec4 aBio; attribute float aLen; varying float vT; varying vec3 vCol; varying float vSeed; varying float vLen; varying float vX;
         uniform float uTime; uniform float uSway;
@@ -404,23 +404,24 @@ export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3],
           #include <fog_vertex>
         }`,
       fragmentShader: /* glsl */ `
-        varying float vT; varying vec3 vCol; varying float vSeed; varying float vLen; varying float vX; uniform float uTime; uniform float uGlow;
+        varying float vT; varying vec3 vCol; varying float vSeed; varying float vLen; varying float vX; uniform float uTime; uniform float uGlow; uniform float uBase;
         #include <fog_pars_fragment>
         void main(){
           float edge = smoothstep(0.5, 0.0, abs(vX - 0.5));
           float bead = pow(0.5 + 0.5 * sin(vT * vLen * 2.4 - uTime * 2.0 + vSeed * 30.0), 10.0);
           float tipFade = smoothstep(1.0, 0.75, vT);
           float tip = smoothstep(0.88, 1.0, vT) * 1.5;
-          float a = edge * (0.18 + bead * 0.9 + tip) * tipFade * (0.25 + uGlow);
+          float a = edge * (uBase + bead * 0.9 + tip) * tipFade * (0.1 + uGlow * 0.9);
           gl_FragColor = vec4(vCol * a, 1.0);
           #include <fog_fragment>
         }`,
     });
     return { geo, mat };
-  }, [items, seed, width, palette, sway]);
-  const done = useRef(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, seed, width, palette.join(), sway, base]);
+  const done = useRef<unknown>(null);
   useFrame(() => {
-    if (done.current || !ref.current) return;
+    if (done.current === geo || !ref.current) return;
     const o = new Object3D();
     items.forEach((v, i) => {
       o.position.set(v.x, v.y, v.z);
@@ -430,7 +431,7 @@ export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3],
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
-    done.current = true;
+    done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, items.length]} frustumCulled={false} />;
 }

@@ -24,6 +24,9 @@ import { FarmLive, FarmStatic } from './Farm';
 import { SkyIslands } from './SkyIslands';
 import { AmbientBirds } from '../mount/AmbientBirds';
 import { LightPool } from './LightPool';
+import { CoilTorches, FanLeaves, GlowLilies, WakeSpores } from './Undergrowth';
+import { CloudSea, DriftingRocks, FloatingIslets, MotherTree, StoneArches } from './Skyland';
+import { SkyJellies } from './SkyJellies';
 import { ForestShafts, LumenMoths, RootVeins, SkyRays, TreeVeils } from './WorldDetail';
 import { DriftSpores, GlowMoss, GlowSteps, HangingVines, LumenBells, LumenFronds } from './Bioluminescence';
 import { StaticMerge } from './StaticMerge';
@@ -83,7 +86,17 @@ export function World() {
       <RootVeins />
       <SkyRays count={q.rays} />
       <LumenMoths count={q.moths} />
+      <SkyJellies count={q.jellies} />
+      <WakeSpores count={q.wake} />
+      <GlowLilies on={!low} />
       <ForestShafts count={q.shafts} />
+      <FloatingIslets count={q.islets} low={low} />
+      <StoneArches low={low} />
+      <DriftingRocks count={q.driftRocks} />
+      <CloudSea />
+      <MotherTree strands={q.motherStrands} />
+      <FanLeaves count={q.fans} />
+      <CoilTorches count={q.coils} />
     </>
   );
 }

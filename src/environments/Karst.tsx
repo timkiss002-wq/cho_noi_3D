@@ -1,4 +1,5 @@
-import { ISLANDS } from './layout';
+import { ISLANDS, MOTHER_TREE } from './layout';
+import { ARCHES } from './Skyland';
 import { useMemo } from 'react';
 import { BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -146,6 +147,10 @@ export function KarstLandscape({ detail = 1 }: { detail?: number }) {
         const r = ring.r[0] + rand() * (ring.r[1] - ring.r[0]);
         // Không để cột đá đâm vào đảo chơi được (rừng sâu F ở xa tâm): đẩy cột ra xa hơn
         d = clearRadius(a, d, r * 1.5 + 6);
+        // chừa chỗ cho cây cổ thụ Hồn Sương
+        if (Math.hypot(Math.cos(a) * d - MOTHER_TREE.x, Math.sin(a) * d - 10 - MOTHER_TREE.z) < MOTHER_TREE.r + r + 18) continue;
+        // chừa chỗ cho vòm đá
+        if (ARCHES.some((A) => Math.hypot(Math.cos(a) * d - A.x, Math.sin(a) * d - 10 - A.z) < A.span * 0.6 + r + 4)) continue;
         // Chân cột chìm trong biển mây bên dưới các đảo
         parts.push(place(pillarGeometry(h, r, 100 + parts.length + ring.d), Math.cos(a) * d, -45 + rand() * 6, Math.sin(a) * d - 10, rand() * 6));
       }
@@ -157,6 +162,7 @@ export function KarstLandscape({ detail = 1 }: { detail?: number }) {
       const d0 = 75 + rand() * 45;
       const r = 4 + rand() * 6;
       const d = clearRadius(a, d0, r * 2 + 6);
+      if (Math.hypot(Math.cos(a) * d - MOTHER_TREE.x, Math.sin(a) * d - 10 - MOTHER_TREE.z) < MOTHER_TREE.r + r + 14) continue;
       hang.push(place(hangingGeometry(r, r * (2.4 + rand() * 1.5), 900 + i), Math.cos(a) * d, 18 + rand() * 26, Math.sin(a) * d - 10, rand() * 6));
     }
     out.push(haze(mergeGeometries(hang)!, 0.25));
