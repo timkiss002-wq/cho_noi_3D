@@ -1,3 +1,4 @@
+import { LocalMerge, markLive } from '../environments/StaticMerge';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Billboard } from '@react-three/drei';
@@ -26,7 +27,7 @@ function Beast({ m }: { m: Monster }) {
   const legs = useRef<(Group | null)[]>([]);
   const hpFill = useRef<Mesh>(null);
   const hpGroup = useRef<Group>(null);
-  const mats = useMemo(() => ({
+  const mats = useMemo(() => markLive({
     body: new MeshStandardMaterial({ color: look.body, roughness: 0.8 }),
     belly: new MeshStandardMaterial({ color: look.belly, roughness: 0.9 }),
     stripe: new MeshStandardMaterial({ color: look.stripe ?? look.body, roughness: 0.9 }),
@@ -169,7 +170,7 @@ function Warrior({ m }: { m: Monster }) {
   const legs = useRef<(Group | null)[]>([]);
   const hpFill = useRef<Mesh>(null);
   const hpGroup = useRef<Group>(null);
-  const mats = useMemo(() => ({
+  const mats = useMemo(() => markLive({
     body: new MeshStandardMaterial({ color: look.body, roughness: 0.7 }),
     trim: new MeshStandardMaterial({ color: look.trim, roughness: 0.5, metalness: 0.3 }),
     skin: new MeshStandardMaterial({ color: m.def.id === 'mutouren' ? '#c49a6c' : '#e8be98', roughness: 0.8 }),
@@ -252,7 +253,7 @@ function Dummy({ m }: { m: Monster }) {
   const body = useRef<Group>(null);
   const hpFill = useRef<Mesh>(null);
   const hpGroup = useRef<Group>(null);
-  const mats = useMemo(() => ({
+  const mats = useMemo(() => markLive({
     wood: new MeshStandardMaterial({ color: '#8a6a44', roughness: 0.9 }),
     straw: new MeshStandardMaterial({ color: '#d8b964', roughness: 1 }),
     rope: new MeshStandardMaterial({ color: '#9e1f1a', roughness: 0.8 }),
@@ -438,7 +439,7 @@ export function MonsterLayer() {
   return (
     <>
       <SkillFx />
-      {monsters.map((m) => (m.def.look?.kind === 'dummy' ? <Dummy key={m.uid} m={m} /> : m.def.look ? <Warrior key={m.uid} m={m} /> : <Beast key={m.uid} m={m} />))}
+      {monsters.map((m) => <LocalMerge key={m.uid}>{m.def.look?.kind === 'dummy' ? <Dummy m={m} /> : m.def.look ? <Warrior m={m} /> : <Beast m={m} />}</LocalMerge>)}
       <FloatLayer />
       <DropLayer />
     </>

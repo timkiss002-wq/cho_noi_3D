@@ -6,7 +6,8 @@ Game 3D góc nhìn thứ ba trên web. Người chơi đi lại trong một làn
 
 ```bash
 npm install
-npm run dev        # mở http://localhost:5173 bằng Chrome hoặc Edge (cần cho micro)
+npm run play       # CHƠI: dựng bản tối ưu rồi mở http://localhost:4173 (mượt hơn dev nhiều)
+npm run dev        # cho lập trình: http://localhost:5173, chậm hơn vì không tối ưu
 npm test           # Vitest: 112 kiểm thử
 npm run build      # xuất ra dist/
 npm run preview    # chạy thử bản build
@@ -91,6 +92,19 @@ src/
 ```
 
 ## Hiệu năng và chế độ đồ họa thấp
+
+**Nếu game giật trên laptop:**
+1. Chơi bằng `npm run play` thay cho `npm run dev`.
+2. Windows: Settings › System › Display › Graphics › thêm Chrome/Edge › chọn *High performance* (dùng card rời), rồi mở lại trình duyệt. Bấm <kbd>F3</kbd> trong game để xem trình duyệt đang dùng card nào.
+3. Cắm sạc (pin thường hạ xung GPU).
+
+**Tối ưu tự động (2026-12-20):**
+- Cây cỏ dựng bằng instancing (dương xỉ, hoa chén, rêu, rèm sợi sáng, lá quạt, bụi, đá, cỏ, nấm…) chỉ vẽ phần trong khung nhìn camera và trong tầm xa; khóm ở rìa tầm xa thu nhỏ dần thay vì bật ra (src/environments/instanceCull.ts).
+- LOD: dương xỉ và hoa chén ở xa hơn ~22 m dùng hình học ít tam giác hơn (khoảng 1/4).
+- Nhân vật, quái, đèn lồng: các khối cùng nhóm xương được gộp thành một lưới, màu ghi vào đỉnh (LocalMerge trong StaticMerge.tsx).
+- Bộ tự chỉnh (src/settings/perfGovernor.ts + components/PerfSystem.tsx): đo FPS mỗi 2 giây; dưới 50 FPS thì hạ độ phân giải render, rồi thu tầm vẽ cây cỏ; vẫn dưới 32 FPS thì tự hạ mức đồ họa một nấc (có thông báo). Dư sức thì nâng lại. Tắt được trong Esc › Cài đặt.
+- <kbd>F3</kbd> (hoặc `?fps` trên URL): bảng FPS, lệnh vẽ, số tam giác, độ phân giải, tầm cây, tên card đồ họa.
+- Số đo cùng góc máy (lệnh vẽ chính + bóng / nghìn tam giác), trước → sau: Cao 1110+261 / 945k → 965+253 / 246k ở điểm xuất phát, rừng 649+117 / 914k → 582+111 / 366k; Thấp 873 / 276k → 722 / 110k.
 
 - Đồ họa **Cao**: bóng đổ 1024 px bám theo người chơi, bloom + SMAA + vignette, 2 600 ngọn cỏ, 220 đom đóm, 4 thác nước, tia sáng.
 - Đồ họa **Thấp**: tắt bóng đổ và hậu kỳ, dpr = 1, 700 ngọn cỏ, 70 đom đóm, 2 thác, bỏ tia sáng và hạt sáng.

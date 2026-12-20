@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { cullInstances } from './instanceCull';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CircleGeometry, DoubleSide, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Object3D, ShaderMaterial } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -115,6 +116,7 @@ export function FanLeaves({ count }: { count: number }) {
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
+    cullInstances(ref.current, { far: 80, pad: 6 });
     done.current = geo;
   });
   if (!count) return null;
@@ -395,6 +397,7 @@ export function GlowLilies({ on }: { on: boolean }) {
     const o = new Object3D(); const rand = rng(99);
     spots.forEach((sp, i) => { o.position.set(sp.x, sp.y, sp.z); o.rotation.set(0, rand() * 6.28, 0); o.scale.setScalar(sp.s * 1.25); o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix); });
     ref.current.instanceMatrix.needsUpdate = true;
+    cullInstances(ref.current, { far: 90 });
     done.current = geo;
   });
   if (!on) return null;

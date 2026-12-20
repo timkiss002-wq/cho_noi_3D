@@ -135,6 +135,8 @@ export function PauseMenu({ onResume, onVoiceTest }: { onResume: () => void; onV
               {(['high', 'medium', 'low'] as Quality[]).map((k) => <option key={k} value={k}>{QUALITY_LABEL[k]}</option>)}
             </select>
           </label>
+          <label className="row"><input type="checkbox" checked={settings.autoQuality !== false} onChange={(e) => setSettings({ autoQuality: e.target.checked })} /> Tự giữ game mượt (hạ độ phân giải, tầm cây cỏ, rồi mức đồ họa khi máy chậm)</label>
+          <label className="row"><input type="checkbox" checked={!!settings.showFps} onChange={(e) => setSettings({ showFps: e.target.checked })} /> Hiện FPS và số liệu hiệu năng (<kbd>F3</kbd>)</label>
           <label className="row">Độ nhạy chuột
             <input type="range" min={0.3} max={2.5} step={0.1} value={settings.sensitivity} onChange={(e) => setSettings({ sensitivity: Number(e.target.value) })} />
             <span>{settings.sensitivity.toFixed(1)}</span>

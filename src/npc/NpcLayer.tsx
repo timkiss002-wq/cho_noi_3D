@@ -6,6 +6,7 @@ import { loadRobot } from '../characters/robotModel';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Color, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three';
 import { Boss, type NpcLook } from './Boss';
+import { LocalMerge } from '../environments/StaticMerge';
 import { ParrotNpc } from './Parrot';
 import { npcPositions } from './registry';
 import { NameTag } from '../components/TextSprite';
@@ -206,7 +207,7 @@ export function NpcLayer() {
     <>
       {NPCS.map((n) => (
         <group key={n.id} ref={(el) => { if (el) refs.current.set(n.id, el); else refs.current.delete(n.id); }}>
-          {n.model === 'parrot' ? <ParrotNpc def={n} /> : n.schedule ? <ScheduledNpc def={n} /> : n.model !== 'robot' ? <BossNpc def={n} /> : <WalkerNpc def={n} />}
+          <LocalMerge>{n.model === 'parrot' ? <ParrotNpc def={n} /> : n.schedule ? <ScheduledNpc def={n} /> : n.model !== 'robot' ? <BossNpc def={n} /> : <WalkerNpc def={n} />}</LocalMerge>
         </group>
       ))}
     </>

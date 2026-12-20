@@ -121,6 +121,10 @@ export interface Settings {
   hudHelpOpen: boolean;
   /** Hiệu ứng âm thanh */
   sound: boolean;
+  /** Tự hạ độ phân giải / tầm nhìn cây cỏ, rồi mức đồ họa khi khung hình tụt (mặc định bật) */
+  autoQuality?: boolean;
+  /** Hiện bảng FPS góc màn hình (F3) */
+  showFps?: boolean;
 }
 
 const SETTINGS_KEY = 'cho-noi.settings';
