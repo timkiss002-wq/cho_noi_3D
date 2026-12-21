@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { cullInstances } from './instanceCull';
 import { BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, PlaneGeometry, SphereGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANCIENT_TREES, BRIDGES, FOREST_CLIFF, FOREST_LOG, FOREST_POND, ISLANDS } from './layout';
@@ -93,6 +94,7 @@ export function Ferns({ count }: { count: number }) {
     ref.current!.count = pts.length;
     ref.current!.instanceMatrix.needsUpdate = true;
     if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+    cullInstances(ref.current!, { far: 80 });
   }, [count]);
   return <instancedMesh ref={ref} args={[geo, mat, count]} receiveShadow frustumCulled={false} />;
 }
@@ -133,6 +135,8 @@ export function PurpleMushrooms({ count }: { count: number }) {
     caps.current!.count = n;
     stems.current!.instanceMatrix.needsUpdate = true;
     caps.current!.instanceMatrix.needsUpdate = true;
+    cullInstances(stems.current!, { far: 70 });
+    cullInstances(caps.current!, { far: 70 });
   }, [count]);
   return (
     <group>

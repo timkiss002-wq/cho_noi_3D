@@ -20,6 +20,8 @@ import { PkGame } from '../arena/PkGame';
 import { freeCam, ThirdPersonCamera } from '../camera/ThirdPersonCamera';
 import { CinematicCamera } from '../camera/CinematicCamera';
 import { PostFX } from '../components/PostFX';
+import { PerfSystem } from '../components/PerfSystem';
+import { FpsMeter } from '../ui/FpsMeter';
 import { Hud } from '../ui/Hud';
 import { ReadCard } from '../ui/ReadCard';
 import { PauseMenu } from '../ui/PauseMenu';
@@ -55,6 +57,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
   const cinematic = useGame((s) => s.cinematic);
   const quality = useGame((s) => s.settings.quality);
   const q = presetOf(quality);
+  const showFps = useGame((s) => !!s.settings.showFps) || (typeof location !== 'undefined' && location.search.includes('fps'));
   const [active, setActive] = useState(true);
   useEffect(() => { loadRobot().then(() => setActive(false), () => setActive(false)); }, []);
   const lastUnlock = useRef(0);
@@ -97,6 +100,7 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
         if (g.started) g.setPaused(!g.paused);
         return;
       }
+      if (e.code === 'F3') { e.preventDefault(); g.setSettings({ showFps: !g.settings.showFps }); return; }
       if (typing || !g.started || g.paused || g.minigame) return;
       if (e.code === 'KeyE' && !g.dialogueNpc && g.nearNpc && !g.cinematic && !combatRuntime.fighter.dead) {
         clearKeys();
@@ -156,10 +160,12 @@ export function GameView({ onVoiceTest, hidden = false }: { onVoiceTest: () => v
           <CombatSystem />
           <ThirdPersonCamera />
           <CinematicCamera />
+          <PerfSystem />
           {q.postfx !== 'none' && <PostFX light={q.postfx === 'light'} ao={q.ao} />}
         </Suspense>
       </Canvas>
       {started && <Hud />}
+      {showFps && <FpsMeter />}
       {started && <HskPanel />}
       {started && !cinematic && !dialogueNpc && !minigame && !paused && <CombatHud />}
       {started && !paused && !dialogueNpc && !minigame && !cinematic && nearSign && <ReadCard key={nearSign} zh={nearSign} />}

@@ -12,6 +12,7 @@ import { clock, fighter } from '../combat/runtime';
 import { DODGE } from '../combat/combat';
 import { bird } from '../mount/birdRuntime';
 import { HumanBody } from './HumanBody';
+import { LocalMerge } from '../environments/StaticMerge';
 import { REST, blendJoints, poseAt, strideLength, type PoseName } from './humanPose';
 
 
@@ -156,7 +157,7 @@ export function Player() {
   return (
     <>
       <group ref={root}>
-        <HumanBody joints={joints} getSpeed={getSpeed} />
+        <LocalMerge><HumanBody joints={joints} getSpeed={getSpeed} /></LocalMerge>
       </group>
     </>
   );

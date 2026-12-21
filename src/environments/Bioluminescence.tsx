@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { cullInstances } from './instanceCull';
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, InstancedBufferAttribute, InstancedMesh,
   LatheGeometry, Object3D, PlaneGeometry, ShaderMaterial, TubeGeometry, UniformsLib, UniformsUtils, Vector2, Vector3, type Points,
@@ -40,7 +41,7 @@ const INSTANCE_POS = /* glsl */ `
 `;
 
 /** Cây dương xỉ cuộn: một ống cong thon dần, đỉnh cuộn tròn. Thuộc tính aH = độ cao dọc thân 0..1. */
-function frondGeometry() {
+function frondGeometry(seg = 28, rad = 5) {
   const pts: Vector3[] = [];
   for (let i = 0; i <= 14; i++) {
     const t = i / 14;
@@ -54,7 +55,7 @@ function frondGeometry() {
     }
   }
   const curve = new CatmullRomCurve3(pts);
-  const g = new TubeGeometry(curve, 28, 0.03, 5, false);
+  const g = new TubeGeometry(curve, seg, 0.03, rad, false);
   const uv = g.attributes.uv;
   const pos = g.attributes.position;
   const h = new Float32Array(pos.count);
@@ -73,9 +74,9 @@ function frondGeometry() {
 }
 
 /** Ba cây cuộn quay lệch nhau thành một khóm. */
-function frondClump() {
+function frondClump(seg = 28, rad = 5) {
   const parts = [0, 1, 2].map((i) => {
-    const g = frondGeometry();
+    const g = frondGeometry(seg, rad);
     const s = [1, 0.78, 0.62][i];
     g.scale(s, s, s);
     g.rotateZ([0.08, -0.22, 0.3][i]);
@@ -191,20 +192,21 @@ export function LumenFronds({ count }: { count: number }) {
     });
     ref.current.instanceMatrix.needsUpdate = true;
     ref.current.computeBoundingSphere();
+    cullInstances(ref.current, { far: 80, lod: { geometry: frondClump(9, 3), dist: 22 } });
     done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, n]} frustumCulled={false} />;
 }
 
 /** Hoa chén úp: cánh mỏng cong như chuông, lòng hoa sáng nhất. */
-function bellGeometry() {
+function bellGeometry(lathe = 9, tube = 6) {
   const prof: Vector2[] = [];
   for (let i = 0; i <= 10; i++) {
     const t = i / 10;
     prof.push(new Vector2(0.02 + Math.sin(t * Math.PI * 0.55) * 0.22 + t * t * 0.06, 0.5 - t * 0.32));
   }
-  const cup = new LatheGeometry(prof, 9);
-  const stem = new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.2, 0), new Vector3(0.05, 0.15, 0), new Vector3(0, 0.5, 0)]), 6, 0.018, 4, false);
+  const cup = new LatheGeometry(prof, lathe);
+  const stem = new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.2, 0), new Vector3(0.05, 0.15, 0), new Vector3(0, 0.5, 0)]), tube, 0.018, 4, false);
   const hc = new Float32Array(cup.attributes.position.count);
   for (let i = 0; i < hc.length; i++) hc[i] = 0.4 + (0.5 - cup.attributes.position.getY(i)) / 0.32 * 0.6;
   cup.setAttribute('aH', new BufferAttribute(hc, 1));
@@ -239,6 +241,7 @@ export function LumenBells({ count }: { count: number }) {
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
+    cullInstances(ref.current, { far: 80, lod: { geometry: bellGeometry(5, 3), dist: 22 } });
     done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, pts.length]} frustumCulled={false} />;
@@ -292,6 +295,7 @@ export function GlowMoss({ count }: { count: number }) {
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
+    cullInstances(ref.current, { far: 70 });
     done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, pts.length]} frustumCulled={false} renderOrder={2} />;
@@ -376,7 +380,7 @@ export function HangingVines({ perMeter }: { perMeter: number }) {
   return <GlowStrands items={items} seed={919} />;
 }
 
-export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3], sway = 1, base = 0.18 }: { items: Strand[]; seed: number; width?: number; palette?: number[]; sway?: number; base?: number }) {
+export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3], sway = 1, base = 0.18, far = 130 }: { items: Strand[]; seed: number; width?: number; palette?: number[]; sway?: number; base?: number; far?: number }) {
   const ref = useRef<InstancedMesh>(null);
   const { geo, mat } = useMemo(() => {
     const a = new PlaneGeometry(width, 1, 1, 12); a.translate(0, -0.5, 0);
@@ -431,6 +435,7 @@ export function GlowStrands({ items, seed, width = 0.07, palette = [0, 1, 2, 3],
       ref.current!.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
+    if (far > 0) cullInstances(ref.current, { far });
     done.current = geo;
   });
   return <instancedMesh ref={ref} args={[geo, mat, items.length]} frustumCulled={false} />;

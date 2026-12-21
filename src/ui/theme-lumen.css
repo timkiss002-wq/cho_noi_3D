@@ -287,3 +287,12 @@ button.big { font-size: 19px; padding: 15px; }
 @media (prefers-reduced-motion: reduce) {
   .hud .prompt, .mic::before, .mic.on, .lumen-bg i, .lumen-bg::before, .start .brand svg, .hud .toast { animation: none !important; }
 }
+
+/* Bảng FPS (F3) */
+.fps-meter { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 40; pointer-events: none;
+  font: 500 12px/1.45 'Be Vietnam Pro', system-ui, sans-serif; color: #dff7f2; background: rgba(6, 14, 28, 0.72);
+  border: 1px solid rgba(120, 240, 220, 0.25); border-radius: 10px; padding: 6px 10px; text-align: center; }
+.fps-meter b { font-size: 15px; }
+.fps-meter .ok { color: #7dffb0; } .fps-meter .warn { color: #ffd46b; } .fps-meter .bad { color: #ff7a7a; }
+.fps-meter .gpu { color: #9fc4d8; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fps-meter .hint { opacity: 0.6; font-size: 11px; }

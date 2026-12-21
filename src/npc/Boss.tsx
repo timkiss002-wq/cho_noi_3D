@@ -114,13 +114,13 @@ export function Boss({ mood, talking, position = [0, 0, 0] as [number, number, n
               <mesh position={[0, -0.002, 0.016]}><sphereGeometry args={[0.022, 10, 8]} /><meshStandardMaterial color="#2a1d16" /></mesh>
               <mesh position={[0.008, 0.01, 0.034]}><sphereGeometry args={[0.006, 6, 4]} /><meshBasicMaterial color="#ffffff" /></mesh>
             </group>
-            <mesh position={[0, 0.058, 0.012]} rotation={[0, 0, sx * (mood === 'confused' ? -0.35 : 0.12)]}><boxGeometry args={[0.07, 0.014, 0.012]} /><meshStandardMaterial color="#3a2a22" /></mesh>
+            <mesh userData={{ anim: true }} position={[0, 0.058, 0.012]} rotation={[0, 0, sx * (mood === 'confused' ? -0.35 : 0.12)]}><boxGeometry args={[0.07, 0.014, 0.012]} /><meshStandardMaterial color="#3a2a22" /></mesh>
             <mesh position={[sx * 0.035, -0.06, 0.005]} scale={[1, 0.6, 0.3]}><sphereGeometry args={[0.03, 8, 6]} /><meshStandardMaterial color="#e89a8a" transparent opacity={0.55} /></mesh>
           </group>
         ))}
         <mesh position={[0, -0.02, 0.215]} scale={[0.8, 1, 0.9]}><sphereGeometry args={[0.025, 8, 6]} /><meshStandardMaterial color={L.skin} /></mesh>
         {/* miệng */}
-        <mesh position={[0, -0.095, 0.2]} scale={[1, talking ? 1.8 : mood === 'happy' ? 0.7 : 0.45, 1]}>
+        <mesh userData={{ anim: true }} position={[0, -0.095, 0.2]} scale={[1, talking ? 1.8 : mood === 'happy' ? 0.7 : 0.45, 1]}>
           <boxGeometry args={[0.07, 0.025, 0.02]} />
           <meshStandardMaterial color="#8a3b2e" />
         </mesh>

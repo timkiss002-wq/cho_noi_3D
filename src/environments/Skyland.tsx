@@ -287,7 +287,7 @@ function IsletView({ I, low }: { I: Islet; low: boolean }) {
       <mesh geometry={parts.glow} material={glowVertexMat} />
       {parts.trunk && <mesh geometry={parts.trunk} material={rockMat} />}
       {parts.canopy && canopyMat && <mesh geometry={parts.canopy.geo} material={canopyMat} position={[parts.canopy.x, parts.canopy.y, parts.canopy.z]} />}
-      {!low && <GlowStrands items={parts.strands} seed={I.seed} width={0.09} sway={0.6} base={0.06} />}
+      {!low && <GlowStrands items={parts.strands} seed={I.seed} width={0.09} sway={0.6} base={0.06} far={600} />}
       {parts.falls.map((f, i) => (
         <group key={i} position={[f.x, 0.05, f.z]} rotation={[0, f.rot, 0]}>
           <mesh material={fallMat} position={[0, -f.h / 2, 0.15]}>
@@ -480,7 +480,7 @@ export function MotherTree({ strands }: { strands: number }) {
       <mesh geometry={built.bark} material={rockMat} />
       <mesh geometry={built.leaves} material={rockMat} />
       <mesh geometry={built.lights} material={glowVertexMat} />
-      <GlowStrands items={built.strands} seed={4040} width={0.2} palette={[0, 0, 2, 1]} sway={0.25} base={0.04} />
+      <GlowStrands items={built.strands} seed={4040} width={0.2} palette={[0, 0, 2, 1]} sway={0.25} base={0.04} far={600} />
     </group>
   );
 }
@@ -559,7 +559,7 @@ function ArchView({ A, low }: { A: (typeof ARCHES)[number]; low: boolean }) {
       <mesh geometry={parts.rock} material={rockMat} />
       <mesh geometry={parts.leaves} material={rockMat} />
       <mesh geometry={parts.glow} material={glowVertexMat} />
-      {!low && <GlowStrands items={parts.strands} seed={A.seed * 13} width={0.12} sway={0.4} base={0.05} />}
+      {!low && <GlowStrands items={parts.strands} seed={A.seed * 13} width={0.12} sway={0.4} base={0.05} far={600} />}
     </group>
   );
 }

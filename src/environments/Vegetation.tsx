@@ -1,4 +1,5 @@
 import { ARENA } from '../arena/arena';
+import { cullInstances } from './instanceCull';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferGeometry, Color, DodecahedronGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, ShaderMaterial } from 'three';
@@ -72,6 +73,7 @@ export function Grass({ count }: { count: number }) {
     });
     ref.current!.count = pts.length;
     ref.current!.instanceMatrix.needsUpdate = true;
+    cullInstances(ref.current!, { far: 55 });
   }, [count]);
   return <instancedMesh ref={ref} args={[geo, mat, count]} frustumCulled={false} />;
 }
@@ -104,7 +106,7 @@ export function GlowingPlants({ count }: { count: number }) {
     stems.current!.count = pts.length;
     bulbsA.current!.count = a;
     bulbsB.current!.count = b;
-    for (const m of [stems, bulbsA, bulbsB]) m.current!.instanceMatrix.needsUpdate = true;
+    for (const m of [stems, bulbsA, bulbsB]) { m.current!.instanceMatrix.needsUpdate = true; m.current!.frustumCulled = false; cullInstances(m.current!, { far: 75 }); }
   }, [count]);
   useFrame((s) => {
     const t = s.clock.elapsedTime;
@@ -160,6 +162,7 @@ export function Bushes({ count }: { count: number }) {
     ref.current!.count = pts.length;
     ref.current!.instanceMatrix.needsUpdate = true;
     if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+    cullInstances(ref.current!, { far: 90 });
   }, [count]);
   return <instancedMesh ref={ref} args={[geo, mat, count]} castShadow receiveShadow frustumCulled={false} />;
 }
@@ -201,6 +204,7 @@ export function MossRocks({ count }: { count: number }) {
     }
     ref.current!.count = n;
     ref.current!.instanceMatrix.needsUpdate = true;
+    cullInstances(ref.current!, { far: 110 });
   }, [count]);
   return <instancedMesh ref={ref} args={[geo, mat, count]} castShadow receiveShadow frustumCulled={false} />;
 }
